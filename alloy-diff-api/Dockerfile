@@ -1,16 +1,26 @@
-FROM ubuntu:24.04
+FROM eclipse-temurin:21-jdk-noble AS builder
 
 WORKDIR /app
-COPY . /app
+COPY gradlew build.gradle settings.gradle ./
+COPY gradle ./gradle
+RUN mkdir -p lib && \
+    curl -fsSL https://github.com/se-buw/alloy-diff/releases/download/v6.3.0/org.alloytools.alloy.dist.jar \
+        -o lib/diff.jar && \
+    sed -i -e 's/\r$//' gradlew && \
+    chmod +x gradlew
 
-RUN apt-get update && apt-get install -y bash openjdk-21-jdk curl socat && \
-	mkdir -p lib && \
-	curl -L https://github.com/se-buw/alloy-diff/releases/download/v6.3.0/org.alloytools.alloy.dist.jar \
-  -o lib/diff.jar && \
-	sed -i -e 's/\r$//' gradlew entrypoint.sh && \
-	chmod +x gradlew entrypoint.sh && \
-	./gradlew clean build -x test && \
-	mv build/libs/fmp.alloy.api-0.0.1.jar app.jar
+COPY src ./src
+COPY entrypoint.sh ./entrypoint.sh
+RUN sed -i -e 's/\r$//' entrypoint.sh && \
+    chmod +x entrypoint.sh && \
+    ./gradlew bootJar --no-daemon
+
+FROM eclipse-temurin:21-jre-noble
+
+WORKDIR /app
+COPY --from=builder /app/build/libs/fmp.alloy.api-0.0.1.jar ./app.jar
+COPY --from=builder /app/entrypoint.sh ./entrypoint.sh
+COPY lib/libminisat.so ./lib/libminisat.so
 
 EXPOSE 8080
 
