@@ -4,7 +4,7 @@ import getLocalizationServiceOverride from '@codingame/monaco-vscode-localizatio
 import { createDefaultLocaleConfiguration } from 'monaco-languageclient/vscodeApiLocales';
 import { BrowserMessageReader, BrowserMessageWriter } from 'vscode-languageclient/browser.js';
 import spectraLanguageConfig from './language-configuration.json?raw';
-import responseSpectraTm from '../syntaxes/spectra.tmLanguage.json?raw';
+import responseSpectraTm from '@se-buw/spectra-language/syntaxes/spectra.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlSpectra from '../worker/spectra-server-port?worker&url';
 import type { LspConfig } from '@/../tools/common/lspTypes';

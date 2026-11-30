@@ -3,7 +3,7 @@
 import { EmptyFileSystem } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
 import { BrowserMessageReader, BrowserMessageWriter, createConnection } from 'vscode-languageserver/browser.js';
-import { createSpectraServices } from '../ls/spectra-module.js';
+import { createSpectraServices } from '@se-buw/spectra-language';
 
 export const start = (port: MessagePort | DedicatedWorkerGlobalScope, name: string) => {
     const messageReader = new BrowserMessageReader(port);
