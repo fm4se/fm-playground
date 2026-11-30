@@ -4,7 +4,7 @@ import getLocalizationServiceOverride from '@codingame/monaco-vscode-localizatio
 import { createDefaultLocaleConfiguration } from 'monaco-languageclient/vscodeApiLocales';
 import { BrowserMessageReader, BrowserMessageWriter } from 'vscode-languageclient/browser.js';
 import alloyLanguageConfig from './language-configuration.json?raw';
-import responseAlloyTm from '../syntaxes/alloy.tmLanguage.json?raw';
+import responseAlloyTm from '@se-buw/alloy-language/syntaxes/alloy.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlAlloy from '../worker/alloy-server-port?worker&url';
 import type { LspConfig, LspConfigOptions } from '@/../tools/common/lspTypes';

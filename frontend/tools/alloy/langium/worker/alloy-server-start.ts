@@ -3,7 +3,7 @@
 import { EmptyFileSystem } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
 import { BrowserMessageReader, BrowserMessageWriter, createConnection } from 'vscode-languageserver/browser.js';
-import { createAlloyServices } from '../ls/alloy-module.js';
+import { createAlloyServices } from '@se-buw/alloy-language';
 
 export const start = (port: MessagePort | DedicatedWorkerGlobalScope, name: string) => {
     /* browser specific setup code */
