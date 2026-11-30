@@ -4,6 +4,7 @@
  * editor colour theme.
  */
 import * as vscode from 'vscode';
+import { editor as monacoEditor } from '@codingame/monaco-vscode-editor-api';
 import { MonacoVscodeApiWrapper } from 'monaco-languageclient/vscodeApiWrapper';
 import type { MonacoVscodeApiConfig } from 'monaco-languageclient/vscodeApiWrapper';
 import type { LanguageClientConfig } from 'monaco-languageclient/lcwrapper';
@@ -13,6 +14,35 @@ import { activateLspMonacoEnvironment, rememberLspMonacoEnvironment } from './mo
 
 let apiStart: Promise<void> | null = null;
 let apiReady = false;
+let sameModelOpenerRegistered = false;
+
+/**
+ * Intercepts same-file navigation (Go to Definition, Peek References)
+ * before @codingame/monaco-vscode-api's MonacoEditorService.openEditor runs, which
+ * otherwise calls `getContainerDomNode().scrollIntoView()` and scrolls the outer page.
+ */
+function registerSameModelEditorOpener(): void {
+    if (sameModelOpenerRegistered) return;
+    sameModelOpenerRegistered = true;
+    monacoEditor.registerEditorOpener({
+        openCodeEditor(source, resource, selectionOrPosition) {
+            const model = source.getModel();
+            if (!model || model.uri.toString() !== resource.toString()) {
+                return false;
+            }
+            if (selectionOrPosition) {
+                if ('startLineNumber' in selectionOrPosition) {
+                    source.setSelection(selectionOrPosition);
+                    source.revealRangeInCenterIfOutsideViewport(selectionOrPosition);
+                } else {
+                    source.setPosition(selectionOrPosition);
+                    source.revealPositionInCenterIfOutsideViewport(selectionOrPosition);
+                }
+            }
+            return true;
+        },
+    });
+}
 
 /* ---------- Colour theme ---------- */
 
@@ -70,6 +100,7 @@ export async function ensureVscodeApi(config: MonacoVscodeApiConfig): Promise<vo
             const wrapper = new MonacoVscodeApiWrapper(withCurrentTheme(config));
             await wrapper.start();
             rememberLspMonacoEnvironment();
+            registerSameModelEditorOpener();
             apiReady = true;
             // The theme may have been toggled while the API was starting.
             applyColorTheme();
