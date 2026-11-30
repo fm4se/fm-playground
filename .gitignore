@@ -4,9 +4,7 @@ nuXmv-2.0.0-win64/
 flask_session/
 *.tar
 **/data/db
-tmp/
 .DS_Store
-vscode-extension/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
