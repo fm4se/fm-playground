@@ -6,6 +6,7 @@ import { createDynamicLspConfig } from '@/../tools/common/dynamicLspWrapperConfi
 import type { LspConfig } from '@/../tools/common/lspTypes';
 import { reportLspFailure } from '@/monitoring';
 import { ensureVscodeApi, LSP_START_TIMEOUT_MS, setEditorDarkTheme, terminateLanguageServerWorker, withTimeout } from './lspRuntime';
+import { attachFontZoomShortcuts } from './editorShortcuts';
 import '../../assets/style/Playground.css';
 import '@codingame/monaco-vscode-theme-defaults-default-extension';
 import type { LanguageProps } from './Tools';
@@ -268,8 +269,10 @@ const LspEditor: React.FC<LspEditorProps> = (props) => {
                         onRunShortcutRef.current?.();
                     }
                 });
+                const zoomDisposable = attachFontZoomShortcuts(editorRef.current!);
                 if (cmdDisposable) shortcutDisposablesRef.current.push(cmdDisposable);
                 if (keyDisposable) shortcutDisposablesRef.current.push(keyDisposable);
+                shortcutDisposablesRef.current.push(zoomDisposable);
 
                 // Dispose old cursor listener if exists
                 if (cursorListenerRef.current) {

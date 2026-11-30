@@ -4,7 +4,7 @@
  * editor colour theme.
  */
 import * as vscode from 'vscode';
-import { editor as monacoEditor } from '@codingame/monaco-vscode-editor-api';
+import { editor as monacoEditor, KeyCode, KeyMod } from '@codingame/monaco-vscode-editor-api';
 import { MonacoVscodeApiWrapper } from 'monaco-languageclient/vscodeApiWrapper';
 import type { MonacoVscodeApiConfig } from 'monaco-languageclient/vscodeApiWrapper';
 import type { LanguageClientConfig } from 'monaco-languageclient/lcwrapper';
@@ -15,6 +15,25 @@ import { activateLspMonacoEnvironment, rememberLspMonacoEnvironment } from './mo
 let apiStart: Promise<void> | null = null;
 let apiReady = false;
 let sameModelOpenerRegistered = false;
+let fontZoomKeybindingsRegistered = false;
+
+/**
+ * Registers font zoom keybindings in Monaco so shortcuts also appear in the
+ * Command Palette (Ctrl/Cmd+Shift+P). Actual keydown interception across keyboard
+ * layouts (including German QWERTZ) is handled by attachFontZoomShortcuts().
+ */
+function registerFontZoomKeybindings(): void {
+    if (fontZoomKeybindingsRegistered) return;
+    fontZoomKeybindingsRegistered = true;
+    monacoEditor.addKeybindingRules([
+        { keybinding: KeyMod.CtrlCmd | KeyCode.Equal, command: 'editor.action.fontZoomIn', when: 'editorTextFocus' },
+        { keybinding: KeyMod.CtrlCmd | KeyCode.NumpadAdd, command: 'editor.action.fontZoomIn', when: 'editorTextFocus' },
+        { keybinding: KeyMod.CtrlCmd | KeyCode.Minus, command: 'editor.action.fontZoomOut', when: 'editorTextFocus' },
+        { keybinding: KeyMod.CtrlCmd | KeyCode.NumpadSubtract, command: 'editor.action.fontZoomOut', when: 'editorTextFocus' },
+        { keybinding: KeyMod.CtrlCmd | KeyCode.Digit0, command: 'editor.action.fontZoomReset', when: 'editorTextFocus' },
+        { keybinding: KeyMod.CtrlCmd | KeyCode.Numpad0, command: 'editor.action.fontZoomReset', when: 'editorTextFocus' },
+    ]);
+}
 
 /**
  * Intercepts same-file navigation (Go to Definition, Peek References)
@@ -101,6 +120,7 @@ export async function ensureVscodeApi(config: MonacoVscodeApiConfig): Promise<vo
             await wrapper.start();
             rememberLspMonacoEnvironment();
             registerSameModelEditorOpener();
+            registerFontZoomKeybindings();
             apiReady = true;
             // The theme may have been toggled while the API was starting.
             applyColorTheme();

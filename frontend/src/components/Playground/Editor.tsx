@@ -20,6 +20,7 @@ import { alloyRedundancyResultsAtom, alloyExplainResultsAtom, triggerAlloyCodeLe
 import { isSmtCodeLensEdit, clearSmtRedundancyLenses } from '@/../tools/smt/features';
 import '@/assets/style/Playground.css';
 import { useCdnMonacoEnvironment } from './monacoEnvironment';
+import { attachFontZoomShortcuts } from './editorShortcuts';
 
 interface BasicCodeEditorProps {
     height: string;
@@ -249,8 +250,10 @@ const CodeEditor: React.FC<BasicCodeEditorProps> = (props: BasicCodeEditorProps)
                 onRunShortcutRef.current?.();
             }
         });
+        const zoomDisposable = attachFontZoomShortcuts(editor);
         if (cmdDisposable) shortcutDisposablesRef.current.push(cmdDisposable);
         if (keyDisposable) shortcutDisposablesRef.current.push(keyDisposable);
+        shortcutDisposablesRef.current.push(zoomDisposable);
 
         // Notify parent that the editor is ready (used for collab binding)
         props.onEditorReady?.(editor, monaco);

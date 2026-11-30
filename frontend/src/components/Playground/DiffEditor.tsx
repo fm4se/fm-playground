@@ -6,6 +6,7 @@ import { editorValueAtom, languageAtom, lineToHighlightAtom } from '@/atoms';
 import { fmpConfig, languageConfigMap } from '@/ToolMaps';
 import '@/assets/style/Playground.css';
 import { useCdnMonacoEnvironment } from './monacoEnvironment';
+import { attachFontZoomShortcuts } from './editorShortcuts';
 
 export interface DiffCodeEditorProps {
     height: string;
@@ -26,6 +27,7 @@ const CodeDiffEditor: React.FC<DiffCodeEditorProps> = (props: DiffCodeEditorProp
     const [isMobile, setIsMobile] = useState(false);
     const isSettingValueRef = useRef(false);
     const contentListenerRef = useRef<monacoEditor.IDisposable | null>(null);
+    const shortcutDisposablesRef = useRef<{ dispose: () => void }[]>([]);
     // This editor runs on the CDN Monaco copy; see monacoEnvironment.ts.
     const handleBeforeMount = useCdnMonacoEnvironment();
 
@@ -72,6 +74,8 @@ const CodeDiffEditor: React.FC<DiffCodeEditorProps> = (props: DiffCodeEditorProp
         return () => {
             contentListenerRef.current?.dispose();
             contentListenerRef.current = null;
+            shortcutDisposablesRef.current.forEach((d) => d.dispose());
+            shortcutDisposablesRef.current = [];
 
             // @monaco-editor/react disposes the text models *before* the diff editor widget,
             // which throws "TextModel got disposed before DiffEditorWidget model got reset"
@@ -128,6 +132,11 @@ const CodeDiffEditor: React.FC<DiffCodeEditorProps> = (props: DiffCodeEditorProp
         // Standard Monaco layout: original (left, read-only), modified (right, editable)
         const originalEditor = editor.getOriginalEditor(); // Left side - read-only by default
         const modifiedEditor = editor.getModifiedEditor(); // Right side - editable by default
+
+        shortcutDisposablesRef.current.forEach((d) => d.dispose());
+        shortcutDisposablesRef.current = [];
+        if (originalEditor) shortcutDisposablesRef.current.push(attachFontZoomShortcuts(originalEditor));
+        if (modifiedEditor) shortcutDisposablesRef.current.push(attachFontZoomShortcuts(modifiedEditor));
 
         // Configure editors with standard roles
         if (originalEditor) {

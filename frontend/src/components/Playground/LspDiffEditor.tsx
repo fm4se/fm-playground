@@ -20,6 +20,7 @@ import { createDynamicLspConfig } from '@/../tools/common/dynamicLspWrapperConfi
 import type { LspConfig } from '@/../tools/common/lspTypes';
 import CodeDiffEditor, { type DiffCodeEditorProps } from './DiffEditor';
 import { ensureVscodeApi, LSP_START_TIMEOUT_MS, setEditorDarkTheme, terminateLanguageServerWorker, withTimeout } from './lspRuntime';
+import { attachFontZoomShortcuts } from './editorShortcuts';
 import '@/assets/style/Playground.css';
 
 type DiffEditorInstance = NonNullable<ReturnType<EditorApp['getDiffEditor']>>;
@@ -147,9 +148,12 @@ const LspDiffEditorInner: React.FC<LspDiffEditorProps> = ({ languageFeatures, ..
                 const diffEditor = editorApp.getDiffEditor();
                 if (!diffEditor) throw new Error('LSP diff editor did not start');
                 const modifiedEditor = diffEditor.getModifiedEditor();
+                const originalEditor = diffEditor.getOriginalEditor();
                 diffEditorRef.current = diffEditor;
                 decorationsRef.current = modifiedEditor.createDecorationsCollection();
                 disposables.push(
+                    attachFontZoomShortcuts(originalEditor),
+                    attachFontZoomShortcuts(modifiedEditor),
                     modifiedEditor.onDidChangeModelContent(() => {
                         if (isSettingValueRef.current) return;
                         setEditorValue(modifiedEditor.getValue());
