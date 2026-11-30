@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22-alpine AS builder
 ARG VITE_FMP_API_URL
 ARG VITE_FMP_VERSION
 ARG VITE_COLLAB_ENABLED
@@ -18,9 +18,31 @@ RUN npm config set registry https://registry.npmjs.org/ && \
     npm config set fetch-retries 3
 
 WORKDIR /app
-COPY package*.json .
-RUN npm install --verbose
+COPY package*.json ./
+RUN npm ci
 COPY . .
 RUN npm run build
+
+# Pre-compress static assets
+RUN node -e ' \
+  const fs = require("fs"), path = require("path"), zlib = require("zlib"); \
+  const exts = /\.(js|css|wasm|json|svg|html)$/; \
+  const brOpts = { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } }; \
+  (function walk(dir) { \
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) { \
+      const p = path.join(dir, e.name); \
+      if (e.isDirectory()) walk(p); \
+      else if (exts.test(e.name)) { \
+        const buf = fs.readFileSync(p); \
+        if (buf.length < 1024) continue; \
+        fs.writeFileSync(p + ".br", zlib.brotliCompressSync(buf, brOpts)); \
+        fs.writeFileSync(p + ".gz", zlib.gzipSync(buf, { level: 9 })); \
+      } \
+    } \
+  })("dist"); \
+'
+
+FROM caddy:2-alpine
+COPY --from=builder /app/dist /srv
+COPY Caddyfile /etc/caddy/Caddyfile
 EXPOSE 5173
-CMD ["npm", "run", "preview"]

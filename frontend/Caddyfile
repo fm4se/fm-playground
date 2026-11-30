@@ -1,0 +1,73 @@
+{
+	auto_https off
+	admin off
+}
+
+:5173 {
+	root * /srv
+
+	# Backend & WebSocket proxy routes (matches vite.config.ts preview.proxy)
+	handle_path /diff-limboole/* {
+		reverse_proxy limboole-diff:8080
+	}
+	handle_path /nuxmv/* {
+		reverse_proxy nuxmv:8080
+	}
+	handle_path /smt/* {
+		reverse_proxy smt-z3:8080
+	}
+	handle_path /diff-smt/* {
+		reverse_proxy smt-diff:8080
+	}
+	handle_path /alloy/* {
+		reverse_proxy alloy:8080
+	}
+	handle_path /diff-alloy/* {
+		reverse_proxy alloy-diff:8080
+	}
+	handle_path /spectra/* {
+		reverse_proxy spectra:8080
+	}
+	handle_path /dafny/* {
+		reverse_proxy dafny-api:8080
+	}
+	handle_path /lsp-dafny/* {
+		reverse_proxy dafny-lsp:8080
+	}
+	handle_path /collab-ws* {
+		reverse_proxy collab-server:4444
+	}
+
+	# Content-hashed build assets
+	handle /assets/* {
+		@existing file
+		header @existing Cache-Control "public, max-age=31536000, immutable"
+		encode zstd gzip
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	# Unhashed root static files
+	@rootStatic {
+		path /*.wasm /*.js /*.png
+		file
+	}
+	handle @rootStatic {
+		header Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+		encode zstd gzip
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	# SPA fallback
+	handle {
+		header Cache-Control "no-cache"
+		encode zstd gzip
+		try_files {path} /index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+}
