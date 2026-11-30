@@ -4,7 +4,7 @@ import getLocalizationServiceOverride from '@codingame/monaco-vscode-localizatio
 import { createDefaultLocaleConfiguration } from 'monaco-languageclient/vscodeApiLocales';
 import { BrowserMessageReader, BrowserMessageWriter } from 'vscode-languageclient/browser.js';
 import limbooleLanguageConfig from './language-configuration.json?raw';
-import responseLimbooleTm from '../syntaxes/limboole.tmLanguage.json?raw';
+import responseLimbooleTm from '@se-buw/limboole-language/syntaxes/limboole.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlLimboole from '../worker/limboole-server-port?worker&url';
 import type { LspConfig } from '@/../tools/common/lspTypes';

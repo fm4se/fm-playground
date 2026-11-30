@@ -3,7 +3,7 @@
 import { EmptyFileSystem } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
 import { BrowserMessageReader, BrowserMessageWriter, createConnection } from 'vscode-languageserver/browser.js';
-import { createLimbooleServices } from '../ls/limboole-module.js';
+import { createLimbooleServices } from '@se-buw/limboole-language';
 
 export const start = (port: MessagePort | DedicatedWorkerGlobalScope, name: string) => {
     /* browser specific setup code */
