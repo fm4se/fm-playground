@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
 if [ "${USE_DOCKER_EXEC}" = "true" ]; then
@@ -6,4 +6,8 @@ if [ "${USE_DOCKER_EXEC}" = "true" ]; then
     python /app/watchdog.py &
 fi
 
-poetry run uvicorn main:app --host 0.0.0.0 --port 8080
+if command -v poetry >/dev/null 2>&1; then
+    exec poetry run uvicorn main:app --host 0.0.0.0 --port 8080
+else
+    exec uvicorn main:app --host 0.0.0.0 --port 8080
+fi
