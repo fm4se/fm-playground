@@ -1,5 +1,19 @@
 # Change Log
 
+## v2.23.0[2026-11-30]
+
+- Added LSP language support in the diff view
+- Migrated Alloy, SMT-LIB, Spectra, and Limboole Langium LSPs to published @se-buw/\*-language npm packages
+- Added keyboard shortcuts for editor font size (Ctrl/Cmd + +/=, Ctrl/Cmd + -, Ctrl/Cmd + 0)
+- Fixed issues in the editor:
+  - Fixed LSP editor breaking after using the diff view (#41)
+  - Fixed switching between LSP and plain editor breaking the editor theme
+  - Fixed Alloy LSP type-checker/validator crashes on incomplete AST nodes while typing
+  - Fixed Go to Definition / References (Ctrl/Cmd+Click) scrolling the outer page
+- Improved frontend bundle size, caching, and Docker
+- Removed duplicate standalone monaco-editor bundle from LspEditor and removed unused Z3 WASM files
+- Switched frontend/Dockerfile from vite preview to multi-stage caddy
+
 ## v2.22.0[2026-11-18]
 
 - Added limboole diff explain
