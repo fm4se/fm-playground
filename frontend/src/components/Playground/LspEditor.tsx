@@ -10,7 +10,7 @@ import { attachFontZoomShortcuts } from './editorShortcuts';
 import '../../assets/style/Playground.css';
 import '@codingame/monaco-vscode-theme-defaults-default-extension';
 import type { LanguageProps } from './Tools';
-import * as monaco from 'monaco-editor';
+import * as monaco from '@codingame/monaco-vscode-editor-api';
 import { useAtom } from 'jotai';
 import {
     editorValueAtom,

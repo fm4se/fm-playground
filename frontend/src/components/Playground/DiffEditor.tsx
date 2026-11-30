@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import * as monacoEditor from 'monaco-editor';
+import type * as monacoEditor from 'monaco-editor';
 import { DiffEditor } from '@monaco-editor/react';
 import { useAtom } from 'jotai';
 import { editorValueAtom, languageAtom, lineToHighlightAtom } from '@/atoms';
