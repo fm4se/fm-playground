@@ -4,7 +4,7 @@ import getLocalizationServiceOverride from '@codingame/monaco-vscode-localizatio
 import { createDefaultLocaleConfiguration } from 'monaco-languageclient/vscodeApiLocales';
 import { BrowserMessageReader, BrowserMessageWriter } from 'vscode-languageclient/browser.js';
 import smtLanguageConfig from './language-configuration.json?raw';
-import responseSmtTm from '../syntaxes/smt.tmLanguage.json?raw';
+import responseSmtTm from '@se-buw/smt-language/syntaxes/smt.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlSmt from '../worker/smt-server-port?worker&url';
 import type { LspConfig, LspConfigOptions } from '@/../tools/common/lspTypes';

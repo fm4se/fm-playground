@@ -20,6 +20,7 @@
     "@monaco-editor/react": "^4.6.0",
     "@mui/material": "^5.14.18",
     "@se-buw/limboole-language": "^0.2.0",
+    "@se-buw/smt-language": "^0.2.0",
     "@se-buw/spectra-language": "^0.2.0",
     "@sentry/react": "11.14.0",
     "@types/react-cytoscapejs": "^1.2.5",

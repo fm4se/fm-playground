@@ -3,7 +3,7 @@
 import { EmptyFileSystem } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
 import { BrowserMessageReader, BrowserMessageWriter, createConnection } from 'vscode-languageserver/browser.js';
-import { createSmtServices } from '../ls/smt-module.js';
+import { createSmtServices } from '@se-buw/smt-language';
 
 export const start = (port: MessagePort | DedicatedWorkerGlobalScope, name: string) => {
     /* browser specific setup code */
