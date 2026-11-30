@@ -48,6 +48,16 @@
 		}
 	}
 
+	# Service worker and manifest must always revalidate so PWA updates apply immediately
+	@pwaNoCache path /sw.js /registerSW.js /manifest.webmanifest
+	handle @pwaNoCache {
+		header Cache-Control "no-cache"
+		encode zstd gzip
+		file_server {
+			precompressed br gzip
+		}
+	}
+
 	# Unhashed root static files
 	@rootStatic {
 		path /*.wasm /*.js /*.png

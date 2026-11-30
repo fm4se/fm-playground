@@ -2,6 +2,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import vsixPlugin from '@codingame/monaco-vscode-rollup-vsix-plugin';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
     legacy: {
@@ -24,6 +25,95 @@ export default defineConfig({
         },
         react(),
         vsixPlugin(),
+        VitePWA({
+            registerType: 'autoUpdate',
+            includeAssets: ['logo_se.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+            manifest: {
+                name: 'FM Playground',
+                short_name: 'FM Playground',
+                description:
+                    'A Formal Methods playground for Limboole, Z3 (SMT-LIB), nuXmv, Alloy, Spectra, and Dafny.',
+                theme_color: '#ffffff',
+                background_color: '#ffffff',
+                display: 'standalone',
+                start_url: '/',
+                scope: '/',
+                icons: [
+                    { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+                    { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+                    { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+                ],
+            },
+            workbox: {
+                globPatterns: [
+                    'index.html',
+                    'assets/index-*.{js,css}',
+                    'assets/rolldown-runtime-*.js',
+                    'assets/vendor~index-*.css',
+                ],
+                cleanupOutdatedCaches: true,
+                clientsClaim: true,
+                skipWaiting: true,
+                navigateFallback: '/index.html',
+                navigateFallbackDenylist: [
+                    /^\/api\b/,
+                    /^\/alloy\b/,
+                    /^\/diff-alloy\b/,
+                    /^\/smt\b/,
+                    /^\/diff-smt\b/,
+                    /^\/nuxmv\b/,
+                    /^\/spectra\b/,
+                    /^\/dafny\b/,
+                    /^\/lsp-dafny\b/,
+                    /^\/diff-limboole\b/,
+                    /^\/collab-ws\b/,
+                    /^\/analytics\b/,
+                    /^\/assets\//,
+                ],
+                runtimeCaching: [
+                    {
+                        // Never cache backend solver APIs, auth, permalinks, WebSockets
+                        urlPattern: ({ sameOrigin, url }) =>
+                            sameOrigin &&
+                            /^\/(api|alloy|diff-alloy|smt|diff-smt|nuxmv|spectra|dafny|lsp-dafny|diff-limboole|collab-ws|analytics)(\/|$)/.test(
+                                url.pathname
+                            ),
+                        handler: 'NetworkOnly',
+                    },
+                    {
+                        // Content-hashed build assets (editor, LSP workers, wasm, fonts)
+                        urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/assets/'),
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'fmp-hashed-assets',
+                            expiration: {
+                                maxEntries: 150,
+                                maxAgeSeconds: 60 * 60 * 24 * 90,
+                            },
+                            cacheableResponse: {
+                                statuses: [200],
+                            },
+                        },
+                    },
+                    {
+                        // Client-side WASM tools in public/
+                        urlPattern: ({ sameOrigin, url }) =>
+                            sameOrigin && /^\/(limboole|dimacs2boole)\.(js|wasm)$/.test(url.pathname),
+                        handler: 'StaleWhileRevalidate',
+                        options: {
+                            cacheName: 'fmp-wasm-tools',
+                            expiration: {
+                                maxEntries: 10,
+                                maxAgeSeconds: 60 * 60 * 24 * 30,
+                            },
+                            cacheableResponse: {
+                                statuses: [200],
+                            },
+                        },
+                    },
+                ],
+            },
+        }),
     ],
     resolve: {
         alias: {

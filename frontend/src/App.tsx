@@ -39,6 +39,10 @@ const App = () => {
             localStorage.setItem('editorTheme', 'vs');
         }
         document.documentElement.setAttribute('data-theme', theme);
+        const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (themeColorMeta) {
+            themeColorMeta.content = isDarkTheme ? '#1f2427' : '#ffffff';
+        }
     }, [isDarkTheme]);
 
     return (
