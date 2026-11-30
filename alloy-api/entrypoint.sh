@@ -9,7 +9,11 @@ CHECK_INTERVAL=5        # Interval to check memory usage (in seconds)
 get_memory_usage_mb() {
   local pid=$1
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-    ps -o rss= -p "$pid" 2>/dev/null | awk '{print int($1 / 1024)}'
+    if [ -r "/proc/$pid/status" ]; then
+      awk '/^VmRSS:/ {print int($2 / 1024)}' "/proc/$pid/status" 2>/dev/null
+    else
+      ps -o rss= -p "$pid" 2>/dev/null | awk '{print int($1 / 1024)}'
+    fi
   else
     echo 0
   fi
