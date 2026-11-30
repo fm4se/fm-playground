@@ -16,9 +16,9 @@ RUN poetry install --only main --no-root --no-interaction
 
 FROM python:3.10-slim
 
-# Keep system z3 binary used by z3_exec/z3.py (/usr/bin/z3)
+# Keep system z3 binary
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends z3 \
+    && apt-get install -y --no-install-recommends curl z3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

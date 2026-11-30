@@ -19,6 +19,10 @@ RUN poetry install --only main --no-interaction
 
 FROM python:3.13-slim
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH"
 COPY --from=builder /app/.venv ./.venv
