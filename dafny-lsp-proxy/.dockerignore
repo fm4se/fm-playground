@@ -1,2 +1,11 @@
+.env
+.env.example
+__pycache__
+.vscode/
+*.pyc
+.pytest_cache/
+.idea/
+*.log
+.venv/
 comprehensive-lsp-test.py
 test-websocket.py
