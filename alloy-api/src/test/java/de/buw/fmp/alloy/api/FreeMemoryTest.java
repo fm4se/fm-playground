@@ -2,6 +2,7 @@ package de.buw.fmp.alloy.api;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -9,12 +10,24 @@ public class FreeMemoryTest {
 
   @BeforeEach
   void setUp() {
+    resetControllerState();
+  }
+
+  @AfterEach
+  void tearDown() {
+    resetControllerState();
+  }
+
+  private void resetControllerState() {
     AlloyInstanceController.instances.clear();
+    AlloyInstanceController.running = 0;
+    AlloyInstanceController.MAX_RUNNING = 10;
+    AlloyInstanceController.TIME_OUT = 60;
   }
 
   @Test
   void freeMemoryTest() {
-    AlloyInstanceController.TIME_OUT = 10;
+    AlloyInstanceController.TIME_OUT = 2;
     AlloyInstanceControllerLocal controller = new AlloyInstanceControllerLocal();
     printMemoryUsage("before execution");
     String result = "";
@@ -26,11 +39,11 @@ public class FreeMemoryTest {
     printMemoryUsage("after timeout");
     assertTrue(result.contains("error") && result.contains("timed out"));
     System.gc();
-    // wait for gc
+    // wait briefly for gc
     try {
-      Thread.sleep(1000);
+      Thread.sleep(200);
     } catch (InterruptedException e) {
-      e.printStackTrace();
+      Thread.currentThread().interrupt();
     }
     printMemoryUsage("after gc");
   }

@@ -1,4 +1,5 @@
 import concurrent.futures
+import os
 import subprocess
 from unittest import mock
 
@@ -49,7 +50,7 @@ def test_run_nuxmv_error():
     expected_error = "Error: some error message"
 
     with mock.patch("subprocess.run") as mock_run, mock.patch(
-        "os.remove"
+        "os.remove", wraps=os.remove
     ) as mock_remove:
         mock_run.return_value = mock.Mock(
             returncode=1, stdout="", stderr=expected_error
@@ -68,7 +69,7 @@ def test_run_nuxmv_timeout():
 
     with mock.patch(
         "subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="nuXmv", timeout=60)
-    ) as mock_run, mock.patch("os.remove") as mock_remove:
+    ) as mock_run, mock.patch("os.remove", wraps=os.remove) as mock_remove:
         result = run_nuxmv(code)
         assert (
             result
@@ -86,9 +87,9 @@ def test_max_concurrent_processes():
     # Create a list to track the order of task execution
     processed_tasks = []
     with mock.patch(
-        "nuxmv.nuxmv.run_nuxmv", side_effect=mock_run_nuxmv
-    ) as mock_run, mock.patch("nuxmv.nuxmv.executor") as mock_executor, mock.patch(
-        "nuxmv.nuxmv.code_queue"
+        "nuxmv.run_nuxmv", side_effect=mock_run_nuxmv
+    ) as mock_run, mock.patch("nuxmv.executor") as mock_executor, mock.patch(
+        "nuxmv.code_queue"
     ) as mock_queue:
 
         def mock_submit(fn, *args):

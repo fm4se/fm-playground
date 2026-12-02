@@ -23,6 +23,10 @@ jobs:
       smt_diff_api: ${{ steps.resolve.outputs.smt_diff_api }}
       limboole_diff_api: ${{ steps.resolve.outputs.limboole_diff_api }}
       z3_api: ${{ steps.resolve.outputs.z3_api }}
+      nuxmv_api: ${{ steps.resolve.outputs.nuxmv_api }}
+      spectra_api: ${{ steps.resolve.outputs.spectra_api }}
+      limboole_api: ${{ steps.resolve.outputs.limboole_api }}
+      alloy_api: ${{ steps.resolve.outputs.alloy_api }}
       frontend: ${{ steps.resolve.outputs.frontend }}
       docs: ${{ steps.resolve.outputs.docs }}
       docker_matrix: ${{ steps.resolve.outputs.docker_matrix }}
@@ -32,7 +36,7 @@ jobs:
       - name: Check changed paths
         if: github.event_name == 'pull_request'
         id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             backend:
@@ -51,6 +55,21 @@ jobs:
               - 'z3-api/**'
               - '.flake8'
               - '.github/workflows/ci.yml'
+            nuxmv_api:
+              - 'nuxmv-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            spectra_api:
+              - 'spectra-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            limboole_api:
+              - 'limboole-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            alloy_api:
+              - 'alloy-api/**'
+              - '.github/workflows/ci.yml'
             frontend:
               - 'frontend/**'
               - '.github/workflows/ci.yml'
@@ -68,6 +87,10 @@ jobs:
             SMT_DIFF_API="true"
             LIMBOOLE_DIFF_API="true"
             Z3_API="true"
+            NUXMV_API="true"
+            SPECTRA_API="true"
+            LIMBOOLE_API="true"
+            ALLOY_API="true"
             FRONTEND="true"
             DOCS="true"
           else
@@ -75,6 +98,10 @@ jobs:
             SMT_DIFF_API="${{ steps.filter.outputs.smt_diff_api }}"
             LIMBOOLE_DIFF_API="${{ steps.filter.outputs.limboole_diff_api }}"
             Z3_API="${{ steps.filter.outputs.z3_api }}"
+            NUXMV_API="${{ steps.filter.outputs.nuxmv_api }}"
+            SPECTRA_API="${{ steps.filter.outputs.spectra_api }}"
+            LIMBOOLE_API="${{ steps.filter.outputs.limboole_api }}"
+            ALLOY_API="${{ steps.filter.outputs.alloy_api }}"
             FRONTEND="${{ steps.filter.outputs.frontend }}"
             DOCS="${{ steps.filter.outputs.docs }}"
           fi
@@ -84,6 +111,10 @@ jobs:
             echo "smt_diff_api=${SMT_DIFF_API}"
             echo "limboole_diff_api=${LIMBOOLE_DIFF_API}"
             echo "z3_api=${Z3_API}"
+            echo "nuxmv_api=${NUXMV_API}"
+            echo "spectra_api=${SPECTRA_API}"
+            echo "limboole_api=${LIMBOOLE_API}"
+            echo "alloy_api=${ALLOY_API}"
             echo "frontend=${FRONTEND}"
             echo "docs=${DOCS}"
           } >> "$GITHUB_OUTPUT"
@@ -93,6 +124,10 @@ jobs:
           if [ "$SMT_DIFF_API" = "true" ]; then DOCKER_LIST+=("smt-diff-api"); fi
           if [ "$LIMBOOLE_DIFF_API" = "true" ]; then DOCKER_LIST+=("limboole-diff-api"); fi
           if [ "$Z3_API" = "true" ]; then DOCKER_LIST+=("z3-api"); fi
+          if [ "$NUXMV_API" = "true" ]; then DOCKER_LIST+=("nuxmv-api"); fi
+          if [ "$SPECTRA_API" = "true" ]; then DOCKER_LIST+=("spectra-api"); fi
+          if [ "$LIMBOOLE_API" = "true" ]; then DOCKER_LIST+=("limboole-api"); fi
+          if [ "$ALLOY_API" = "true" ]; then DOCKER_LIST+=("alloy-api"); fi
           if [ "$FRONTEND" = "true" ]; then DOCKER_LIST+=("frontend"); fi
 
           if [ "${#DOCKER_LIST[@]}" -eq 0 ]; then
@@ -211,6 +246,138 @@ jobs:
         working-directory: z3-api
         run: poetry run python -m pytest
 
+  nuxmv-api:
+    name: nuXmv API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.nuxmv_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Cache nuXmv binary
+        id: cache-nuxmv
+        uses: actions/cache@v6
+        with:
+          path: nuxmv-api/lib/nuXmv
+          key: nuxmv-2.0.0-linux64
+
+      - name: Download nuXmv binary
+        if: steps.cache-nuxmv.outputs.cache-hit != 'true'
+        working-directory: nuxmv-api
+        run: bash ./install_dependencies.sh
+
+      - name: Ensure nuXmv is executable
+        run: chmod +x nuxmv-api/lib/nuXmv
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: nuxmv-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 nuxmv-api
+
+      - name: Test (pytest)
+        working-directory: nuxmv-api
+        run: poetry run python -m pytest
+
+  spectra-api:
+    name: Spectra API (Python 3.10 / Java 17)
+    needs: changes
+    if: needs.changes.outputs.spectra_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: spectra-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 spectra-api
+
+      - name: Test (pytest)
+        working-directory: spectra-api
+        run: poetry run python -m pytest
+
+  limboole-api:
+    name: Limboole API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.limboole_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Cache Limboole APE binary
+        id: cache-limboole
+        uses: actions/cache@v6
+        with:
+          path: limboole-api/lib/limbooleAPE.exe
+          key: limboole-ape-v1
+
+      - name: Download Limboole APE binary
+        if: steps.cache-limboole.outputs.cache-hit != 'true'
+        working-directory: limboole-api
+        run: bash ./install_dependencies.sh
+
+      - name: Ensure Limboole APE is executable
+        run: chmod +x limboole-api/lib/limbooleAPE.exe
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: limboole-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 limboole-api
+
+      - name: Test (pytest)
+        working-directory: limboole-api
+        run: poetry run python -m pytest
+
+  alloy-api:
+    name: Alloy API (Java 21 / Gradle)
+    needs: changes
+    if: needs.changes.outputs.alloy_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test (Gradle)
+        working-directory: alloy-api
+        run: ./gradlew test --no-daemon
+
   frontend:
     name: Frontend (TypeScript / Vite)
     needs: changes
@@ -232,6 +399,10 @@ jobs:
       - name: Lint (ESLint)
         working-directory: frontend
         run: npm run lint
+
+      - name: Test (Vitest)
+        working-directory: frontend
+        run: npm test
 
       - name: Type-check & build
         working-directory: frontend
@@ -268,6 +439,10 @@ jobs:
       - smt-diff-api
       - limboole-diff-api
       - z3-api
+      - nuxmv-api
+      - spectra-api
+      - limboole-api
+      - alloy-api
       - frontend
       - docs
     if: |
@@ -319,6 +494,10 @@ jobs:
       - smt-diff-api
       - limboole-diff-api
       - z3-api
+      - nuxmv-api
+      - spectra-api
+      - limboole-api
+      - alloy-api
       - frontend
       - docs
       - docker

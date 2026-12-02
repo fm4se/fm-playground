@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, test } from 'vitest';
 import { EmptyFileSystem } from 'langium';
 import { clearDocuments, highlightHelper } from 'langium/test';
 import { SemanticTokenTypes } from 'vscode-languageserver';
@@ -8,7 +8,7 @@ import { createNuSMVServices } from './nusmv-module.js';
 const { NuSMV, shared } = createNuSMVServices(EmptyFileSystem);
 const highlightNuSMV = highlightHelper(NuSMV);
 
-test.afterEach(async () => {
+afterEach(async () => {
     await clearDocuments(shared);
 });
 
