@@ -45,39 +45,39 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             smt_diff_api:
               - 'smt-diff-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             limboole_diff_api:
               - 'limboole-diff-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             z3_api:
               - 'z3-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             nuxmv_api:
               - 'nuxmv-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             spectra_api:
               - 'spectra-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             limboole_api:
               - 'limboole-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             dafny_api:
               - 'dafny-api/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             dafny_lsp_proxy:
               - 'dafny-lsp-proxy/**'
-              - '.flake8'
+              - 'ruff.toml'
               - '.github/workflows/ci.yml'
             alloy_api:
               - 'alloy-api/**'
@@ -183,15 +183,17 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: backend
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 backend
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github backend
+          ruff format --check backend
 
       - name: Test (pytest)
         working-directory: backend
@@ -209,15 +211,17 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: smt-diff-api
         run: poetry install --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 smt-diff-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github smt-diff-api
+          ruff format --check smt-diff-api
 
       - name: Test (pytest)
         working-directory: smt-diff-api
@@ -235,15 +239,17 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: limboole-diff-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 limboole-diff-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github limboole-diff-api
+          ruff format --check limboole-diff-api
 
       - name: Test (pytest)
         working-directory: limboole-diff-api
@@ -266,15 +272,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends z3
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: z3-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 z3-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github z3-api
+          ruff format --check z3-api
 
       - name: Test (pytest)
         working-directory: z3-api
@@ -307,15 +315,17 @@ jobs:
       - name: Ensure nuXmv is executable
         run: chmod +x nuxmv-api/lib/nuXmv
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: nuxmv-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 nuxmv-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github nuxmv-api
+          ruff format --check nuxmv-api
 
       - name: Test (pytest)
         working-directory: nuxmv-api
@@ -338,15 +348,17 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: spectra-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 spectra-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github spectra-api
+          ruff format --check spectra-api
 
       - name: Test (pytest)
         working-directory: spectra-api
@@ -379,15 +391,17 @@ jobs:
       - name: Ensure Limboole APE is executable
         run: chmod +x limboole-api/lib/limbooleAPE.exe
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: limboole-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 limboole-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github limboole-api
+          ruff format --check limboole-api
 
       - name: Test (pytest)
         working-directory: limboole-api
@@ -405,15 +419,17 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: dafny-api
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 dafny-api
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github dafny-api
+          ruff format --check dafny-api
 
       - name: Test (pytest)
         working-directory: dafny-api
@@ -431,15 +447,17 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Install Poetry & flake8
-        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
 
       - name: Install dependencies
         working-directory: dafny-lsp-proxy
         run: poetry install --no-root --no-interaction
 
-      - name: Lint (flake8)
-        run: flake8 --config=.flake8 dafny-lsp-proxy
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github dafny-lsp-proxy
+          ruff format --check dafny-lsp-proxy
 
       - name: Test (pytest)
         working-directory: dafny-lsp-proxy

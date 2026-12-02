@@ -105,7 +105,7 @@ fm-playground/
 ├── .env.example                # Global environment variables
 ├── .gitignore                  # Git ignore patterns
 ├── .pre-commit-config.yaml     # Pre-commit hooks configuration
-├── python-setup.toml           # Python project metadata
+├── ruff.toml                   # Python lint/format config (Ruff)
 ├── update_versions.py          # Version management script
 ├── CHANGELOG.md                # Release notes
 ├── LICENSE                     # MIT License

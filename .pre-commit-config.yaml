@@ -35,26 +35,16 @@ repos:
         files: ^alloy-api/.*\.java$
 
   # Python formatting and linting
-  - repo: https://github.com/psf/black
-    rev: 24.4.2
+  # Ruff replaces black + isort + flake8; settings live in ruff.toml.
+  # Keep `rev` in sync with the Ruff version pinned in .github/workflows/ci.yml.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-      - id: black
-        language_version: python3
-        files: ^(backend|z3-api|spectra-api|limboole-api|nuxmv-api|limboole-diff-api|smt-diff-api)/.*\.py$
-
-  - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
-    hooks:
-      - id: isort
-        args: ["--profile", "black"]
-        files: ^(backend|z3-api|spectra-api|limboole-api|nuxmv-api|limboole-diff-api|smt-diff-api)/.*\.py$
-
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.0
-    hooks:
-      - id: flake8
-        args: ['--max-line-length=100', '--extend-ignore=E203,W503,E501,E402']
-        files: ^(backend|z3-api|spectra-api|limboole-api|nuxmv-api|limboole-diff-api|smt-diff-api)/.*\.py$
+      - id: ruff-check
+        args: [--fix]
+        files: ^(backend|dafny-api|dafny-lsp-proxy|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
+      - id: ruff-format
+        files: ^(backend|dafny-api|dafny-lsp-proxy|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
 
   
 
