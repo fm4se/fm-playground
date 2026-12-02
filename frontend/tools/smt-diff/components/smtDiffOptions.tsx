@@ -1,10 +1,11 @@
 import Select, { SingleValue } from 'react-select';
+import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom } from 'jotai';
-import { smtDiffOptionsAtom, smtDiffFilterAtom, isDarkThemeAtom } from '@/atoms';
+import { smtDiffOptionsAtom, smtDiffFilterAtom } from '@/atoms';
 import { MDBInput } from 'mdb-react-ui-kit';
 
 const SmtDiffOptions = () => {
-    const [isDarkTheme] = useAtom(isDarkThemeAtom);
+    const selectStyles = useSelectStyles();
     const options = [
         { value: 'common-witness', label: 'Common Witness' },
         { value: 'not-current-but-previous', label: 'Not Current But Previous' },
@@ -45,58 +46,7 @@ const SmtDiffOptions = () => {
                         options={options}
                         onChange={handleOptionChange}
                         menuPortalTarget={document.body}
-                        styles={{
-                            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                            control: (base, state) => ({
-                                ...base,
-                                backgroundColor: isDarkTheme ? '#1e1e1e' : base.backgroundColor,
-                                borderColor: isDarkTheme ? '#464647' : base.borderColor,
-                                color: isDarkTheme ? '#d4d4d4' : base.color,
-                                '&:hover': {
-                                    borderColor: isDarkTheme ? '#0d6efd' : base.borderColor,
-                                },
-                                boxShadow: state.isFocused
-                                    ? isDarkTheme
-                                        ? '0 0 0 1px #0d6efd'
-                                        : base.boxShadow
-                                    : base.boxShadow,
-                            }),
-                            menu: (base) => ({
-                                ...base,
-                                backgroundColor: isDarkTheme ? '#1e1e1e' : base.backgroundColor,
-                                border: isDarkTheme ? '1px solid #464647' : base.border,
-                            }),
-                            option: (base, state) => ({
-                                ...base,
-                                backgroundColor: state.isSelected
-                                    ? isDarkTheme
-                                        ? '#0d6efd'
-                                        : base.backgroundColor
-                                    : state.isFocused
-                                      ? isDarkTheme
-                                          ? '#2d2d30'
-                                          : base.backgroundColor
-                                      : isDarkTheme
-                                        ? '#1e1e1e'
-                                        : base.backgroundColor,
-                                color: isDarkTheme ? '#d4d4d4' : base.color,
-                                '&:hover': {
-                                    backgroundColor: isDarkTheme ? '#2d2d30' : base.backgroundColor,
-                                },
-                            }),
-                            singleValue: (base) => ({
-                                ...base,
-                                color: isDarkTheme ? '#d4d4d4' : base.color,
-                            }),
-                            input: (base) => ({
-                                ...base,
-                                color: isDarkTheme ? '#d4d4d4' : base.color,
-                            }),
-                            placeholder: (base) => ({
-                                ...base,
-                                color: isDarkTheme ? '#6c757d' : base.color,
-                            }),
-                        }}
+                        styles={selectStyles}
                     />
                 </div>
             </div>

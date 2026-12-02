@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useLocation } from 'react-router-dom';
 import { useAtom } from 'jotai';
 import { Stack } from '@mui/material';
@@ -65,7 +66,7 @@ const InputArea: React.FC<InputAreaProps> = ({ editorTheme, onRunButtonClick, on
     const [, setOriginalCode] = useAtom(originalCodeAtom);
 
     const [isNewSpecModalOpen, setIsNewSpecModalOpen] = useState(false); // state to control the new spec modal
-    const [isMobile, setIsMobile] = useState(false);
+    const isMobile = useIsMobile();
 
     // Track the active Monaco editor instance for collab binding
     const activeEditorRef = useRef<any>(null);
@@ -106,20 +107,6 @@ const InputArea: React.FC<InputAreaProps> = ({ editorTheme, onRunButtonClick, on
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
-
-    // Check screen size on mount and resize for mobile detection
-    useEffect(() => {
-        const checkScreenSize = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-
-        return () => {
-            window.removeEventListener('resize', checkScreenSize);
-        };
     }, []);
 
     const AdditionalUi = additionalInputAreaUiMap[language.short];

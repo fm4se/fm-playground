@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import './ResizableSplitter.css';
 
 interface ResizableSplitterProps {
@@ -22,23 +23,9 @@ const ResizableSplitter: React.FC<ResizableSplitterProps> = ({
 }) => {
     const [leftWidth, setLeftWidth] = useState(initialLeftWidth);
     const [isDragging, setIsDragging] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    const isMobile = useIsMobile(breakpoint);
     const containerRef = useRef<HTMLDivElement>(null);
     const resizerRef = useRef<HTMLDivElement>(null);
-
-    // Check screen size on mount and resize
-    useEffect(() => {
-        const checkScreenSize = () => {
-            setIsMobile(window.innerWidth < breakpoint);
-        };
-
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-
-        return () => {
-            window.removeEventListener('resize', checkScreenSize);
-        };
-    }, [breakpoint]);
 
     const handleMouseDown = useCallback((e: React.MouseEvent) => {
         e.preventDefault();

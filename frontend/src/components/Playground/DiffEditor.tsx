@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import type * as monacoEditor from 'monaco-editor';
 import { DiffEditor } from '@monaco-editor/react';
 import { useAtom } from 'jotai';
@@ -24,26 +25,12 @@ const CodeDiffEditor: React.FC<DiffCodeEditorProps> = (props: DiffCodeEditorProp
     const [language, setLanguage] = useAtom(languageAtom);
     const [lineToHighlight, setLineToHighlight] = useAtom(lineToHighlightAtom);
     const [decorationIds, setDecorationIds] = useState<string[]>([]);
-    const [isMobile, setIsMobile] = useState(false);
+    const isMobile = useIsMobile();
     const isSettingValueRef = useRef(false);
     const contentListenerRef = useRef<monacoEditor.IDisposable | null>(null);
     const shortcutDisposablesRef = useRef<{ dispose: () => void }[]>([]);
     // This editor runs on the CDN Monaco copy; see monacoEnvironment.ts.
     const handleBeforeMount = useCdnMonacoEnvironment();
-
-    // Check screen size on mount and resize for mobile detection
-    useEffect(() => {
-        const checkScreenSize = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-
-        return () => {
-            window.removeEventListener('resize', checkScreenSize);
-        };
-    }, []);
 
     const syncEditorValue = (editor: monacoEditor.editor.ICodeEditor | undefined, value: string) => {
         if (editor && editor.getModel() && editor.getValue() !== value) {

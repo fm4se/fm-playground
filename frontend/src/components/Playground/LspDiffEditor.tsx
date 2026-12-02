@@ -8,6 +8,7 @@
  * diff editor stays, without syntax checking.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useAtom } from 'jotai';
 import { LanguageClientWrapper } from 'monaco-languageclient/lcwrapper';
 import type { LanguageClientConfig } from 'monaco-languageclient/lcwrapper';
@@ -55,16 +56,6 @@ function fileExtension(config: LspConfig): string {
     const dot = uri.lastIndexOf('.');
     return dot >= 0 ? uri.slice(dot) : '';
 }
-
-const useIsMobile = () => {
-    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
-    useEffect(() => {
-        const update = () => setIsMobile(window.innerWidth < 768);
-        window.addEventListener('resize', update);
-        return () => window.removeEventListener('resize', update);
-    }, []);
-    return isMobile;
-};
 
 type LspDiffEditorProps = DiffCodeEditorProps & { languageFeatures: boolean };
 

@@ -24,7 +24,10 @@ const defaultLanguage = Object.entries(fmpConfig.tools).map(([key, tool]) => ({
     short: tool.shortName,
 }))[0];
 
-export const isDarkThemeAtom = atomWithStorage('isDarkTheme', false);
+// getOnInit reads the stored theme on the first render, so dark-mode users don't see a light flash.
+export const isDarkThemeAtom = atomWithStorage('isDarkTheme', false, undefined, { getOnInit: true });
+// Monaco theme name, derived from the app theme (the single source of truth).
+export const editorThemeAtom = atom((get) => (get(isDarkThemeAtom) ? 'vs-dark' : 'vs'));
 export const editorValueAtom = atom('');
 export const languageAtom = atomWithStorage('language', defaultLanguage);
 export const permalinkAtom = atom<{ check: string | null; permalink: string | null }>({ check: null, permalink: null });

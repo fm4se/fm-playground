@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import Select, { SingleValue } from 'react-select';
+import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom, useAtomValue } from 'jotai';
 import { 
     alloyDiffOptionsAtom, 
     alloyDiffCmd1Atom,
     alloyDiffCmd2Atom,
     diffComparisonCodeAtom,
-    editorValueAtom,
-    isDarkThemeAtom
+    editorValueAtom
 } from '@/atoms';
 import '@/../tools/alloy/components/AlloyCmdOptions.css';
 
 const AlloyDiffOptions = () => {
-    const isDarkTheme = useAtomValue(isDarkThemeAtom);
     const [alloyDiffOption, setAlloyDiffOption] = useAtom(alloyDiffOptionsAtom);
     
     const [cmd1, setCmd1] = useAtom(alloyDiffCmd1Atom);
@@ -86,58 +85,7 @@ const AlloyDiffOptions = () => {
         }
     };
 
-    const selectStyles = {
-        menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
-        control: (base: any, state: any) => ({
-            ...base,
-            backgroundColor: isDarkTheme ? '#1e1e1e' : base.backgroundColor,
-            borderColor: isDarkTheme ? '#464647' : base.borderColor,
-            color: isDarkTheme ? '#d4d4d4' : base.color,
-            '&:hover': {
-                borderColor: isDarkTheme ? '#0d6efd' : base.borderColor,
-            },
-            boxShadow: state.isFocused
-                ? isDarkTheme
-                    ? '0 0 0 1px #0d6efd'
-                    : base.boxShadow
-                : base.boxShadow,
-        }),
-        menu: (base: any) => ({
-            ...base,
-            backgroundColor: isDarkTheme ? '#1e1e1e' : base.backgroundColor,
-            border: isDarkTheme ? '1px solid #464647' : base.border,
-        }),
-        option: (base: any, state: any) => ({
-            ...base,
-            backgroundColor: state.isSelected
-                ? isDarkTheme
-                    ? '#0d6efd'
-                    : base.backgroundColor
-                : state.isFocused
-                  ? isDarkTheme
-                      ? '#2d2d30'
-                      : base.backgroundColor
-                  : isDarkTheme
-                    ? '#1e1e1e'
-                    : base.backgroundColor,
-            color: isDarkTheme ? '#d4d4d4' : base.color,
-            '&:hover': {
-                backgroundColor: isDarkTheme ? '#2d2d30' : base.backgroundColor,
-            },
-        }),
-        singleValue: (base: any) => ({
-            ...base,
-            color: isDarkTheme ? '#d4d4d4' : base.color,
-        }),
-        input: (base: any) => ({
-            ...base,
-            color: isDarkTheme ? '#d4d4d4' : base.color,
-        }),
-        placeholder: (base: any) => ({
-            ...base,
-            color: isDarkTheme ? '#6c757d' : base.color,
-        }),
-    };
+    const selectStyles = useSelectStyles();
 
     return (
         <div style={{ marginTop: '15px' }}>

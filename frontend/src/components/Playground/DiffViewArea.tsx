@@ -1,4 +1,5 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useAtom } from 'jotai';
 import { Stack } from '@mui/material';
 import { MDBBtn, MDBIcon } from 'mdb-react-ui-kit';
@@ -53,7 +54,7 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
     const [, setAlloyDiffWitness] = useAtom(alloyDiffWitnessAtom);
 
     const [isNewSpecModalOpen, setIsNewSpecModalOpen] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    const isMobile = useIsMobile();
     const [permalinkInput, setPermalinkInput] = useState('');
     const [isLoadingFromPermalink, setIsLoadingFromPermalink] = useState(false);
     const [permalinkError, setPermalinkError] = useState('');
@@ -61,20 +62,6 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
     const [isAnalyzeMode, setIsAnalyzeMode] = useAtom(isDiffAnalyzeModeAtom);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isErrorMessageModalOpen, setIsErrorMessageModalOpen] = useState(false);
-
-    // Check screen size on mount and resize for mobile detection
-    useEffect(() => {
-        const checkScreenSize = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-
-        return () => {
-            window.removeEventListener('resize', checkScreenSize);
-        };
-    }, []);
 
     // Calculate editor height based on screen size and fullscreen state
     const getEditorHeight = () => {
