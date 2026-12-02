@@ -4,8 +4,8 @@ import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { useAtom, useAtomValue } from 'jotai';
 import CompareSideHeaders from '@/components/Compare/CompareSideHeaders';
 import { useCompareSides } from '@/components/Compare/useCompareSides';
-import { VscArrowLeft, VscNewFile, VscSplitHorizontal } from 'react-icons/vsc';
-import { Button, IconButton, PanelHeader } from '@/components/ui';
+import { VscArrowLeft, VscNewFile, VscQuestion, VscSplitHorizontal } from 'react-icons/vsc';
+import { ActionMenu, Button, IconButton, PanelHeader } from '@/components/ui';
 import { IoLogoYoutube } from 'react-icons/io5';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
 import {
@@ -54,6 +54,7 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
     const [, setAlloyDiffWitness] = useAtom(alloyDiffWitnessAtom);
 
     const [isNewSpecModalOpen, setIsNewSpecModalOpen] = useState(false);
+    const [helpAnchor, setHelpAnchor] = useState<HTMLElement | null>(null);
     const isMobile = useIsMobile();
 
     const [isAnalyzeMode, setIsAnalyzeMode] = useAtom(isDiffAnalyzeModeAtom);
@@ -274,7 +275,21 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
 
     return (
         <section className='fmp-panel' aria-labelledby='compare-panel-title'>
-            <PanelHeader title='Compare' titleId='compare-panel-title' actions={toolbar} />
+            <PanelHeader
+                title='Compare'
+                titleId='compare-panel-title'
+                leading={
+                    <IconButton
+                        label='How Compare works'
+                        aria-haspopup='true'
+                        aria-expanded={Boolean(helpAnchor)}
+                        onClick={(e) => setHelpAnchor(e.currentTarget)}
+                    >
+                        <VscQuestion />
+                    </IconButton>
+                }
+                actions={toolbar}
+            />
             <ConfirmModal
                 isOpen={isNewSpecModalOpen}
                 onClose={closeModal}
@@ -282,18 +297,36 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                 message={'Are you sure? This will reset the editor and the output areas'}
                 onConfirm={handleReset}
             />
-            <p className='fmp-help-text'>
-                Previous (left, read-only) is the specification you compare with; Current (right) is the code in your
-                editor. Use Load on either side to open a link, a file or one of your recent specs. See the{' '}
-                <a
-                    href='https://www.youtube.com/playlist?list=PLGyeoukah9NYq9ULsIuADG2r2QjX530nf'
-                    target='_blank'
-                    rel='noopener noreferrer'
-                >
-                    <IoLogoYoutube aria-hidden='true' /> video tutorial
-                </a>{' '}
-                for details.
-            </p>
+            <ActionMenu
+                title='How Compare works'
+                anchorEl={helpAnchor}
+                open={Boolean(helpAnchor)}
+                onClose={() => setHelpAnchor(null)}
+            >
+                <div className='fmp-help-popover'>
+                    <p>
+                        <strong>Previous</strong> (left, read-only) is the specification you compare with.{' '}
+                        <strong>Current</strong> (right) is the code in your editor.
+                    </p>
+                    <p>
+                        Use <strong>Load</strong> above either side to open a link, a file or one of your recent
+                        specs. In History, each spec also has Load as Previous and Load as Current.
+                    </p>
+                    <p>
+                        <strong>Semantic Analysis</strong> compares what the two specifications mean, e.g. a
+                        witness both accept, or one only Previous accepts.
+                    </p>
+                    <p>
+                        <a
+                            href='https://www.youtube.com/playlist?list=PLGyeoukah9NYq9ULsIuADG2r2QjX530nf'
+                            target='_blank'
+                            rel='noopener noreferrer'
+                        >
+                            <IoLogoYoutube aria-hidden='true' /> Watch the video tutorial
+                        </a>
+                    </p>
+                </div>
+            </ActionMenu>
 
             <CompareSideHeaders sides={sides} />
 

@@ -41,11 +41,15 @@
 }
 
 /* Compare view help text and status messages. */
-.fmp-help-text {
-    max-width: 80ch;
-    margin: 0 0 var(--fmp-space-3);
+/* "How Compare works" popover. */
+.fmp-help-popover {
+    max-width: 360px;
+    padding: var(--fmp-space-2) var(--fmp-space-4);
     font-size: 0.875rem;
-    color: var(--secondary-text-color);
+    line-height: 1.5;
+}
+.fmp-help-popover p {
+    margin: var(--fmp-space-2) 0;
 }
 .fmp-status {
     margin: calc(-1 * var(--fmp-space-1)) 0 var(--fmp-space-3);

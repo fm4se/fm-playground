@@ -95,6 +95,14 @@ export interface CompareSource {
 }
 export const diffComparisonSourceAtom = atom<CompareSource | null>(null); // left side (Previous)
 export const diffCurrentSourceAtom = atom<CompareSource | null>(null); // right side (Current), null = the editor
+/**
+ * A spec to load into one side of the Compare view, requested from outside it (e.g. the History
+ * drawer). The Compare view picks it up, loads it like its own Load menu does, and clears it.
+ */
+export const compareLoadRequestAtom = atom<{
+    target: 'previous' | 'current';
+    spec: { code: string; label: string; detail?: string; historyId: number | null };
+} | null>(null);
 export const historyRefreshTriggerAtom = atom(0); // Incremented to trigger history refresh
 
 export const spectraCliOptionsAtom = atom('check-realizability');

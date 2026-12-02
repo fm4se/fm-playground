@@ -40,6 +40,9 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
     isOpen,
     onClose,
     onItemSelect,
+    itemActions,
+    onItemAction,
+    clickActionId,
     isDarkTheme = false,
     isLoggedIn,
     selectedTool,
@@ -150,7 +153,28 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
         return () => clearTimeout(id);
     }, [debouncedSearchQuery, selectedTool, searchIn]);
 
+    // Extra buttons (e.g. "Load as Previous"): fetch the full code like a click does, then hand it over.
+    const handleItemAction = async (actionId: string, item: HistoryItemDTO) => {
+        try {
+            let code = fullCodeCache[item.id];
+            if (code === undefined) {
+                const res = await getCodeById(item.id);
+                if (!res || typeof res.code !== 'string') return;
+                code = res.code;
+                setFullCodeCache((prev) => ({ ...prev, [item.id]: res.code }));
+            }
+            onItemAction?.(actionId, item, code);
+            onClose();
+            setSelectedItemId(item.id);
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
     const handleItemClick = async (item: HistoryItemDTO) => {
+        if (clickActionId && itemActions?.(item).some((action) => action.id === clickActionId)) {
+            return handleItemAction(clickActionId, item);
+        }
         try {
             const cached = fullCodeCache[item.id];
             if (cached) {
@@ -618,6 +642,8 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                                     item={it}
                                                     isSelected={selectedItemId === it.id}
                                                     onSelect={handleItemClick}
+                                                    actions={itemActions?.(it)}
+                                                    onAction={(actionId) => handleItemAction(actionId, it)}
                                                     onHover={handleItemHover}
                                                     onTitleChange={handleTitleChange}
                                                     onTagsChange={handleTagsChange}

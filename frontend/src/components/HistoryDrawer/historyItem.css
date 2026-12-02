@@ -1,0 +1,36 @@
+/* Extra buttons under a history entry ("Load as Previous", "Compare with current", ...): plain, like
+   the drawer's other controls. */
+.fmp-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 2px;
+    margin-left: calc(-1 * var(--fmp-space-2));
+}
+.fmp-history-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 var(--fmp-space-2);
+    border: 0;
+    border-radius: var(--fmp-radius);
+    background: transparent;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+.fmp-history-action:hover {
+    background-color: var(--fmp-hover-bg);
+    color: var(--primary-text-color);
+}
+.fmp-history-action:focus-visible {
+    outline: 2px solid var(--fmp-focus-ring);
+    outline-offset: 2px;
+}
+.fmp-history-action svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import {
+    compareLoadRequestAtom,
     diffComparisonCodeAtom,
     diffComparisonHistoryIdAtom,
     diffComparisonSourceAtom,
@@ -54,6 +55,15 @@ export function useCompareSides() {
         else applyCurrent(spec);
     };
 
+    // Loads requested from outside the Compare view (History drawer) go through the same path.
+    const [loadRequest, setLoadRequest] = useAtom(compareLoadRequestAtom);
+    useEffect(() => {
+        if (!loadRequest) return;
+        if (loadRequest.target === 'previous') loadPrevious(loadRequest.spec);
+        else loadCurrent(loadRequest.spec);
+        setLoadRequest(null);
+    }, [loadRequest]);
+
     const swap = () => {
         if (!comparisonCode) return;
         const newPrevious: CompareSource =
@@ -91,7 +101,7 @@ export function useCompareSides() {
 
     return {
         hasPrevious: comparisonCode !== '',
-        previousLabel: describe(previousSource, false, comparisonCode ? 'Loaded spec' : 'Nothing loaded yet'),
+        previousLabel: describe(previousSource, false, comparisonCode ? 'Loaded spec' : 'Load a spec to compare with'),
         currentLabel: describe(currentSource, isCurrentEdited, 'Your editor'),
         loadPrevious,
         loadCurrent,

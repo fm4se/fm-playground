@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
-import { useAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
+import { VscDiffSingle, VscLayoutSidebarLeft, VscLayoutSidebarRight } from 'react-icons/vsc';
 import { Tooltip } from 'react-tooltip';
 import { FaGithub } from 'react-icons/fa';
 import {
@@ -29,13 +30,14 @@ import ConfirmModal from '@/components/Utils/Modals/ConfirmModal';
 import {
     downloadUserData,
     deleteProfile,
-    saveCode,
     getMetadataByPermalink,
     getCodeById,
 } from '@/api/playgroundApi';
 import axiosAuth from '@/api/axiosAuth';
 import SessionExpiredModal from '@/components/Utils/Modals//SessionExpiredModal';
 import {
+    compareLoadRequestAtom,
+    originalCodeAtom,
     editorValueAtom,
     languageAtom,
     isDiffViewModeAtom,
@@ -51,6 +53,8 @@ import {
     alloyDiffWitnessAtom,
 } from '@/atoms';
 import { fmpConfig } from '@/ToolMaps';
+import { firstLine, relativeTime } from '@/components/Compare/specSources';
+import type { HistoryItemAction, HistoryItemDTO } from '@/components/HistoryDrawer/types';
 import '@/assets/style/Nav.css';
 
 interface NavbarProps {
@@ -65,7 +69,9 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
     const [, setIsDiffAnalyzeMode] = useAtom(isDiffAnalyzeModeAtom);
     const [, setDiffComparisonCode] = useAtom(diffComparisonCodeAtom);
     const [, setDiffComparisonHistoryId] = useAtom(diffComparisonHistoryIdAtom);
-    const [permalink, setPermalink] = useAtom(permalinkAtom);
+    const setCompareLoadRequest = useSetAtom(compareLoadRequestAtom);
+    const setOriginalCode = useSetAtom(originalCodeAtom);
+    const [, setPermalink] = useAtom(permalinkAtom);
     const [, setSmtDiffOption] = useAtom(smtDiffOptionsAtom);
     const [, setLimbooleDiffOption] = useAtom(limbooleDiffOptionsAtom);
     const [, setAlloyDiffOption] = useAtom(alloyDiffOptionsAtom);
@@ -159,23 +165,11 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
             return;
         }
         if (isDiffViewMode) {
-            // In diff mode, load code into comparison side
-            setDiffComparisonCode(code);
-            // Store the history item ID for saving purposes
-            if (itemId !== undefined) {
-                setDiffComparisonHistoryId(itemId);
-
-                // Save the diff comparison code immediately
-                try {
-                    const metadata = {
-                        leftSideCodeId: itemId,
-                    };
-
-                    await saveCode(editorValue, language.short + 'SynDiff', permalink.permalink ?? null, metadata);
-                } catch (error) {
-                    console.error('Failed to save diff comparison code from history:', error);
-                }
-            }
+            // In the Compare view a click loads the spec as Previous (same as its "Load as Previous" button).
+            setCompareLoadRequest({
+                target: 'previous',
+                spec: { code, label: firstLine(code), detail: 'from History', historyId: itemId ?? null },
+            });
         } else {
             // In normal mode, load into main editor
             setEditorValue(code);
@@ -242,6 +236,38 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
         setPermalink({ check, permalink: permalinkParam });
         setIsDiffViewMode(true);
         window.history.pushState(null, '', `/?check=${check}&p=${permalinkParam}`);
+    };
+
+    // Extra buttons on History entries: load into a side of the Compare view, or open Compare.
+    const historyItemActions = (item: HistoryItemDTO): HistoryItemAction[] => {
+        if (item.check.endsWith('Diff')) return []; // saved comparisons open as a whole
+        if (isDiffViewMode) {
+            return [
+                { id: 'previous', label: 'Load as Previous', icon: <VscLayoutSidebarLeft aria-hidden='true' /> },
+                { id: 'current', label: 'Load as Current', icon: <VscLayoutSidebarRight aria-hidden='true' /> },
+            ];
+        }
+        return item.check === language.short
+            ? [{ id: 'compare', label: 'Compare with current', icon: <VscDiffSingle aria-hidden='true' /> }]
+            : [];
+    };
+
+    const handleHistoryItemAction = (actionId: string, item: HistoryItemDTO, code: string) => {
+        const spec = {
+            code,
+            label: item.title || firstLine(code),
+            detail: relativeTime(item.time_iso, item.time),
+            historyId: item.id,
+        };
+        if (actionId === 'compare') {
+            // Open the Compare view with the current editor as Current and this spec as Previous.
+            setOriginalCode(editorValue);
+            setIsDiffAnalyzeMode(false);
+            setIsDiffViewMode(true);
+            setCompareLoadRequest({ target: 'previous', spec });
+        } else if (actionId === 'previous' || actionId === 'current') {
+            setCompareLoadRequest({ target: actionId, spec });
+        }
     };
 
     const openModal = () => setIsModalOpen(true);
@@ -381,6 +407,9 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
                     isOpen={isDrawerOpen}
                     onClose={handleDrawerClose}
                     onItemSelect={handleDrawerItemClick}
+                    itemActions={historyItemActions}
+                    onItemAction={handleHistoryItemAction}
+                    clickActionId={isDiffViewMode ? 'previous' : undefined}
                     isDarkTheme={isDarkTheme}
                     isLoggedIn={isLoggedIn}
                     selectedTool={language.short}

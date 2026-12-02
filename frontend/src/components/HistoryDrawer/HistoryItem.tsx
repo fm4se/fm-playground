@@ -9,7 +9,8 @@ import {
     MdPushPin as PinFilledIcon,
     MdOutlinePushPin as PinOutlineIcon,
 } from 'react-icons/md';
-import { HistoryItemDTO } from './types';
+import type { HistoryItemAction, HistoryItemDTO } from './types';
+import './historyItem.css';
 
 function parseTags(raw: HistoryItemDTO['tags']): string[] {
     if (!raw) return [];
@@ -32,6 +33,9 @@ interface HistoryItemProps {
     onPinToggle: (id: number, pinned: boolean) => Promise<void>;
     fullCode?: string; // Full code for tooltip
     isDarkTheme: boolean;
+    /** Extra buttons shown under the entry, e.g. "Load as Previous". */
+    actions?: HistoryItemAction[];
+    onAction?: (actionId: string) => void;
 }
 
 const HistoryItem: React.FC<HistoryItemProps> = ({
@@ -44,6 +48,8 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
     onPinToggle,
     fullCode,
     isDarkTheme,
+    actions,
+    onAction,
 }) => {
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     const displayTitle = item.title || item.time || 'Untitled';
@@ -246,7 +252,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                         {item.code}
                     </code>
 
-                    {/* Tool badge and tags */}
+                    {/* Tags */}
                     <Stack
                         direction='row'
                         spacing={1}
@@ -255,17 +261,6 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                         flexWrap='wrap'
                         sx={{ justifyContent: 'flex-start', width: '100%' }}
                     >
-                        <MUITooltip title={`Tool: ${item.check}`}>
-                            <Chip
-                                size='small'
-                                label={item.check}
-                                variant='outlined'
-                                sx={{
-                                    color: isDarkTheme ? '#fff' : undefined,
-                                    borderColor: isDarkTheme ? 'rgba(255, 255, 255, 0.23)' : undefined,
-                                }}
-                            />
-                        </MUITooltip>
                         {localTags.map((t) => (
                             <Chip
                                 key={t}
@@ -325,6 +320,25 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             </IconButton>
                         </Stack>
                     </Stack>
+
+                    {actions && actions.length > 0 && (
+                        <div className='fmp-history-actions'>
+                            {actions.map((action) => (
+                                <button
+                                    key={action.id}
+                                    type='button'
+                                    className='fmp-history-action'
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onAction?.(action.id);
+                                    }}
+                                >
+                                    {action.icon}
+                                    {action.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </Stack>
             </ListItem>
         </MUITooltip>
