@@ -4,8 +4,8 @@ import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { useAtom, useAtomValue } from 'jotai';
 import CompareSideHeaders from '@/components/Compare/CompareSideHeaders';
 import { useCompareSides } from '@/components/Compare/useCompareSides';
-import { VscArrowLeft, VscLink, VscNewFile, VscQuestion, VscSplitHorizontal } from 'react-icons/vsc';
-import { ActionMenu, Button, IconButton, PanelHeader } from '@/components/ui';
+import { VscArrowLeft, VscLink, VscNewFile, VscQuestion } from 'react-icons/vsc';
+import { ActionMenu, Button, IconButton, PanelHeader, SegmentedControl } from '@/components/ui';
 import { IoLogoYoutube } from 'react-icons/io5';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
 import {
@@ -55,6 +55,12 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
 
     const [isNewSpecModalOpen, setIsNewSpecModalOpen] = useState(false);
     const [helpAnchor, setHelpAnchor] = useState<HTMLElement | null>(null);
+    const [hasRunAnalysis, setHasRunAnalysis] = useState(false);
+    // Phones stack the results under the editor: bring them into view when they are asked for.
+    const resultsRef = useRef<HTMLDivElement>(null);
+    const showResultsOnPhone = () => {
+        if (isMobile) setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    };
     const isMobile = useIsMobile();
 
     const [isAnalyzeMode, setIsAnalyzeMode] = useAtom(isDiffAnalyzeModeAtom);
@@ -93,6 +99,8 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         }
         // Entering analyze mode - run the semantic diff analysis
         setIsAnalyzeMode(true);
+        setHasRunAnalysis(true);
+        showResultsOnPhone();
         setOutput('');
         setSmtDiffWitness(null);
         setLimbooleDiffWitness(null);
@@ -136,13 +144,22 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         setIsErrorMessageModalOpen(!isErrorMessageModalOpen);
     };
 
-    const handleShowDiffViewClick = () => {
-        if (isAnalyzeMode) {
-            setIsAnalyzeMode(false);
-        } else {
-            setIsAnalyzeMode(true);
-        }
-    };
+    // "Differences" shows both specs side by side; "Results" shows the editor next to the analysis output.
+    const viewSwitch = (
+        <SegmentedControl
+            label='View'
+            className='fmp-compare-view-switch'
+            options={[
+                { value: 'differences', label: 'Differences' },
+                { value: 'results', label: 'Results' },
+            ]}
+            value={isAnalyzeMode ? 'results' : 'differences'}
+            onChange={(view) => {
+                setIsAnalyzeMode(view === 'results');
+                if (view === 'results') showResultsOnPhone();
+            }}
+        />
+    );
 
     const fullscreenLabel = isFullScreen ? 'Exit fullscreen' : 'Fullscreen';
     const [linkMessage, setLinkMessage] = useState('');
@@ -167,9 +184,6 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                     <IconButton label='Back to the editor' onClick={onBackToEditingClick}>
                         <VscArrowLeft />
                     </IconButton>
-                    <IconButton label='Toggle diff view' onClick={handleShowDiffViewClick}>
-                        <VscSplitHorizontal />
-                    </IconButton>
                 </>
             ) : (
                 <>
@@ -177,9 +191,7 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                         <VscArrowLeft aria-hidden='true' />
                         Back
                     </Button>
-                    <Button variant='light' onClick={handleShowDiffViewClick}>
-                        Toggle diff view
-                    </Button>
+                    {viewSwitch}
                 </>
             )}
             {/* Phones: too little room in the header; New spec stays in the playground. */}
@@ -239,6 +251,12 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         </div>
     );
     const hasControls = language.short === 'SAT' || language.short === 'SMT' || language.short === 'ALS';
+    const results =
+        hasRunAnalysis || isExecuting ? (
+            <DiffOutput editorTheme={editorTheme} onFullScreenButtonClick={onFullScreenButtonClick} />
+        ) : (
+            <div className='plain-output-box fmp-results-placeholder'>Run Semantic Analysis to see the results here.</div>
+        );
 
     let body: React.ReactNode;
     if (isAnalyzeMode && !isMobile && language.short === 'SMT') {
@@ -252,9 +270,7 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                     {/* Absolutely positioned so the output never makes the column taller. */}
                     <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
-                        <div style={{ position: 'absolute', inset: 0 }}>
-                            <DiffOutput editorTheme={editorTheme} onFullScreenButtonClick={onFullScreenButtonClick} />
-                        </div>
+                        <div style={{ position: 'absolute', inset: 0 }}>{results}</div>
                     </div>
                     <div id='diff-navigation-portal-target' />
                 </div>
@@ -276,8 +292,8 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                         }}
                     >
                         <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>{editor}</div>
-                        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-                            <DiffOutput editorTheme={editorTheme} onFullScreenButtonClick={onFullScreenButtonClick} />
+                        <div ref={resultsRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+                            {results}
                         </div>
                     </div>
                 )}
@@ -348,7 +364,17 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                 </div>
             </ActionMenu>
 
-            <CompareSideHeaders sides={sides} />
+            {isMobile && viewSwitch}
+            {isAnalyzeMode && !isMobile ? (
+                <div className='fmp-compare-results-head'>
+                    <div className='fmp-compare-results-head__sides'>
+                        <CompareSideHeaders sides={sides} />
+                    </div>
+                    <div className='fmp-compare-results-head__title'>Results</div>
+                </div>
+            ) : (
+                <CompareSideHeaders sides={sides} />
+            )}
 
             {body}
 

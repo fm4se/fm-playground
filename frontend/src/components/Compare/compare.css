@@ -155,7 +155,51 @@
     outline-offset: 2px;
 }
 
+/* Differences | Results switch; on phones it has its own row under the title. */
+.fmp-compare-view-switch {
+    margin: 0 var(--fmp-space-2);
+}
+
+/* Results view: the Previous/Current headers sit over the editor, "Results" over the output. */
+.fmp-compare-results-head {
+    display: flex;
+    gap: var(--fmp-space-4);
+}
+.fmp-compare-results-head__sides,
+.fmp-compare-results-head__title {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.fmp-compare-results-head__title {
+    display: flex;
+    align-items: center;
+    min-height: var(--fmp-icon-button-size);
+    margin-bottom: var(--fmp-space-2);
+    font-weight: 500;
+}
+
+/* Shown in the Results column until the first Semantic Analysis. */
+.fmp-results-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 160px;
+    font-family: inherit;
+    color: var(--secondary-text-color);
+    text-align: center;
+}
+
 @media (max-width: 767.98px) {
+    .fmp-compare-view-switch {
+        display: flex;
+        width: 100%;
+        margin: 0 0 var(--fmp-space-3);
+    }
+    .fmp-compare-view-switch .fmp-segmented__option {
+        flex: 1;
+        justify-content: center;
+    }
     .fmp-compare-sides {
         flex-direction: column;
         gap: 0;

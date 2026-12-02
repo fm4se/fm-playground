@@ -370,3 +370,44 @@
     text-align: center;
     font-weight: 500;
 }
+
+/* ---------- Segmented control (e.g. Differences | Results) ---------- */
+.fmp-segmented {
+    display: inline-flex;
+    flex: none;
+    height: var(--fmp-control-height);
+    padding: 2px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius);
+    background-color: var(--background-color);
+}
+.fmp-segmented__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 var(--fmp-space-3);
+    border: 0;
+    border-radius: calc(var(--fmp-radius) - 2px);
+    background: transparent;
+    color: var(--secondary-text-color);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.fmp-segmented__option:hover {
+    color: var(--primary-text-color);
+}
+.fmp-segmented__option[aria-checked='true'] {
+    background-color: var(--fmp-toggle-on-bg);
+    color: var(--fmp-toggle-on-fg);
+}
+.fmp-segmented__option:focus-visible {
+    outline: 2px solid var(--fmp-focus-ring);
+    outline-offset: 1px;
+}
+.fmp-segmented__option svg {
+    width: 16px;
+    height: 16px;
+}
