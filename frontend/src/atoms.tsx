@@ -84,6 +84,17 @@ export const isDiffAnalyzeModeAtom = atom(false);
 export const originalCodeAtom = atomWithStorage('originalCode', '', rawStringStorage);
 export const diffComparisonCodeAtom = atom('');
 export const diffComparisonHistoryIdAtom = atom<number | null>(null);
+/** Where a side of the Compare view came from, shown in its header (e.g. "Traffic v1 · 2 h ago"). */
+export interface CompareSource {
+    label: string;
+    detail?: string;
+    /** History entry id when the content is a saved spec; null for the editor or an uploaded file. */
+    historyId: number | null;
+    /** The content as it was loaded, to tell whether it has been edited since. */
+    code: string;
+}
+export const diffComparisonSourceAtom = atom<CompareSource | null>(null); // left side (Previous)
+export const diffCurrentSourceAtom = atom<CompareSource | null>(null); // right side (Current), null = the editor
 export const historyRefreshTriggerAtom = atom(0); // Incremented to trigger history refresh
 
 export const spectraCliOptionsAtom = atom('check-realizability');

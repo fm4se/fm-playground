@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import { Tooltip } from 'react-tooltip';
 import { VscArrowDown, VscArrowUp } from 'react-icons/vsc';
 import { Button } from '@/components/ui';
@@ -23,6 +23,8 @@ import {
     originalCodeAtom,
     diffComparisonCodeAtom,
     diffComparisonHistoryIdAtom,
+    diffComparisonSourceAtom,
+    diffCurrentSourceAtom,
     smtDiffOptionsAtom,
     limbooleDiffOptionsAtom,
     alloyDiffOptionsAtom,
@@ -60,6 +62,8 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
     const [originalCode] = useAtom(originalCodeAtom); // contains the original code for diff view.
     const [, setDiffComparisonCode] = useAtom(diffComparisonCodeAtom); // contains the comparison code for diff view.
     const [, setDiffComparisonHistoryId] = useAtom(diffComparisonHistoryIdAtom); // contains the history ID of the comparison code.
+    const setDiffComparisonSource = useSetAtom(diffComparisonSourceAtom);
+    const setDiffCurrentSource = useSetAtom(diffCurrentSourceAtom);
     const [, setSmtDiffOption] = useAtom(smtDiffOptionsAtom);
     const [, setLimbooleDiffOption] = useAtom(limbooleDiffOptionsAtom);
     const [, setAlloyDiffOption] = useAtom(alloyDiffOptionsAtom);
@@ -291,8 +295,10 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
     const handleBackToEditing = () => {
         setIsDiffViewMode(false);
         setIsDiffAnalyzeMode(false);
-        // Clear comparison code when exiting diff mode
+        // Clear comparison code (and where both sides came from) when exiting diff mode
         setDiffComparisonCode('');
+        setDiffComparisonSource(null);
+        setDiffCurrentSource(null);
     };
 
     return (

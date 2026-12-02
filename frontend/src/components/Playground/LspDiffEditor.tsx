@@ -151,7 +151,8 @@ const LspDiffEditorInner: React.FC<LspDiffEditorProps> = ({ languageFeatures, ..
                         setLineToHighlight([]);
                     })
                 );
-                modifiedEditor.focus();
+                // Not on touch screens: focusing scrolls the page to the editor and opens the keyboard.
+                if (!window.matchMedia('(pointer: coarse)').matches) modifiedEditor.focus();
                 setReady(true);
             } catch (error) {
                 if (cancelled) return teardown();

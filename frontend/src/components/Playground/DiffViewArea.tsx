@@ -2,7 +2,9 @@ import React, { useState, useRef, Suspense } from 'react';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { useAtom, useAtomValue } from 'jotai';
-import { VscArrowLeft, VscNewFile } from 'react-icons/vsc';
+import CompareSideHeaders from '@/components/Compare/CompareSideHeaders';
+import { useCompareSides } from '@/components/Compare/useCompareSides';
+import { VscArrowLeft, VscNewFile, VscSplitHorizontal } from 'react-icons/vsc';
 import { Button, IconButton, PanelHeader } from '@/components/ui';
 import { IoLogoYoutube } from 'react-icons/io5';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
@@ -16,7 +18,6 @@ import {
     isExecutingAtom,
     isDiffAnalyzeModeAtom,
     diffComparisonCodeAtom,
-    diffComparisonHistoryIdAtom,
     smtDiffWitnessAtom,
     limbooleDiffWitnessAtom,
     alloyDiffWitnessAtom,
@@ -25,8 +26,6 @@ import ConfirmModal from '@/components/Utils/Modals/ConfirmModal';
 import MessageModal from '@/components/Utils/Modals/MessageModal';
 import CopyToClipboardBtn from '@/components/Utils/CopyToClipboardBtn';
 import DiffOutput from './DiffOutput';
-import { getCodeByParmalink } from '@/api/playgroundApi';
-import { saveCode } from '@/api/playgroundApi';
 import { diffToolInputUIMap, toolExecutionMap } from '@/ToolMaps';
 import { fmpConfig } from '@/ToolMaps';
 
@@ -48,17 +47,14 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
     const [language] = useAtom(languageAtom);
     const [isFullScreen] = useAtom(isFullScreenAtom);
     const [isExecuting, setIsExecuting] = useAtom(isExecutingAtom);
-    const [diffComparisonCode, setDiffComparisonCode] = useAtom(diffComparisonCodeAtom);
-    const [, setDiffComparisonHistoryId] = useAtom(diffComparisonHistoryIdAtom);
+    const diffComparisonCode = useAtomValue(diffComparisonCodeAtom);
+    const sides = useCompareSides();
     const [, setSmtDiffWitness] = useAtom(smtDiffWitnessAtom);
     const [, setLimbooleDiffWitness] = useAtom(limbooleDiffWitnessAtom);
     const [, setAlloyDiffWitness] = useAtom(alloyDiffWitnessAtom);
 
     const [isNewSpecModalOpen, setIsNewSpecModalOpen] = useState(false);
     const isMobile = useIsMobile();
-    const [permalinkInput, setPermalinkInput] = useState('');
-    const [isLoadingFromPermalink, setIsLoadingFromPermalink] = useState(false);
-    const [permalinkError, setPermalinkError] = useState('');
 
     const [isAnalyzeMode, setIsAnalyzeMode] = useAtom(isDiffAnalyzeModeAtom);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -86,81 +82,11 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         closeModal();
     };
 
-    const extractPermalinkParams = (url: string) => {
-        try {
-            const urlObj = new URL(url);
-            const check = urlObj.searchParams.get('check');
-            const permalink = urlObj.searchParams.get('p');
-            return { check, permalink };
-        } catch {
-            // If URL parsing fails, try to extract from a simple permalink format
-            const match = url.match(/[?&]check=([^&]+).*[?&]p=([^&]+)/);
-            if (match) {
-                return { check: match[1], permalink: match[2] };
-            }
-            return { check: null, permalink: null };
-        }
-    };
-
-    const saveDiffComparisonCode = async (loadedCheck: string, loadedPermalink: string) => {
-        const res = await getCodeByParmalink(loadedCheck, loadedPermalink);
-        try {
-            const metadata = {
-                leftSideCodeId: res.data_id,
-            };
-
-            await saveCode(editorValue, language.short + 'SynDiff', permalink.permalink ?? null, metadata);
-        } catch (error) {
-            console.error('Failed to save diff comparison code:', error);
-        }
-    };
-
-    const handleLoadSpecButton = async () => {
-        if (!permalinkInput.trim()) return;
-
-        setIsLoadingFromPermalink(true);
-        setPermalinkError('');
-
-        try {
-            const { check, permalink } = extractPermalinkParams(permalinkInput);
-
-            if (!check || !permalink) {
-                throw new Error('Invalid permalink format. Please provide a valid URL with check and p parameters.');
-            }
-
-            const response = await getCodeByParmalink(check, permalink);
-            setDiffComparisonCode(response.code);
-            setDiffComparisonHistoryId(response.data_id);
-            setPermalinkError('');
-            // setPermalinkInput('');
-
-            // Save the diff comparison code after successful load
-            await saveDiffComparisonCode(check, permalink);
-        } catch (error: any) {
-            if (error.response && error.response.status === 404) {
-                setPermalinkError('Code not found. Please check the permalink and try again.');
-            } else {
-                setPermalinkError(
-                    error.message || 'Failed to load code from permalink. Please check the URL and try again.'
-                );
-            }
-            setDiffComparisonCode('');
-        } finally {
-            setIsLoadingFromPermalink(false);
-        }
-    };
-
-    const handlePermalinkKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            handleLoadSpecButton();
-        }
-    };
-
     const handleAnalyzeClick = async () => {
         // if diffComparisonCode is empty, show error modal
         if (!diffComparisonCode) {
             showErrorModal(
-                'No Specification to compare with. Please load a specification using the permalink field above or from history.'
+                'There is no specification to compare with yet. Choose one on the left (Previous) side first.'
             );
             return;
         }
@@ -220,10 +146,26 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
 
     const toolbar = (
         <>
-            <Button variant='light' onClick={onBackToEditingClick}>
-                <VscArrowLeft aria-hidden='true' />
-                Back
-            </Button>
+            {isMobile ? (
+                <>
+                    <IconButton label='Back to the editor' onClick={onBackToEditingClick}>
+                        <VscArrowLeft />
+                    </IconButton>
+                    <IconButton label='Toggle diff view' onClick={handleShowDiffViewClick}>
+                        <VscSplitHorizontal />
+                    </IconButton>
+                </>
+            ) : (
+                <>
+                    <Button variant='light' onClick={onBackToEditingClick}>
+                        <VscArrowLeft aria-hidden='true' />
+                        Back
+                    </Button>
+                    <Button variant='light' onClick={handleShowDiffViewClick}>
+                        Toggle diff view
+                    </Button>
+                </>
+            )}
             <IconButton label='New spec' onClick={openModal}>
                 <VscNewFile />
             </IconButton>
@@ -341,8 +283,8 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                 onConfirm={handleReset}
             />
             <p className='fmp-help-text'>
-                The left side shows the specification you compare with (read-only), the right side your current,
-                editable code. Load a saved specification with its permalink below or from History. See the{' '}
+                Previous (left, read-only) is the specification you compare with; Current (right) is the code in your
+                editor. Use Load on either side to open a link, a file or one of your recent specs. See the{' '}
                 <a
                     href='https://www.youtube.com/playlist?list=PLGyeoukah9NYq9ULsIuADG2r2QjX530nf'
                     target='_blank'
@@ -353,38 +295,7 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                 for details.
             </p>
 
-            <div className='fmp-compare-load'>
-                <input
-                    id='permalink-input'
-                    type='text'
-                    className='fmp-input'
-                    placeholder='Paste a permalink to compare with'
-                    aria-label='Permalink of the specification to compare with'
-                    value={permalinkInput}
-                    onChange={(e) => setPermalinkInput(e.target.value)}
-                    onKeyDown={handlePermalinkKeyDown}
-                />
-                <Button
-                    variant='light'
-                    onClick={handleLoadSpecButton}
-                    disabled={!permalinkInput.trim() || isLoadingFromPermalink}
-                >
-                    {isLoadingFromPermalink ? 'Loading...' : 'Load spec'}
-                </Button>
-                <Button variant='light' onClick={handleShowDiffViewClick}>
-                    Toggle diff view
-                </Button>
-            </div>
-            {permalinkError && (
-                <p role='alert' className='fmp-status fmp-status--error'>
-                    {permalinkError}
-                </p>
-            )}
-            {diffComparisonCode && !permalinkError && (
-                <p role='status' className='fmp-status fmp-status--ok'>
-                    ✓ Specification loaded for comparison
-                </p>
-            )}
+            <CompareSideHeaders sides={sides} />
 
             {body}
 

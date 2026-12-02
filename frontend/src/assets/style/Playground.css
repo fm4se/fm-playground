@@ -40,23 +40,12 @@
     margin-top: var(--fmp-space-3);
 }
 
-/* Compare view: help text, the "load a spec to compare with" row and its status messages. */
+/* Compare view help text and status messages. */
 .fmp-help-text {
     max-width: 80ch;
     margin: 0 0 var(--fmp-space-3);
     font-size: 0.875rem;
     color: var(--secondary-text-color);
-}
-.fmp-compare-load {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--fmp-space-2);
-    margin-bottom: var(--fmp-space-3);
-}
-.fmp-compare-load .fmp-input {
-    flex: 1 1 280px;
-    max-width: 520px;
 }
 .fmp-status {
     margin: calc(-1 * var(--fmp-space-1)) 0 var(--fmp-space-3);

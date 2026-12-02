@@ -134,7 +134,8 @@ const CodeDiffEditor: React.FC<DiffCodeEditorProps> = (props: DiffCodeEditorProp
         if (modifiedEditor) {
             modifiedEditor.updateOptions({ readOnly: props.readOnly || false }); // Make right side editable
             syncEditorValue(modifiedEditor, props.modifiedValue ?? editorValue ?? '');
-            modifiedEditor.focus();
+            // Not on touch screens: focusing scrolls the page to the editor and opens the keyboard.
+            if (!window.matchMedia('(pointer: coarse)').matches) modifiedEditor.focus();
 
             // Listen for changes on the modified editor (right side)
             contentListenerRef.current?.dispose();
