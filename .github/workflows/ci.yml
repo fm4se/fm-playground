@@ -649,7 +649,9 @@ jobs:
           file: ./${{ matrix.folder }}/Dockerfile
           push: false
           cache-from: type=gha,scope=${{ matrix.folder }}
-          cache-to: type=gha,mode=min,scope=${{ matrix.folder }}
+          # Pull requests from Dependabot (and of already merged branches) get a
+          # read-only token; a failed cache write must not fail the build.
+          cache-to: type=gha,mode=min,scope=${{ matrix.folder }},ignore-error=true
           build-args: ${{ steps.build-args.outputs.args }}
 
   ci-gate:

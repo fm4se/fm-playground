@@ -1,0 +1,88 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /frontend
+      - /collab-server
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip # also reads pyproject.toml/poetry.lock
+    directories:
+      - /backend
+      - /dafny-api
+      - /dafny-lsp-proxy
+      - /limboole-api
+      - /limboole-diff-api
+      - /nuxmv-api
+      - /smt-diff-api
+      - /spectra-api
+      - /z3-api
+      - /docs
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directories:
+      - /alloy-api
+      - /alloy-diff-api
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories:
+      - /alloy-api
+      - /alloy-diff-api
+      - /backend
+      - /collab-server
+      - /dafny-api
+      - /dafny-lsp-proxy
+      - /frontend
+      - /limboole-api
+      - /limboole-diff-api
+      - /nuxmv-api
+      - /smt-diff-api
+      - /spectra-api
+      - /z3-api
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      docker-base-images:
+        patterns: ['*']
+    ignore:
+      # Changing the language runtime (e.g. python 3.10 -> 3.14, node 22 -> 24,
+      # Java 21 -> 25) is a deliberate upgrade, not a dependency update.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major, version-update:semver-minor]
