@@ -9,6 +9,24 @@ vi.mock('@/api/playgroundApi', () => ({
 // The real diff editor and analysis output need Monaco and the analysis services.
 vi.mock('./LspDiffEditor', () => ({ default: () => <div data-testid='diff-editor' /> }));
 vi.mock('./DiffOutput', () => ({ default: () => <div>analysis output</div> }));
+// MDB's modal animates with timers that can fire after this file's jsdom is gone
+// ("window is not defined", which fails the run); a plain stand-in shows the same message.
+vi.mock('@/components/Utils/Modals/MessageModal', () => ({
+    default: ({
+        isErrorMessageModalOpen,
+        title,
+        errorMessage,
+    }: {
+        isErrorMessageModalOpen: boolean;
+        title: string;
+        errorMessage: string;
+    }) =>
+        isErrorMessageModalOpen ? (
+            <div role='dialog' aria-label={title}>
+                {errorMessage}
+            </div>
+        ) : null,
+}));
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
