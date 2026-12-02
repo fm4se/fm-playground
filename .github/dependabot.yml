@@ -10,8 +10,48 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # The monaco-vscode packages and monaco-languageclient only work at matching
+      # versions, so they always move together (listed before the catch-all group).
+      monaco:
+        patterns:
+          - '@codingame/*'
+          - monaco-languageclient
+          - vscode # npm:@codingame/monaco-vscode-extension-api
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Major upgrades that need a planned migration, not a Dependabot PR.
+      # Security alerts for these still show up under Security > Dependabot.
+      - dependency-name: '@codingame/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: monaco-languageclient
+        update-types: [version-update:semver-major]
+      - dependency-name: vscode
+        update-types: [version-update:semver-major]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/react'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/react-dom'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@mui/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@emotion/*'
+        update-types: [version-update:semver-major]
+      # Part of the ESLint 9+ (flat config) migration: newer eslint-plugin-react-refresh
+      # needs ESLint 9+, and eslint-plugin-react-hooks 5+ adds many new rules.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint-plugin-react-hooks
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint-plugin-react-refresh # 0.x: a minor update can break
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # y-websocket 3 no longer contains the server the collab server is built on
+      # (moved to @y/websocket-server).
+      - dependency-name: y-websocket
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: pip # also reads pyproject.toml/poetry.lock
     directories:
@@ -44,6 +84,10 @@ updates:
     groups:
       gradle-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Spring Boot 4 is a planned migration, not a Dependabot PR.
+      - dependency-name: org.springframework.boot
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
