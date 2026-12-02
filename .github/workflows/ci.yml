@@ -26,8 +26,12 @@ jobs:
       nuxmv_api: ${{ steps.resolve.outputs.nuxmv_api }}
       spectra_api: ${{ steps.resolve.outputs.spectra_api }}
       limboole_api: ${{ steps.resolve.outputs.limboole_api }}
+      dafny_api: ${{ steps.resolve.outputs.dafny_api }}
+      dafny_lsp_proxy: ${{ steps.resolve.outputs.dafny_lsp_proxy }}
       alloy_api: ${{ steps.resolve.outputs.alloy_api }}
+      alloy_diff_api: ${{ steps.resolve.outputs.alloy_diff_api }}
       frontend: ${{ steps.resolve.outputs.frontend }}
+      collab_server: ${{ steps.resolve.outputs.collab_server }}
       docs: ${{ steps.resolve.outputs.docs }}
       docker_matrix: ${{ steps.resolve.outputs.docker_matrix }}
     steps:
@@ -67,11 +71,25 @@ jobs:
               - 'limboole-api/**'
               - '.flake8'
               - '.github/workflows/ci.yml'
+            dafny_api:
+              - 'dafny-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            dafny_lsp_proxy:
+              - 'dafny-lsp-proxy/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
             alloy_api:
               - 'alloy-api/**'
               - '.github/workflows/ci.yml'
+            alloy_diff_api:
+              - 'alloy-diff-api/**'
+              - '.github/workflows/ci.yml'
             frontend:
               - 'frontend/**'
+              - '.github/workflows/ci.yml'
+            collab_server:
+              - 'collab-server/**'
               - '.github/workflows/ci.yml'
             docs:
               - 'docs/**'
@@ -90,8 +108,12 @@ jobs:
             NUXMV_API="true"
             SPECTRA_API="true"
             LIMBOOLE_API="true"
+            DAFNY_API="true"
+            DAFNY_LSP_PROXY="true"
             ALLOY_API="true"
+            ALLOY_DIFF_API="true"
             FRONTEND="true"
+            COLLAB_SERVER="true"
             DOCS="true"
           else
             BACKEND="${{ steps.filter.outputs.backend }}"
@@ -101,8 +123,12 @@ jobs:
             NUXMV_API="${{ steps.filter.outputs.nuxmv_api }}"
             SPECTRA_API="${{ steps.filter.outputs.spectra_api }}"
             LIMBOOLE_API="${{ steps.filter.outputs.limboole_api }}"
+            DAFNY_API="${{ steps.filter.outputs.dafny_api }}"
+            DAFNY_LSP_PROXY="${{ steps.filter.outputs.dafny_lsp_proxy }}"
             ALLOY_API="${{ steps.filter.outputs.alloy_api }}"
+            ALLOY_DIFF_API="${{ steps.filter.outputs.alloy_diff_api }}"
             FRONTEND="${{ steps.filter.outputs.frontend }}"
+            COLLAB_SERVER="${{ steps.filter.outputs.collab_server }}"
             DOCS="${{ steps.filter.outputs.docs }}"
           fi
 
@@ -114,8 +140,12 @@ jobs:
             echo "nuxmv_api=${NUXMV_API}"
             echo "spectra_api=${SPECTRA_API}"
             echo "limboole_api=${LIMBOOLE_API}"
+            echo "dafny_api=${DAFNY_API}"
+            echo "dafny_lsp_proxy=${DAFNY_LSP_PROXY}"
             echo "alloy_api=${ALLOY_API}"
+            echo "alloy_diff_api=${ALLOY_DIFF_API}"
             echo "frontend=${FRONTEND}"
+            echo "collab_server=${COLLAB_SERVER}"
             echo "docs=${DOCS}"
           } >> "$GITHUB_OUTPUT"
 
@@ -127,8 +157,12 @@ jobs:
           if [ "$NUXMV_API" = "true" ]; then DOCKER_LIST+=("nuxmv-api"); fi
           if [ "$SPECTRA_API" = "true" ]; then DOCKER_LIST+=("spectra-api"); fi
           if [ "$LIMBOOLE_API" = "true" ]; then DOCKER_LIST+=("limboole-api"); fi
+          if [ "$DAFNY_API" = "true" ]; then DOCKER_LIST+=("dafny-api"); fi
+          if [ "$DAFNY_LSP_PROXY" = "true" ]; then DOCKER_LIST+=("dafny-lsp-proxy"); fi
           if [ "$ALLOY_API" = "true" ]; then DOCKER_LIST+=("alloy-api"); fi
+          if [ "$ALLOY_DIFF_API" = "true" ]; then DOCKER_LIST+=("alloy-diff-api"); fi
           if [ "$FRONTEND" = "true" ]; then DOCKER_LIST+=("frontend"); fi
+          if [ "$COLLAB_SERVER" = "true" ]; then DOCKER_LIST+=("collab-server"); fi
 
           if [ "${#DOCKER_LIST[@]}" -eq 0 ]; then
             echo "docker_matrix=[]" >> "$GITHUB_OUTPUT"
@@ -359,6 +393,58 @@ jobs:
         working-directory: limboole-api
         run: poetry run python -m pytest
 
+  dafny-api:
+    name: Dafny API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.dafny_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: dafny-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 dafny-api
+
+      - name: Test (pytest)
+        working-directory: dafny-api
+        run: poetry run python -m pytest
+
+  dafny-lsp-proxy:
+    name: Dafny LSP Proxy (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.dafny_lsp_proxy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: dafny-lsp-proxy
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 dafny-lsp-proxy
+
+      - name: Test (pytest)
+        working-directory: dafny-lsp-proxy
+        run: poetry run python -m pytest
+
   alloy-api:
     name: Alloy API (Java 21 / Gradle)
     needs: changes
@@ -376,6 +462,39 @@ jobs:
 
       - name: Test (Gradle)
         working-directory: alloy-api
+        run: ./gradlew test --no-daemon
+
+  alloy-diff-api:
+    name: Alloy Diff API (Java 21 / Gradle)
+    needs: changes
+    if: needs.changes.outputs.alloy_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache alloy-diff JAR
+        id: cache-diff-jar
+        uses: actions/cache@v6
+        with:
+          path: alloy-diff-api/lib/diff.jar
+          key: alloy-diff-jar-v6.3.0
+
+      - name: Download alloy-diff JAR
+        if: steps.cache-diff-jar.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p alloy-diff-api/lib
+          curl -fsSL https://github.com/se-buw/alloy-diff/releases/download/v6.3.0/org.alloytools.alloy.dist.jar \
+            -o alloy-diff-api/lib/diff.jar
+
+      - name: Test (Gradle)
+        working-directory: alloy-diff-api
         run: ./gradlew test --no-daemon
 
   frontend:
@@ -410,6 +529,32 @@ jobs:
           NODE_OPTIONS: "--max-old-space-size=4096"
         run: npm run build
 
+  collab-server:
+    name: Collab Server (Node 24)
+    needs: changes
+    if: needs.changes.outputs.collab_server == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: collab-server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: collab-server
+        run: npm ci
+
+      - name: Syntax check
+        working-directory: collab-server
+        run: node --check server.js
+
+      - name: Test (node:test)
+        working-directory: collab-server
+        run: npm test
+
   docs:
     name: Docs (MkDocs)
     needs: changes
@@ -442,8 +587,12 @@ jobs:
       - nuxmv-api
       - spectra-api
       - limboole-api
+      - dafny-api
+      - dafny-lsp-proxy
       - alloy-api
+      - alloy-diff-api
       - frontend
+      - collab-server
       - docs
     if: |
       always() &&
@@ -497,8 +646,12 @@ jobs:
       - nuxmv-api
       - spectra-api
       - limboole-api
+      - dafny-api
+      - dafny-lsp-proxy
       - alloy-api
+      - alloy-diff-api
       - frontend
+      - collab-server
       - docs
       - docker
     if: always()

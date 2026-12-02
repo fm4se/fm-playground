@@ -1,4 +1,3 @@
-import logging
 import json
 from typing import Optional
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
@@ -25,7 +24,7 @@ async def startup_event():
     """Initialize the Dafny LSP proxy on startup"""
     try:
         await dafny_proxy.start_cleanup_task()
-    except Exception as e:
+    except Exception:
         raise
 
 
@@ -130,7 +129,6 @@ async def websocket_endpoint(
             try:
                 parsed_message = json.loads(message)
                 method = parsed_message.get("method", "unknown")
-                msg_id = parsed_message.get("id", "notification")
 
                 # Track initialization
                 if method == "initialize":
@@ -165,7 +163,7 @@ async def websocket_endpoint(
 
     except WebSocketDisconnect:
         pass
-    except Exception as e:
+    except Exception:
         pass
     finally:
         if session:

@@ -142,6 +142,4 @@ def translate_to_python(check: str, p: str, target_language: str):
         # Clean up on error
         cleanup_translation_files_sync(zip_path, p, target_language)
         log_to_db(p, json.dumps({"/dfy/translate/ - error": str(e)}))
-
-        error_detail = f"Error translating code: {str(e)}"
         raise HTTPException(status_code=500, detail=str(e))

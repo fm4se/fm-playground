@@ -147,7 +147,7 @@ def run_in_gvisor(code: str) -> str:
         os.chmod(code_file, 0o644)
         os.chmod(tmpdir, 0o755)
 
-        dafny_cmd = f"cp /input/program.dfy /tmp/ && cd /tmp && dafny run program.dfy"
+        dafny_cmd = "cp /input/program.dfy /tmp/ && cd /tmp && dafny run program.dfy"
 
         runtime = os.getenv("DAFNY_DOCKER_RUNTIME", "runsc")
         memory = os.getenv("DAFNY_DOCKER_MEMORY", "4g")
