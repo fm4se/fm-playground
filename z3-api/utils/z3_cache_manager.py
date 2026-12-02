@@ -50,9 +50,7 @@ class Z3Cache:
             "last_accessed": self.last_accessed.isoformat(),
             "ttl_seconds": self.ttl_seconds,
             "exhausted": self.exhausted,
-            "expires_at": (
-                self.last_accessed + timedelta(seconds=self.ttl_seconds)
-            ).isoformat(),
+            "expires_at": (self.last_accessed + timedelta(seconds=self.ttl_seconds)).isoformat(),
         }
 
 

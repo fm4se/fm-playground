@@ -16,8 +16,9 @@ def test_run_nuxmv_not_found(client: TestClient):
 
 def test_run_nuxmv_success(client: TestClient):
     sample_spec = "MODULE main\nVAR x : boolean;\nLTLSPEC G (x | !x);"
-    with mock.patch("main.get_code_by_permalink", return_value=sample_spec), mock.patch(
-        "main.run_nuxmv", return_value="-- specification  G (x | !x)  is true"
+    with (
+        mock.patch("main.get_code_by_permalink", return_value=sample_spec),
+        mock.patch("main.run_nuxmv", return_value="-- specification  G (x | !x)  is true"),
     ):
         response = client.get("/xmv/run/?check=XMV&p=example-1")
     assert response.status_code == 200

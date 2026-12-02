@@ -6,9 +6,10 @@ import subprocess
 import tempfile
 
 from dotenv import load_dotenv
+from z3 import *
+
 from smt_redundancy.redundancy import unsat_core
 from utils.helper import get_logic_from_smt2, prettify_warning
-from z3 import *
 
 load_dotenv()
 
@@ -78,9 +79,7 @@ def _run_z3_with_redundancy_worker(result_queue, code: str):
         try:
             solver = SolverFor(logic) if logic else Solver()
             solver.from_string(code)
-            redundant_lines = list(
-                unsat_core(solver, solver.assertions(), smt2_file=code)
-            )
+            redundant_lines = list(unsat_core(solver, solver.assertions(), smt2_file=code))
         except Exception:
             redundant_lines = []
         if logic is None:
@@ -128,7 +127,5 @@ def execution_queue(code: str):
         code_command = code_queue.get()
         if code_command is None:
             break
-        ex = executor.submit(
-            run_with_timeout, _run_z3_with_redundancy_worker, code_command, 15
-        )
+        ex = executor.submit(run_with_timeout, _run_z3_with_redundancy_worker, code_command, 15)
         return ex.result()

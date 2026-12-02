@@ -1,6 +1,6 @@
 import os
-import time
 import subprocess
+import time
 
 TRACKING_FILE = "/tmp/dafny_last_active.txt"
 CONTAINER_NAME = "dafny-worker"
@@ -57,9 +57,7 @@ def run_watchdog():
             if os.path.exists(TRACKING_FILE):
                 last_active = os.path.getmtime(TRACKING_FILE)
                 if time.time() - last_active > IDLE_TIMEOUT_SECONDS:
-                    kill_container(
-                        f"Idle for over {IDLE_TIMEOUT_SECONDS // 60} minutes."
-                    )
+                    kill_container(f"Idle for over {IDLE_TIMEOUT_SECONDS // 60} minutes.")
                     continue
         except Exception as e:
             print(f"Watchdog error checking file: {e}")

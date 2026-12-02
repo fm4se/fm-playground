@@ -3,8 +3,9 @@ import time
 from bisect import bisect_right
 from typing import List, Tuple
 
-from utils.helper import get_decls_and_sorts, get_logic_from_smt2, prettify_error
 from z3 import *
+
+from utils.helper import get_decls_and_sorts, get_logic_from_smt2, prettify_error
 
 from .minimizer import quick_explain
 
@@ -128,9 +129,7 @@ def find_assertion_line_ranges(
 
             if len(parsed) >= 1:
                 ast_ref = parsed[-1]
-                assertion_ranges.append(
-                    (start_line, end_line, start_col, end_col, ast_ref)
-                )
+                assertion_ranges.append((start_line, end_line, start_col, end_col, ast_ref))
         except Exception:
             # If we can't parse this assertion, skip it
             pass
@@ -250,9 +249,7 @@ def explain_redundancy_from_smtlib(
         raise ValueError(prettify_error(f"Error parsing assertions: {str(e)}"))
 
     if len(assertion_ranges) == 0:
-        raise ValueError(
-            prettify_error("No (assert ...) statements found in the script")
-        )
+        raise ValueError(prettify_error("No (assert ...) statements found in the script"))
 
     # Create a mapping from ASTRef to line ranges for assertions we found syntactically
     ast_to_line_range = {}
@@ -335,9 +332,7 @@ def explain_redundancy_from_smtlib(
     }
 
     if method not in methods:
-        raise ValueError(
-            f"Unknown method: {method}. Choose from {list(methods.keys())}"
-        )
+        raise ValueError(f"Unknown method: {method}. Choose from {list(methods.keys())}")
 
     explain_func = methods[method]
 
@@ -407,15 +402,11 @@ def explain_redundancy_from_smtlib_by_assertion(
         )
 
         if len(parsed) == 0:
-            raise ValueError(
-                prettify_error(f"Could not parse assertion from: {assertion_text}")
-            )
+            raise ValueError(prettify_error(f"Could not parse assertion from: {assertion_text}"))
 
         target_ast = parsed[-1]
     except Exception as e:
-        raise ValueError(
-            prettify_error(f"Error parsing assertion '{assertion_text}': {str(e)}")
-        )
+        raise ValueError(prettify_error(f"Error parsing assertion '{assertion_text}': {str(e)}"))
 
     # Find this assertion in the all_assertions list
     assertion_index = None
@@ -449,9 +440,7 @@ def explain_redundancy_from_smtlib_by_assertion(
     }
 
     if method not in methods:
-        raise ValueError(
-            f"Unknown method: {method}. Choose from {list(methods.keys())}"
-        )
+        raise ValueError(f"Unknown method: {method}. Choose from {list(methods.keys())}")
 
     explain_func = methods[method]
 

@@ -12,9 +12,7 @@ def run_limboole(code: str, check_sat: bool) -> str:
     tmp_file.write(code)
     tmp_file.close()
     prefix = (
-        ["sh", LIMBOOLE_EXE]
-        if sys.platform.startswith(("linux", "darwin"))
-        else [LIMBOOLE_EXE]
+        ["sh", LIMBOOLE_EXE] if sys.platform.startswith(("linux", "darwin")) else [LIMBOOLE_EXE]
     )
     try:
         if check_sat:

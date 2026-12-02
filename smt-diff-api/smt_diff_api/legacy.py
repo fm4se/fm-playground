@@ -13,8 +13,9 @@ Errors found while preparing an enumeration are cached and reported once.
 
 from dataclasses import dataclass
 
-from smt_diff import Relation, ScriptError
 from z3 import ModelRef
+
+from smt_diff import Relation, ScriptError
 
 from .cache import cache
 from .config import settings
@@ -43,11 +44,11 @@ def colorize_model(text: str, previous_only: set[str], current_only: set[str]) -
     parts: list[str] = []
     position = 0
     while (match := DEFINE_FUN.search(text, position)) is not None:
-        parts.append(text[position:match.start()])
+        parts.append(text[position : match.start()])
         end = form_end(text, match.start())
         name = match.group(1).strip("|")
         color = "red" if name in previous_only else "green" if name in current_only else ""
-        parts.append(f"<span style='color: {color};'>{text[match.start():end]}</span>")
+        parts.append(f"<span style='color: {color};'>{text[match.start() : end]}</span>")
         position = end
     parts.append(text[position:])
     return "".join(parts)
@@ -57,7 +58,9 @@ def logic_header(logic_previous: str | None, logic_current: str | None) -> str:
     if logic_previous is None and logic_current is None:
         return prettify_warning("; No logic specified; using default solver settings.")
     if logic_previous != logic_current:
-        return prettify_warning(f"; Different logics specified ({logic_previous} vs {logic_current}).")
+        return prettify_warning(
+            f"; Different logics specified ({logic_previous} vs {logic_current})."
+        )
     return logic_previous
 
 
@@ -117,7 +120,13 @@ def script_error(error: ScriptError) -> LegacyError:
     return LegacyError("parse_error", message, SIDES.get(error.version or ""))
 
 
-def store_witness(previous: str, current: str, analysis: str, filter: str = "", solver_timeout_ms: int | None = None) -> str:
+def store_witness(
+    previous: str,
+    current: str,
+    analysis: str,
+    filter: str = "",
+    solver_timeout_ms: int | None = None,
+) -> str:
     """Cache the witness enumeration of the last queries (or the error preparing it) and return its spec id."""
 
     value: WitnessStream | LegacyError
@@ -126,7 +135,10 @@ def store_witness(previous: str, current: str, analysis: str, filter: str = "", 
     else:
         try:
             value = open_stream(
-                previous, current, ANALYSIS_MODES[analysis], filter=filter,
+                previous,
+                current,
+                ANALYSIS_MODES[analysis],
+                filter=filter,
                 solver_timeout_ms=settings.solver_timeout(solver_timeout_ms),
             )
         except ScriptError as error:
@@ -190,7 +202,9 @@ def render_json(spec_id: str, step: Step) -> dict:
         "status": step.status,
         "reason_unknown": step.reason_unknown,
         "witness": witness_to_dict(stream, step.model) if stream is not None else None,
-        "logic": {"previous": stream.logic_a, "current": stream.logic_b} if stream is not None else None,
+        "logic": {"previous": stream.logic_a, "current": stream.logic_b}
+        if stream is not None
+        else None,
         "error": step.error.to_dict() if step.error is not None else None,
     }
 

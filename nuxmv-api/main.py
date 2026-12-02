@@ -8,8 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 import redis
-from nuxmv import process_commands
 from redis_cache import RedisCache
+
+from nuxmv import process_commands
 
 API_URL = os.getenv("API_URL")
 REDIS_URL = os.getenv("REDIS_URL") or "redis://localhost:6379/0"

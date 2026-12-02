@@ -1,10 +1,11 @@
 import os
 
 from authlib.integrations.flask_client import OAuth
-from config import app, db
-from db.models import User
 from flask import Blueprint, abort, jsonify, redirect, session, url_for
 from flask_login import login_user, logout_user
+
+from config import app, db
+from db.models import User
 
 authentication = Blueprint("authentication", __name__)
 github_client_id = os.environ.get("GITHUB_CLIENT_ID")

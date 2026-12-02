@@ -1,4 +1,5 @@
 import random
+
 import pytest
 from pysat.solvers import Solver
 

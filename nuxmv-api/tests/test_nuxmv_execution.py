@@ -33,9 +33,7 @@ def test_train_success():
         "-- specification ( G ( F trainComing) ->  G ( F trainsGo))  is true"
         in result  # First LTL spec is true
     )
-    assert (
-        "-- specification  G ( F carsGo)  is false" in result
-    )  # Second LTL spec is false
+    assert "-- specification  G ( F carsGo)  is false" in result  # Second LTL spec is false
 
 
 def test_train_parse_error():
@@ -49,12 +47,11 @@ def test_run_nuxmv_error():
     code = train_parse_error
     expected_error = "Error: some error message"
 
-    with mock.patch("subprocess.run") as mock_run, mock.patch(
-        "os.remove", wraps=os.remove
-    ) as mock_remove:
-        mock_run.return_value = mock.Mock(
-            returncode=1, stdout="", stderr=expected_error
-        )
+    with (
+        mock.patch("subprocess.run") as mock_run,
+        mock.patch("os.remove", wraps=os.remove) as mock_remove,
+    ):
+        mock_run.return_value = mock.Mock(returncode=1, stdout="", stderr=expected_error)
 
         result = run_nuxmv(code)
         assert result == prettify_error(expected_error)
@@ -67,14 +64,14 @@ def test_run_nuxmv_error():
 def test_run_nuxmv_timeout():
     code = "MODULE main\nVAR\n  x: boolean;\nINIT\n  x = TRUE;"
 
-    with mock.patch(
-        "subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="nuXmv", timeout=60)
-    ) as mock_run, mock.patch("os.remove", wraps=os.remove) as mock_remove:
+    with (
+        mock.patch(
+            "subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="nuXmv", timeout=60)
+        ) as mock_run,
+        mock.patch("os.remove", wraps=os.remove) as mock_remove,
+    ):
         result = run_nuxmv(code)
-        assert (
-            result
-            == "<i style='color: red;'>Timeout: Process timed out after 60 seconds.</i>"
-        )
+        assert result == "<i style='color: red;'>Timeout: Process timed out after 60 seconds.</i>"
         mock_run.assert_called_once()
         mock_remove.assert_called_once()
 
@@ -86,11 +83,11 @@ def test_max_concurrent_processes():
 
     # Create a list to track the order of task execution
     processed_tasks = []
-    with mock.patch(
-        "nuxmv.run_nuxmv", side_effect=mock_run_nuxmv
-    ) as mock_run, mock.patch("nuxmv.executor") as mock_executor, mock.patch(
-        "nuxmv.code_queue"
-    ) as mock_queue:
+    with (
+        mock.patch("nuxmv.run_nuxmv", side_effect=mock_run_nuxmv) as mock_run,
+        mock.patch("nuxmv.executor") as mock_executor,
+        mock.patch("nuxmv.code_queue") as mock_queue,
+    ):
 
         def mock_submit(fn, *args):
             future = concurrent.futures.Future()
@@ -99,9 +96,7 @@ def test_max_concurrent_processes():
             return future
 
         mock_executor.submit.side_effect = mock_submit
-        mock_queue.get.side_effect = lambda: (
-            processed_tasks.pop(0) if processed_tasks else None
-        )
+        mock_queue.get.side_effect = lambda: processed_tasks.pop(0) if processed_tasks else None
 
         num_tasks = 11
         for i in range(num_tasks):

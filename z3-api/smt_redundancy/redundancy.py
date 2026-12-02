@@ -1,5 +1,6 @@
-from utils.helper import get_decls_and_sorts
 from z3 import *
+
+from utils.helper import get_decls_and_sorts
 
 PASS = "GoalNotEntailedByInput"
 FAIL = "GoalEntailedByInput"
@@ -106,9 +107,7 @@ def get_assertion_line_mapping(smt2_file: str):
     return assertion_ranges
 
 
-def unsat_core(
-    slvr: Solver, assertions: list[ExprRef], smt2_file: str = None, logic: str = None
-):
+def unsat_core(slvr: Solver, assertions: list[ExprRef], smt2_file: str = None, logic: str = None):
     if logic and logic in Z3_SUPPORTED_LOGICS:
         solver = SolverFor(logic, ctx=slvr.ctx)
     else:
@@ -135,10 +134,7 @@ def unsat_core(
             except Z3Exception:
                 continue
 
-    rs = [
-        Bool("nobodyWillEverChooseThisVariableName" + str(i))
-        for i in range(len(assertions))
-    ]
+    rs = [Bool("nobodyWillEverChooseThisVariableName" + str(i)) for i in range(len(assertions))]
     non_red_constraints = []
     red_constraints = []
     elementToAssertion = {}

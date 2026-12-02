@@ -6,11 +6,18 @@ import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
 from limboole_diff import limboole_diff
 from limboole_diff.explainer import DEFAULT_MAX_GENERALIZATIONS, explain_witness
-from limboole_diff.runner import COVERAGE_BUDGET_S, EXPLAIN_TIMEOUT_S, AnalysisError, AnalysisTimeout, run_with_timeout
 from limboole_diff.logging_config import init_logging
-from pydantic import BaseModel, Field
+from limboole_diff.runner import (
+    COVERAGE_BUDGET_S,
+    EXPLAIN_TIMEOUT_S,
+    AnalysisError,
+    AnalysisTimeout,
+    run_with_timeout,
+)
 
 init_logging()
 
@@ -110,12 +117,9 @@ class ExplainRequest(BaseModel):
 @app.get("/run/", response_model=SATDiffResponse)
 async def run_sem_analysis(check: str, p: str, analysis: str, filter: str = ""):
     try:
-
         current_formula = get_code_by_permalink(check, p)
         previous_metadata = get_metadata_by_permalink(check, p)
-        left_side_code_id = (
-            json.loads(previous_metadata).get("meta", {}).get("leftSideCodeId")
-        )
+        left_side_code_id = json.loads(previous_metadata).get("meta", {}).get("leftSideCodeId")
         previous_formula = get_code_by_id(left_side_code_id).get("code")
 
         if analysis == "not-previous-but-current":
@@ -147,9 +151,7 @@ async def run_sem_analysis(check: str, p: str, analysis: str, filter: str = ""):
                     detail="No common witnesses found",
                 )
         elif analysis == "semantic-relation":
-            semantic_relation = limboole_diff.semantic_relation(
-                current_formula, previous_formula
-            )
+            semantic_relation = limboole_diff.semantic_relation(current_formula, previous_formula)
             if semantic_relation is None:
                 raise HTTPException(
                     status_code=404,
@@ -164,9 +166,7 @@ async def run_sem_analysis(check: str, p: str, analysis: str, filter: str = ""):
                     }
                 ),
             )
-            return SATDiffResponse(
-                specId="semantic-relation", witness=semantic_relation
-            )
+            return SATDiffResponse(specId="semantic-relation", witness=semantic_relation)
         else:
             raise HTTPException(
                 status_code=400,
@@ -190,9 +190,7 @@ async def run_sem_analysis(check: str, p: str, analysis: str, filter: str = ""):
         raise
     except Exception as e:
         log_to_db(p, json.dumps({"error": str(e)}))
-        raise HTTPException(
-            status_code=500, detail=f"Error starting enumeration: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error starting enumeration: {str(e)}")
 
 
 @app.get("/next/{specId}", response_model=SATDiffResponse)
@@ -200,15 +198,11 @@ async def get_next_witness(specId: str, p: str):
     try:
         cache_info = limboole_diff.cache_manager.get_cache_info(specId)
         if cache_info is None:
-            raise HTTPException(
-                status_code=404, detail=f"Cache not found or expired: {specId}"
-            )
+            raise HTTPException(status_code=404, detail=f"Cache not found or expired: {specId}")
         next_witness = limboole_diff.get_next_witness(specId)
 
         if next_witness is None:
-            raise HTTPException(
-                status_code=404, detail="No more witnesses or cache exhausted"
-            )
+            raise HTTPException(status_code=404, detail="No more witnesses or cache exhausted")
         log_to_db(
             p,
             json.dumps(
@@ -227,9 +221,7 @@ async def get_next_witness(specId: str, p: str):
         raise
     except Exception as e:
         log_to_db(p, json.dumps({"error": str(e)}))
-        raise HTTPException(
-            status_code=500, detail=f"Error retrieving next witness: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error retrieving next witness: {str(e)}")
 
 
 _EXPLAIN_ERROR_STATUS = {"parse_error": 400, "invalid_witness": 400, "invalid_mode": 400}

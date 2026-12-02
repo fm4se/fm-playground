@@ -3,6 +3,8 @@ import queue
 import threading
 from typing import Any, Dict, List, Optional
 
+from z3 import *
+
 from utils.helper import (
     get_all_vars,
     get_logic_from_smt2,
@@ -11,7 +13,6 @@ from utils.helper import (
 )
 from utils.logics_filter import Z3_SUPPORTED_LOGICS
 from utils.z3_cache_manager import cache_manager
-from z3 import *
 
 TIMEOUT = 10  # seconds
 
@@ -55,11 +56,7 @@ def get_next_model(specId: str, timeout: int = TIMEOUT):
                 exception_queue.put(Exception("No model found"))
                 return
 
-            logic = (
-                cache_manager.caches[specId].logic
-                if specId in cache_manager.caches
-                else None
-            )
+            logic = cache_manager.caches[specId].logic if specId in cache_manager.caches else None
 
             if isinstance(model, str):
                 result_queue.put(model)

@@ -1,7 +1,8 @@
 import re
 
-from utils.logics_filter import Z3_SUPPORTED_LOGICS
 from z3 import *
+
+from utils.logics_filter import Z3_SUPPORTED_LOGICS
 
 
 def get_all_vars(assertions):
@@ -14,11 +15,7 @@ def get_all_vars(assertions):
         if is_const(expr) and expr.decl().kind() == Z3_OP_UNINTERPRETED:
             vars_set.add(expr)
         # Collect uninterpreted functions (extract function declaration from applications)
-        elif (
-            is_app(expr)
-            and expr.decl().kind() == Z3_OP_UNINTERPRETED
-            and expr.num_args() > 0
-        ):
+        elif is_app(expr) and expr.decl().kind() == Z3_OP_UNINTERPRETED and expr.num_args() > 0:
             # Add the function declaration (not the application)
             vars_set.add(expr.decl())
         for child in expr.children():

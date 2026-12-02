@@ -1,17 +1,18 @@
+import json
 import os
 import shutil
 import tempfile
 import traceback
-import json
 from typing import Union
 
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from starlette.background import BackgroundTask
-from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-from dafny_exec.dafny import run_dafny, verify_dafny, translate_dafny
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
+
+from dafny_exec.dafny import run_dafny, translate_dafny, verify_dafny
 
 load_dotenv()
 
@@ -134,9 +135,7 @@ def translate_to_python(check: str, p: str, target_language: str):
             path=zip_path,
             filename=f"{p}-{target_language}.zip",
             media_type="application/zip",
-            background=BackgroundTask(
-                cleanup_translation_files_sync, zip_path, p, target_language
-            ),
+            background=BackgroundTask(cleanup_translation_files_sync, zip_path, p, target_language),
         )
     except Exception as e:
         # Clean up on error

@@ -49,7 +49,13 @@ class Settings:
             max_request_timeout_s=_int_env("SMT_DIFF_MAX_REQUEST_TIMEOUT_S", 300),
             cache_ttl_s=_int_env("CACHE_TTL", 3600),
         )
-        for name in ("solver_timeout_ms", "max_solver_timeout_ms", "request_timeout_s", "max_request_timeout_s", "cache_ttl_s"):
+        for name in (
+            "solver_timeout_ms",
+            "max_solver_timeout_ms",
+            "request_timeout_s",
+            "max_request_timeout_s",
+            "cache_ttl_s",
+        ):
             if getattr(settings, name) <= 0:
                 raise ValueError(f"setting {name} must be positive")
         return settings
@@ -66,8 +72,14 @@ class Settings:
 
     def limits(self) -> dict:
         return {
-            "solver_timeout_ms": {"default": self.solver_timeout_ms, "max": self.max_solver_timeout_ms},
-            "request_timeout_s": {"default": self.request_timeout_s, "max": self.max_request_timeout_s},
+            "solver_timeout_ms": {
+                "default": self.solver_timeout_ms,
+                "max": self.max_solver_timeout_ms,
+            },
+            "request_timeout_s": {
+                "default": self.request_timeout_s,
+                "max": self.max_request_timeout_s,
+            },
             "cache_ttl_s": self.cache_ttl_s,
         }
 

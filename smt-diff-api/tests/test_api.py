@@ -1,4 +1,5 @@
 import pytest
+
 from smt_diff_api import backend
 
 PREVIOUS = "(declare-const x Int)(assert (> x 0))(assert (< x 5))(check-sat)"
@@ -33,7 +34,14 @@ def test_analyze_raw_scripts(client):
 def test_analyze_permalink_and_options(client):
     response = client.post(
         "/analyze",
-        json={"check": "SMTSemDiff", "p": "abc", "explain": False, "matching": "positional", "encoding": "selectors", "solver_timeout_ms": 10**9},
+        json={
+            "check": "SMTSemDiff",
+            "p": "abc",
+            "explain": False,
+            "matching": "positional",
+            "encoding": "selectors",
+            "solver_timeout_ms": 10**9,
+        },
     )
     assert response.status_code == 200
     result = response.json()
@@ -44,14 +52,21 @@ def test_analyze_permalink_and_options(client):
 
 def test_analyze_errors(client):
     assert client.post("/analyze", json={"previous": PREVIOUS}).status_code == 422
-    assert client.post("/analyze", json={"previous": PREVIOUS, "current": CURRENT, "timeout_s": 0}).status_code == 422
+    assert (
+        client.post(
+            "/analyze", json={"previous": PREVIOUS, "current": CURRENT, "timeout_s": 0}
+        ).status_code
+        == 422
+    )
     response = client.post("/analyze", json={"previous": PREVIOUS, "current": "(assert"})
     assert response.status_code == 400
     assert response.json()["detail"]["script"] == "current"
 
 
 def test_witness_iteration(client):
-    start = client.post("/witnesses", json={"previous": PREVIOUS, "current": CURRENT, "mode": "tightening"})
+    start = client.post(
+        "/witnesses", json={"previous": PREVIOUS, "current": CURRENT, "mode": "tightening"}
+    )
     assert start.status_code == 200
     body = start.json()
     assert body["status"] == "sat"
@@ -67,21 +82,46 @@ def test_witness_iteration(client):
 
 
 def test_witness_errors(client):
-    unsat = client.post("/witnesses", json={"previous": CURRENT, "current": CURRENT, "mode": "tightening"}).json()
+    unsat = client.post(
+        "/witnesses", json={"previous": CURRENT, "current": CURRENT, "mode": "tightening"}
+    ).json()
     assert unsat["status"] == "unsat" and unsat["specId"] is None
-    bad_filter = client.post("/witnesses", json={"previous": PREVIOUS, "current": CURRENT, "mode": "common", "filter": "(assert (> y 0))"})
+    bad_filter = client.post(
+        "/witnesses",
+        json={
+            "previous": PREVIOUS,
+            "current": CURRENT,
+            "mode": "common",
+            "filter": "(assert (> y 0))",
+        },
+    )
     assert bad_filter.status_code == 400
-    assert client.post("/witnesses", json={"previous": PREVIOUS, "current": CURRENT, "mode": "common", "pair": 3}).status_code == 404
+    assert (
+        client.post(
+            "/witnesses",
+            json={"previous": PREVIOUS, "current": CURRENT, "mode": "common", "pair": 3},
+        ).status_code
+        == 404
+    )
 
 
 def test_legacy_run_and_next(client):
-    run = client.get("/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "not-current-but-previous"})
+    run = client.get(
+        "/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "not-current-but-previous"}
+    )
     assert run.status_code == 200
     spec_id = run.json()["specId"]
     assert "define-fun x" in run.json()["witness"]
     assert client.get(f"/next/{spec_id}", params={"p": "abc"}).status_code == 200
 
-    relation = client.get("/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "semantic-relation"}).json()
+    relation = client.get(
+        "/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "semantic-relation"}
+    ).json()
     assert relation["witness"].startswith("Scripts are incomparable")
-    assert client.get("/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "bogus"}).status_code == 400
+    assert (
+        client.get(
+            "/run/", params={"check": "SMTSemDiff", "p": "abc", "analysis": "bogus"}
+        ).status_code
+        == 400
+    )
     assert client.get("/next/missing", params={"p": "abc"}).status_code == 404

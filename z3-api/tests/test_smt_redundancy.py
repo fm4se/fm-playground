@@ -1,5 +1,6 @@
-from smt_redundancy.redundancy import unsat_core
 from z3 import *
+
+from smt_redundancy.redundancy import unsat_core
 
 
 def test_redundant_lines():

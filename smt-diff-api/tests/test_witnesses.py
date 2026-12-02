@@ -1,7 +1,8 @@
 import pytest
+from z3 import is_true
+
 from smt_diff import ScriptError
 from smt_diff_api.witnesses import FilterError, InvalidPair, open_stream
-from z3 import is_true
 
 PREVIOUS = """
 (declare-const x Int)
@@ -53,7 +54,12 @@ def test_filter_with_unknown_symbol_is_rejected():
 
 def test_filter_over_datatype_constructors():
     script = "(declare-datatypes () ((S A B C)))(declare-const x S)"
-    stream = open_stream(script + "(assert (not (= x C)))", script + "(assert (= x C))", "tightening", filter="(assert (= x B))")
+    stream = open_stream(
+        script + "(assert (not (= x C)))",
+        script + "(assert (= x C))",
+        "tightening",
+        filter="(assert (= x B))",
+    )
     model = stream.next()
     assert "B" in model.sexpr()
     assert stream.next() is None
@@ -94,7 +100,14 @@ def test_pair_index_selects_matched_query():
     previous = "(declare-const x Int)(assert (> x 0))(check-sat)(assert (< x 10))(check-sat)"
     current = "(declare-const x Int)(assert (> x 1))(check-sat)(assert (< x 5))(check-sat)"
     assert values(open_stream(previous, current, "tightening", pair=0), "x") == [1]
-    assert sorted(values(open_stream(previous, current, "tightening", pair=1), "x")) == [1, 5, 6, 7, 8, 9]
+    assert sorted(values(open_stream(previous, current, "tightening", pair=1), "x")) == [
+        1,
+        5,
+        6,
+        7,
+        8,
+        9,
+    ]
     with pytest.raises(InvalidPair):
         open_stream(previous, current, "tightening", pair=2)
 

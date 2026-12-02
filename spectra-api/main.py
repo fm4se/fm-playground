@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 import redis
 from redis_cache import RedisCache
+
 from spectra import process_commands
 
 API_URL = os.getenv("API_URL")

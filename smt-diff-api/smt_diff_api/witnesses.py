@@ -15,7 +15,6 @@ restricts the region further.
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from smt_diff import ScriptError, SemanticDiffTool
 from smt_diff.semantic_explainer import new_solver
 from smt_diff.smt_parser import Query
 from smt_diff.z3_bridge import EncodedQuery, PairPlan, encode_pair, plan_pair
@@ -37,6 +36,8 @@ from z3 import (
     sat,
     unsat,
 )
+
+from smt_diff import ScriptError, SemanticDiffTool
 
 MODES: tuple[str, ...] = ("tightening", "relaxation", "common")
 
@@ -112,7 +113,9 @@ class EncodedPair:
     b: EncodedQuery
 
 
-def encode_selected_pair(previous: str, current: str, pair: int | None, matching: str = "align") -> EncodedPair:
+def encode_selected_pair(
+    previous: str, current: str, pair: int | None, matching: str = "align"
+) -> EncodedPair:
     """Parse both scripts and encode one query pair.
 
     ``pair`` indexes the matched pairs of ``DiffResult.pairs`` (same matching
@@ -129,7 +132,9 @@ def encode_selected_pair(previous: str, current: str, pair: int | None, matching
     else:
         plans = [tool.plans[position] for position in sorted(tool.plans)]
         if not 0 <= pair < len(plans):
-            raise InvalidPair(f"pair {pair} does not exist; the scripts have {len(plans)} matched query pair(s)")
+            raise InvalidPair(
+                f"pair {pair} does not exist; the scripts have {len(plans)} matched query pair(s)"
+            )
         plan = plans[pair]
     ctx = Context()
     try:
@@ -172,7 +177,9 @@ class WitnessStream:
             symbols = self.symbols_a.merged(self.symbols_b)
             decls = {**symbols.constants, **symbols.functions}
             try:
-                self.solver.add(*parse_smt2_string(filter, sorts=symbols.sorts, decls=decls, ctx=pair.ctx))
+                self.solver.add(
+                    *parse_smt2_string(filter, sorts=symbols.sorts, decls=decls, ctx=pair.ctx)
+                )
             except Z3Exception as error:
                 raise FilterError(z3_message(error)) from error
         shared = sorted(set(self.symbols_a.constants) & set(self.symbols_b.constants))

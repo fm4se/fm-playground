@@ -1,9 +1,9 @@
 import os
+import shutil
 import subprocess
 import tempfile
-import shutil
-import zipfile
 import uuid
+import zipfile
 
 TRACKING_FILE = "/tmp/dafny_last_active.txt"
 
@@ -203,9 +203,7 @@ def run_in_gvisor(code: str) -> str:
         except subprocess.TimeoutExpired:
             # Kill the container that's still running
             try:
-                subprocess.run(
-                    ["docker", "kill", container_name], capture_output=True, timeout=5
-                )
+                subprocess.run(["docker", "kill", container_name], capture_output=True, timeout=5)
                 subprocess.run(
                     ["docker", "rm", "-f", container_name],
                     capture_output=True,
@@ -246,9 +244,7 @@ def run_dafny(code: str) -> str:
     dafny_timeout = os.getenv("DAFNY_EXECUTION_TIMEOUT", "30")
     try:
         command = ["dafny", "run", tmp_file.name]
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=int(dafny_timeout)
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=int(dafny_timeout))
         out = (result.stdout or "") + (result.stderr or "")
         os.remove(tmp_file.name)
         return out
@@ -264,9 +260,7 @@ def verify_dafny(code: str) -> str:
     dafny_timeout = os.getenv("DAFNY_EXECUTION_TIMEOUT", "30")
     try:
         command = ["dafny", "verify", tmp_file.name]
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=int(dafny_timeout)
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=int(dafny_timeout))
         out = (result.stdout or "") + (result.stderr or "")
         os.remove(tmp_file.name)
         return out
@@ -289,9 +283,7 @@ def translate_dafny(code: str, permalink: str, target_language: str) -> str:
 
         # Run Dafny translate command
         command = ["dafny", "translate", target_language, dfy_path]
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=int(dafny_timeout)
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=int(dafny_timeout))
 
         if result.returncode != 0:
             # Include both stdout and stderr so the frontend can display detailed errors
@@ -312,9 +304,7 @@ def translate_dafny(code: str, permalink: str, target_language: str) -> str:
                             arcname = os.path.relpath(file_path, tmp_dir)
                             zipf.write(file_path, arcname)
                 else:
-                    raise Exception(
-                        f"Expected output directory not found: {output_dir}"
-                    )
+                    raise Exception(f"Expected output directory not found: {output_dir}")
 
             elif target_language in ["cs", "js"]:
                 # These create individual files

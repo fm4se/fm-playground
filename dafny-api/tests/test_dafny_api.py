@@ -7,11 +7,10 @@ from unittest import mock
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from dafny_exec.dafny import run_dafny, translate_dafny, verify_dafny
 import watchdog
+from dafny_exec.dafny import run_dafny, translate_dafny, verify_dafny
 
-
-SAMPLE_DFY = "method Main() { print \"hello\\n\"; }\n"
+SAMPLE_DFY = 'method Main() { print "hello\\n"; }\n'
 
 
 def test_verify_missing_params(client: TestClient):
@@ -29,8 +28,12 @@ def test_verify_permalink_not_found(client: TestClient):
 
 
 def test_verify_success(client: TestClient):
-    with mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY), mock.patch(
-        "main.verify_dafny", return_value="Dafny program verifier finished with 1 verified, 0 errors"
+    with (
+        mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY),
+        mock.patch(
+            "main.verify_dafny",
+            return_value="Dafny program verifier finished with 1 verified, 0 errors",
+        ),
     ):
         response = client.get("/dfy/verify/?check=DFY&p=ex1")
     assert response.status_code == 200
@@ -38,8 +41,9 @@ def test_verify_success(client: TestClient):
 
 
 def test_run_success(client: TestClient):
-    with mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY), mock.patch(
-        "main.run_dafny", return_value="hello\n"
+    with (
+        mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY),
+        mock.patch("main.run_dafny", return_value="hello\n"),
     ):
         response = client.get("/dfy/run/?check=DFY&p=ex1")
     assert response.status_code == 200
@@ -57,8 +61,9 @@ def test_translate_streams_zip_and_cleans_up(client: TestClient, tmp_path):
     with zipfile.ZipFile(zip_path, "w") as zf:
         zf.writestr("ex1-py/module_.py", "print('ok')\n")
 
-    with mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY), mock.patch(
-        "main.translate_dafny", return_value=str(zip_path)
+    with (
+        mock.patch("main.get_code_by_permalink", return_value=SAMPLE_DFY),
+        mock.patch("main.translate_dafny", return_value=str(zip_path)),
     ):
         response = client.get("/dfy/translate/py?check=DFY&p=ex1")
 

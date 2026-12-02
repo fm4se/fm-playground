@@ -146,7 +146,9 @@ class DiffExplainer:
             raise WitnessError(f"the witness does not assign {', '.join(missing)}")
         unknown = [name for name in witness if name not in set(self.names)]
         if unknown:
-            raise WitnessError(f"the witness assigns variables of neither formula: {', '.join(unknown)}")
+            raise WitnessError(
+                f"the witness assigns variables of neither formula: {', '.join(unknown)}"
+            )
         if not evaluate(self.base, witness) or evaluate(self.compare, witness):
             raise WitnessError("the assignment is not in the difference region")
 
@@ -162,14 +164,18 @@ class DiffExplainer:
             outcome = self._solve(solver, literals)
             if outcome is None:
                 # Out of time: the whole witness is a (non-minimal) explanation.
-                return AbductionResult(tuple(self._literal_of(number) for number in literals), minimal=False)
-            assert outcome is False, "a witness of base /\\ not compare cannot satisfy base /\\ compare"
+                return AbductionResult(
+                    tuple(self._literal_of(number) for number in literals), minimal=False
+                )
+            assert outcome is False, (
+                "a witness of base /\\ not compare cannot satisfy base /\\ compare"
+            )
             order = {number: index for index, number in enumerate(literals)}
             core = sorted(solver.get_core() or [], key=order.__getitem__)
             minimal = True
             position = 0
             while position < len(core):
-                trial = core[:position] + core[position + 1:]
+                trial = core[:position] + core[position + 1 :]
                 outcome = self._solve(solver, trial)
                 if outcome is False:
                     # Keep only the part of the new core inside the trial (it can be smaller still).
@@ -186,7 +192,9 @@ class DiffExplainer:
                 solver.delete()
 
     def cover(
-        self, witness: Assignment, first: AbductionResult | None = None,
+        self,
+        witness: Assignment,
+        first: AbductionResult | None = None,
         max_generalizations: int = DEFAULT_MAX_GENERALIZATIONS,
     ) -> CoverageResult:
         """Explain witness, then uncovered witnesses, until the explanations cover the region."""
@@ -200,7 +208,12 @@ class DiffExplainer:
                 generalizations.append(current)
                 if not current.literals:
                     return CoverageResult(tuple(generalizations), "complete", None)
-                region.add_clause([-self.encoder.literal(literal.name, literal.value) for literal in current.literals])
+                region.add_clause(
+                    [
+                        -self.encoder.literal(literal.name, literal.value)
+                        for literal in current.literals
+                    ]
+                )
                 outcome = self._solve(region)
                 if outcome is False:
                     return CoverageResult(tuple(generalizations), "complete", None)
@@ -216,7 +229,9 @@ class DiffExplainer:
 
     # -- counterfactual ----------------------------------------------------------
 
-    def counterfactual(self, witness: Assignment, max_alternatives: int = DEFAULT_MAX_ALTERNATIVES) -> CounterfactualResult:
+    def counterfactual(
+        self, witness: Assignment, max_alternatives: int = DEFAULT_MAX_ALTERNATIVES
+    ) -> CounterfactualResult:
         """Return the model of the target nearest to witness in Hamming distance (exact, via MaxSAT)."""
 
         probe = self._solver(self.base_literal, self.compare_literal)
@@ -224,7 +239,11 @@ class DiffExplainer:
             both = probe.solve()
         finally:
             probe.delete()
-        target, units = ("both", [self.base_literal, self.compare_literal]) if both else ("compare", [self.compare_literal])
+        target, units = (
+            ("both", [self.base_literal, self.compare_literal])
+            if both
+            else ("compare", [self.compare_literal])
+        )
         wcnf = WCNF()
         wcnf.extend(self.encoder.definitions)
         for unit in units:
@@ -249,7 +268,11 @@ class DiffExplainer:
         return CounterfactualResult("found", target, best, flip_sets[0], tuple(flip_sets[1:]))
 
     def _changes(self, before: Assignment, after: Assignment) -> tuple[ValueChange, ...]:
-        return tuple(ValueChange(name, before[name], after[name]) for name in self.names if before[name] != after[name])
+        return tuple(
+            ValueChange(name, before[name], after[name])
+            for name in self.names
+            if before[name] != after[name]
+        )
 
 
 # -- request entry point (runs in a worker process; returns plain data) ---------
@@ -261,14 +284,22 @@ def _top_conjuncts(node: Node) -> list[Node]:
 
 def _literals_to_dict(result: AbductionResult) -> dict[str, Any]:
     return {
-        "text": " & ".join(str(literal) for literal in result.literals) if result.literals else "true",
-        "literals": [{"name": literal.name, "value": literal.value, "text": str(literal)} for literal in result.literals],
+        "text": " & ".join(str(literal) for literal in result.literals)
+        if result.literals
+        else "true",
+        "literals": [
+            {"name": literal.name, "value": literal.value, "text": str(literal)}
+            for literal in result.literals
+        ],
         "minimal": result.minimal,
     }
 
 
 def _changes_to_list(changes: tuple[ValueChange, ...]) -> list[dict[str, Any]]:
-    return [{"symbol": change.symbol, "before": int(change.before), "after": int(change.after)} for change in changes]
+    return [
+        {"symbol": change.symbol, "before": int(change.before), "after": int(change.after)}
+        for change in changes
+    ]
 
 
 def _model_to_list(model: Assignment | None, names: list[str]) -> list[dict[str, Any]] | None:
@@ -276,8 +307,12 @@ def _model_to_list(model: Assignment | None, names: list[str]) -> list[dict[str,
 
 
 def explain_witness(
-    previous: str, current: str, mode: str, assignment: Assignment,
-    max_generalizations: int = DEFAULT_MAX_GENERALIZATIONS, coverage_budget_s: float | None = None,
+    previous: str,
+    current: str,
+    mode: str,
+    assignment: Assignment,
+    max_generalizations: int = DEFAULT_MAX_GENERALIZATIONS,
+    coverage_budget_s: float | None = None,
 ) -> dict[str, Any]:
     """Explain one witness of a diff region of two Limboole formulas; returns JSON-ready data.
 
@@ -285,7 +320,13 @@ def explain_witness(
     """
 
     if mode not in MODES:
-        return {"error": {"code": "invalid_mode", "message": f"cannot explain mode '{mode}'", "script": None}}
+        return {
+            "error": {
+                "code": "invalid_mode",
+                "message": f"cannot explain mode '{mode}'",
+                "script": None,
+            }
+        }
     texts = {"previous": previous, "current": current}
     formulas: dict[str, Node] = {}
     for side, text in texts.items():
@@ -316,7 +357,9 @@ def explain_witness(
         "witness": _model_to_list(assignment, explainer.names),
         "private_variables": private,
         "violated_conjuncts": [
-            to_text(conjunct) for conjunct in _top_conjuncts(formulas[compare_side]) if not evaluate(conjunct, assignment)
+            to_text(conjunct)
+            for conjunct in _top_conjuncts(formulas[compare_side])
+            if not evaluate(conjunct, assignment)
         ],
         "abduction": {
             "explanation": _literals_to_dict(first),

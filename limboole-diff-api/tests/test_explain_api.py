@@ -12,14 +12,18 @@ CURRENT = "(a -> b) & c & (e -> !a)"
 def backend(monkeypatch):
     monkeypatch.setattr(main, "get_code_by_permalink", lambda check, p: CURRENT)
     monkeypatch.setattr(
-        main, "get_metadata_by_permalink", lambda check, p: json.dumps({"meta": {"leftSideCodeId": 1}})
+        main,
+        "get_metadata_by_permalink",
+        lambda check, p: json.dumps({"meta": {"leftSideCodeId": 1}}),
     )
     monkeypatch.setattr(main, "get_code_by_id", lambda code_id: {"code": PREVIOUS})
     monkeypatch.setattr(main, "log_to_db", lambda p, result: None)
 
 
 def test_run_returns_assignment(client, backend) -> None:
-    response = client.get("/run/", params={"check": "SATSemDiff", "p": "x", "analysis": "not-current-but-previous"})
+    response = client.get(
+        "/run/", params={"check": "SATSemDiff", "p": "x", "analysis": "not-current-but-previous"}
+    )
     assert response.status_code == 200
     body = response.json()
     assignment = body["assignment"]
@@ -28,10 +32,17 @@ def test_run_returns_assignment(client, backend) -> None:
 
 
 def test_explain_round_trip(client, backend) -> None:
-    run = client.get("/run/", params={"check": "SATSemDiff", "p": "x", "analysis": "not-current-but-previous"}).json()
+    run = client.get(
+        "/run/", params={"check": "SATSemDiff", "p": "x", "analysis": "not-current-but-previous"}
+    ).json()
     response = client.post(
         "/explain",
-        json={"check": "SATSemDiff", "p": "x", "analysis": "not-current-but-previous", "assignment": run["assignment"]},
+        json={
+            "check": "SATSemDiff",
+            "p": "x",
+            "analysis": "not-current-but-previous",
+            "assignment": run["assignment"],
+        },
     )
     assert response.status_code == 200, response.text
     body = response.json()

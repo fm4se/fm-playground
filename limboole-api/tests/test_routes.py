@@ -28,9 +28,12 @@ def test_run_limboole_success_sat(client: TestClient):
 
 
 def test_run_limboole_timeout(client: TestClient):
-    with mock.patch("main.get_code_by_permalink", return_value="a & b"), mock.patch(
-        "limboole.subprocess.run",
-        side_effect=subprocess.TimeoutExpired(cmd="limboole", timeout=5),
+    with (
+        mock.patch("main.get_code_by_permalink", return_value="a & b"),
+        mock.patch(
+            "limboole.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(cmd="limboole", timeout=5),
+        ),
     ):
         response = client.get("/sat/run/?check=SAT&p=timeout-1&check_sat=true")
     assert response.status_code == 200

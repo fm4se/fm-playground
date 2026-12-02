@@ -1,7 +1,9 @@
 import json
 from typing import Optional
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
+
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+
 from dafny_lsp_proxy import DafnyLSPProxy
 
 app = FastAPI(title="Dafny LSP Proxy API", version="2.0.0")
@@ -74,9 +76,7 @@ async def delete_session(session_id: str):
 
 
 @app.websocket("/lsp")
-async def websocket_endpoint(
-    websocket: WebSocket, session_id: Optional[str] = Query(None)
-):
+async def websocket_endpoint(websocket: WebSocket, session_id: Optional[str] = Query(None)):
     """
     WebSocket endpoint for LSP communication
 
