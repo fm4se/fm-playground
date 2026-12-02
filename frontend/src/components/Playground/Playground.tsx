@@ -2,6 +2,9 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAtom } from 'jotai';
 import { Tooltip } from 'react-tooltip';
+import { VscArrowDown, VscArrowUp } from 'react-icons/vsc';
+import { Button } from '@/components/ui';
+import { useIsMobile, useMediaQuery } from '@/hooks/useMediaQuery';
 import Tools from '@/components/Playground/Tools';
 import Guides from '@/components/Utils/Guides';
 import MessageModal from '@/components/Utils/Modals/MessageModal';
@@ -44,7 +47,12 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
     const [language, setLanguage] = useAtom(languageAtom);
     const [permalink, setPermalink] = useAtom(permalinkAtom);
     const [, setOutput] = useAtom(outputAtom); // contains the output from the tool execution.
-    const [, setIsExecuting] = useAtom(isExecutingAtom); // contains the state of the tool execution.
+    const [isExecuting, setIsExecuting] = useAtom(isExecutingAtom); // contains the state of the tool execution.
+    const isMobile = useIsMobile();
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    // Panel shown over the whole window when the browser can't go fullscreen (e.g. iPhone Safari).
+    const [maximizedPanel, setMaximizedPanel] = useState<'input' | 'output' | null>(null);
+    const [isOutputInView, setIsOutputInView] = useState(false);
     const [, setIsFullScreen] = useAtom(isFullScreenAtom); // contains the state of the full screen mode.
     const [, setIsLoadingPermalink] = useAtom(isLoadingPermalinkAtom); // contains the state of loading permalink.
     const [isDiffViewMode, setIsDiffViewMode] = useAtom(isDiffViewModeAtom); // contains the state of diff view mode.
@@ -197,24 +205,57 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
     };
 
     const toggleFullScreen = (div: 'input' | 'output') => {
-        const element = { input: inputDivRef.current, output: outputDivRef.current }[div as 'input' | 'output'];
-        const theme = localStorage.getItem('isDarkTheme') === 'true' ? 'dark' : 'light';
-        if (!document.fullscreenElement) {
-            // Enter fullscreen mode
-            if (element?.requestFullscreen) {
-                element.requestFullscreen();
-            }
-            document.documentElement.setAttribute('data-theme', theme);
+        const element = { input: inputDivRef.current, output: outputDivRef.current }[div];
+        if (document.fullscreenElement) {
+            document.exitFullscreen?.();
+            setIsFullScreen(false);
+        } else if (maximizedPanel) {
+            setMaximizedPanel(null);
+            setIsFullScreen(false);
+        } else if (element?.requestFullscreen && document.fullscreenEnabled) {
+            element.requestFullscreen();
             setIsFullScreen(true);
         } else {
-            // Exit fullscreen mode
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-            }
-            document.documentElement.setAttribute('data-theme', theme);
-            setIsFullScreen(false);
+            // No Fullscreen API (iPhone Safari): fill the window with the panel instead.
+            setMaximizedPanel(div);
+            setIsFullScreen(true);
         }
     };
+
+    // Escape leaves the maximised panel, like it leaves real fullscreen.
+    useEffect(() => {
+        if (!maximizedPanel) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setMaximizedPanel(null);
+                setIsFullScreen(false);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [maximizedPanel]);
+
+    const scrollToPanel = (ref: React.RefObject<HTMLDivElement>) => {
+        ref.current?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    // On phones the output is below the editor: bring it into view when a run starts.
+    const handleRun = () => {
+        handleToolExecution();
+        if (isMobile) scrollToPanel(outputDivRef);
+    };
+
+    // On phones, track whether the user is looking at the output (it reaches the upper half of
+    // the screen) to swap the "Output" jump for an "Input" one.
+    useEffect(() => {
+        const output = outputDivRef.current;
+        if (!isMobile || !output) return;
+        const observer = new IntersectionObserver(([entry]) => setIsOutputInView(entry.isIntersecting), {
+            rootMargin: '0px 0px -50% 0px',
+        });
+        observer.observe(output);
+        return () => observer.disconnect();
+    }, [isMobile, isDiffViewMode]);
 
     /**
      * Add event listeners for full screen mode.
@@ -278,28 +319,60 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
                     ) : (
                         <ResizableSplitter
                             leftChild={
-                                <div ref={inputDivRef}>
+                                <div
+                                    ref={inputDivRef}
+                                    className={maximizedPanel === 'input' ? 'fmp-maximized' : undefined}
+                                >
                                     <InputArea
                                         editorTheme={editorTheme}
-                                        onRunButtonClick={handleToolExecution}
+                                        onRunButtonClick={handleRun}
                                         onFullScreenButtonClick={() => toggleFullScreen('input')}
+                                        hideRunButton={isMobile}
                                     />
                                 </div>
                             }
                             rightChild={
-                                <div ref={outputDivRef}>
+                                <div
+                                    ref={outputDivRef}
+                                    className={maximizedPanel === 'output' ? 'fmp-maximized' : undefined}
+                                >
                                     <OutputArea onFullScreenButtonClick={() => toggleFullScreen('output')} />
                                 </div>
                             }
                             initialLeftWidth={50}
                             minLeftWidth={25}
                             maxLeftWidth={75}
-                            resizerWidth={12}
+                            resizerWidth={24}
                             breakpoint={768}
+                            storageKey='fmp.splitter.inputWidth'
                         />
                     )}
                 </div>
             </div>
+            {isMobile && !isDiffViewMode && (
+                <div className='fmp-run-bar' role='region' aria-label='Run'>
+                    {isOutputInView && (
+                        <Button variant='light' onClick={() => scrollToPanel(inputDivRef)}>
+                            <VscArrowUp aria-hidden='true' />
+                            Input
+                        </Button>
+                    )}
+                    <Button
+                        variant='primary'
+                        className='fmp-run-bar__run'
+                        onClick={handleRun}
+                        disabled={isExecuting}
+                    >
+                        {isExecuting ? 'Running...' : isOutputInView ? 'Run again' : 'Run'}
+                    </Button>
+                    {!isOutputInView && (
+                        <Button variant='light' onClick={() => scrollToPanel(outputDivRef)}>
+                            Output
+                            <VscArrowDown aria-hidden='true' />
+                        </Button>
+                    )}
+                </div>
+            )}
             <Guides id={language.id} editorTheme={editorTheme} />
             {errorMessage && (
                 <MessageModal

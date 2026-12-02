@@ -1,9 +1,9 @@
 import React from 'react';
 import { useAtom } from 'jotai';
-import { MDBIcon } from 'mdb-react-ui-kit';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
 import { isFullScreenAtom, languageAtom } from '@/atoms';
 import { additonalOutputAreaUiMap, toolOutputMap } from '@/ToolMaps';
+import { IconButton, PanelHeader } from '@/components/ui';
 
 interface OutputAreaProps {
     onFullScreenButtonClick: () => void;
@@ -14,39 +14,29 @@ const OutputArea: React.FC<OutputAreaProps> = ({ onFullScreenButtonClick }) => {
     const [isFullScreen] = useAtom(isFullScreenAtom);
 
     const AdditionalUi = additonalOutputAreaUiMap[language.short];
-
     const OutputComponent = toolOutputMap[language.short];
+    const fullscreenLabel = isFullScreen ? 'Exit fullscreen' : 'Fullscreen';
 
     return (
-        <div className='row'>
-            <div className='col-md-12'>
-                <div
-                    className={`d-flex justify-content-between align-items-center ${language.id !== 'xmv' ? 'mb-2' : ''}`}
-                >
-                    <h2>Output</h2>
-                    <MDBIcon size='lg' className='playground-icon' onClick={() => onFullScreenButtonClick()}>
-                        {isFullScreen ? (
-                            <AiOutlineFullscreenExit
-                                className='playground-icon'
-                                data-tooltip-id='playground-tooltip'
-                                data-tooltip-content='Exit'
-                            />
-                        ) : (
-                            <AiOutlineFullscreen
-                                className='playground-icon'
-                                data-tooltip-id='playground-tooltip'
-                                data-tooltip-content='Fullscreen'
-                            />
-                        )}
-                    </MDBIcon>
+        <section className='fmp-panel' aria-labelledby='output-panel-title'>
+            <PanelHeader
+                title='Output'
+                titleId='output-panel-title'
+                actions={
+                    <IconButton label={fullscreenLabel} onClick={onFullScreenButtonClick}>
+                        {isFullScreen ? <AiOutlineFullscreenExit /> : <AiOutlineFullscreen />}
+                    </IconButton>
+                }
+            />
+            {OutputComponent ? <OutputComponent /> : <div>No output component available for {language.short}</div>}
+            {/* Tool notes (e.g. the nuXmv copyright notice) go below the output so the output box
+                starts on the same line as the editor. */}
+            {AdditionalUi && (
+                <div className='fmp-output-notes'>
+                    <AdditionalUi />
                 </div>
-            </div>
-
-            <div>{AdditionalUi && <AdditionalUi />}</div>
-            <div className='col-md-12'>
-                {OutputComponent ? <OutputComponent /> : <div>No output component available for {language.short}</div>}
-            </div>
-        </div>
+            )}
+        </section>
     );
 };
 

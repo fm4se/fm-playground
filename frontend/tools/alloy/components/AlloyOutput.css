@@ -1,21 +1,24 @@
+/* Same frame as the editor and .plain-output-box. */
 .plain-alloy-message-box {
+    margin-top: var(--fmp-space-2);
+    margin-bottom: var(--fmp-space-2);
+    padding: var(--fmp-space-2) var(--fmp-space-3);
+    overflow: auto;
     background-color: var(--output-box-color);
-    border: 1px thin var(--border-color);
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    padding: 5px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    border-radius: 8px;
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius) !important;
+    font-family: var(--fmp-font-mono);
+    font-size: 14px;
+    line-height: 1.5;
     white-space: pre-wrap;
-    font-size: 1em;
     text-align: left;
 }
 
 .alloy-viz-area {
     background-color: var(--output-box-color);
-    border: 1px thin var(--border-color);
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius);
 }
 
 .nav-tabs .nav-link {

@@ -162,7 +162,35 @@
 
 .nav-right {
     display: flex;
-    gap: 1rem;
+    align-items: center;
+    gap: var(--fmp-space-2);
+}
+
+.nav-brand,
+.nav-brand:hover {
+    display: flex;
+    align-items: center;
+    gap: var(--fmp-space-2);
+    color: var(--primary-text-color);
+    text-decoration: none;
+}
+
+.nav-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .header {
+        padding: var(--fmp-space-2) var(--fmp-space-3);
+    }
+    .nav-se-logo {
+        height: 36px;
+    }
+    .nav-right {
+        gap: 0;
+    }
 }
 
 .nav-right .github-icon-button:hover {
@@ -171,4 +199,10 @@
 
 .text-lg {
     font-size: 1.25rem;
+}
+
+/* The header's drop shadow is invisible on a dark page; use a hairline instead. */
+[data-theme='dark'] .header {
+    box-shadow: none;
+    border-bottom: 1px solid var(--border-color);
 }

@@ -14,15 +14,64 @@
         color 250ms ease-in-out;
 }
 
+/* Text output of every tool. Same frame and font as the editor next to it. */
 .plain-output-box {
+    margin: 0;
+    padding: var(--fmp-space-3) var(--fmp-space-4);
+    overflow: auto;
     background-color: var(--output-box-color);
-    border: 1px thin var(--border-color);
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    padding: 16px; /* Adjust the value as needed */
-    font-family: 'Courier New', Consolas, 'Lucida Console', monospace;
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius) !important;
+    font-family: var(--fmp-font-mono);
+    font-size: 14px;
+    line-height: 1.5;
     unicode-bidi: plaintext;
     text-rendering: optimizeSpeed;
-    margin-bottom: 3rem;
+}
+
+/* Tool notes under the output box (e.g. the nuXmv copyright notice). */
+.fmp-output-notes {
+    margin-top: var(--fmp-space-2);
+    font-size: 0.875rem;
+}
+
+.fmp-run-button {
+    margin-top: var(--fmp-space-3);
+}
+
+/* Phones: Run stays at the bottom of the screen, with a jump between Input and Output. */
+.fmp-run-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+    display: flex;
+    gap: var(--fmp-space-2);
+    padding: var(--fmp-space-3) var(--fmp-space-3) calc(var(--fmp-space-3) + env(safe-area-inset-bottom));
+    background-color: var(--background-color);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+}
+.fmp-run-bar .fmp-btn {
+    height: 48px;
+}
+.fmp-run-bar__run {
+    flex: 1;
+}
+body:has(.fmp-run-bar) {
+    padding-bottom: 80px;
+}
+
+/* A panel filling the window when the browser has no fullscreen mode (iPhone Safari). */
+.fmp-maximized {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    overflow: auto;
+    padding: var(--fmp-space-4);
+    background-color: var(--background-color);
 }
 
 .react-select-container,
@@ -95,25 +144,24 @@
     cursor: pointer;
 }
 
+/* Editor frame; matches .plain-output-box so both panels look the same. */
 .custom-code-editor {
+    overflow: hidden;
     background-color: var(--editor-background-color);
-    border: 1px thin var(--border-color);
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    transition:
-        background-color 250ms ease-in-out,
-        color 250ms ease-in-out;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius);
 }
 
 .guide-box {
+    height: 100%;
     background-color: var(--editor-background-color);
-    padding: '1em';
-    border: 1px thin var(--border-color);
-    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    transition:
-        background-color 250ms ease-in-out,
-        color 250ms ease-in-out;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--fmp-radius) !important;
+    box-shadow: none !important;
+    transition: border-color 150ms ease;
+}
+.guide-box:hover {
+    border-color: var(--fmp-primary) !important;
 }
 
 .lineHighlight {
@@ -150,142 +198,6 @@
     align-items: center;
 }
 
-.react-toggle {
-    touch-action: pan-x;
-
-    display: inline-block;
-    position: relative;
-    cursor: pointer;
-    background-color: transparent;
-    border: 0;
-    padding: 0;
-
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-    -webkit-tap-highlight-color: transparent;
-}
-
-.react-toggle-screenreader-only {
-    border: 0;
-    clip: rect(0 0 0 0);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-}
-
-.react-toggle--disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-    -webkit-transition: opacity 0.25s;
-    transition: opacity 0.25s;
-}
-
-.react-toggle-track {
-    width: 50px;
-    height: 24px;
-    padding: 0;
-    border-radius: 30px;
-    background-color: #4d4d4d;
-    -webkit-transition: all 0.2s ease;
-    -moz-transition: all 0.2s ease;
-    transition: all 0.2s ease;
-}
-
-.react-toggle:hover:not(.react-toggle--disabled) .react-toggle-track {
-    background-color: #000000;
-}
-
-.react-toggle--checked .react-toggle-track {
-    background-color: #3b71ca;
-}
-
-.react-toggle--checked:hover:not(.react-toggle--disabled) .react-toggle-track {
-    background-color: #3b71ca;
-}
-
-.react-toggle-track-check {
-    position: absolute;
-    width: 14px;
-    height: 10px;
-    top: 0px;
-    bottom: 0px;
-    margin-top: auto;
-    margin-bottom: auto;
-    line-height: 0;
-    left: 8px;
-    opacity: 0;
-    -webkit-transition: opacity 0.25s ease;
-    -moz-transition: opacity 0.25s ease;
-    transition: opacity 0.25s ease;
-}
-
-.react-toggle--checked .react-toggle-track-check {
-    opacity: 1;
-    -webkit-transition: opacity 0.25s ease;
-    -moz-transition: opacity 0.25s ease;
-    transition: opacity 0.25s ease;
-}
-
-.react-toggle-track-x {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    top: 0px;
-    bottom: 0px;
-    margin-top: auto;
-    margin-bottom: auto;
-    line-height: 0;
-    right: 10px;
-    opacity: 1;
-    -webkit-transition: opacity 0.25s ease;
-    -moz-transition: opacity 0.25s ease;
-    transition: opacity 0.25s ease;
-}
-
-.react-toggle--checked .react-toggle-track-x {
-    opacity: 0;
-}
-
-.react-toggle-thumb {
-    transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1) 0ms;
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    width: 22px;
-    height: 22px;
-    border: 1px solid #4d4d4d;
-    border-radius: 50%;
-    background-color: #fafafa;
-
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    box-sizing: border-box;
-
-    -webkit-transition: all 0.25s ease;
-    -moz-transition: all 0.25s ease;
-}
-
-.react-toggle--checked .react-toggle-thumb {
-    left: 27px;
-    border-color: #3b71ca;
-}
-
-.syntax-checking-span {
-    display: inline;
-    font-size: 0.9rem;
-    margin-right: 0.15rem;
-    text-align: center;
-}
-
 /* Dark theme input styling */
 .form-control.bg-dark::placeholder {
     color: #6c757d !important;
@@ -312,12 +224,12 @@
 
 /* Light theme guide links */
 .guide-link-light {
-    color: #0d6efd !important;
+    color: var(--fmp-primary) !important;
     text-decoration: none !important;
 }
 
 .guide-link-light:hover {
-    color: #0a58ca !important;
+    color: var(--fmp-primary-hover) !important;
     text-decoration: underline !important;
 }
 

@@ -3,14 +3,17 @@ import { useAtom } from 'jotai';
 import { Snackbar } from '@mui/material';
 import { VscShare } from 'react-icons/vsc';
 import { permalinkAtom } from '@/atoms';
-import '@/assets/style/Playground.css';
+import IconButton from '@/components/ui/IconButton';
+import { ActionMenuItem } from '@/components/ui/ActionMenu';
 
-const CopyToClipboardBtn = () => {
+interface CopyToClipboardBtnProps {
+    /** 'icon' for a toolbar button, 'menu' for an entry in an ActionMenu. */
+    variant?: 'icon' | 'menu';
+    onDone?: () => void;
+}
+
+const CopyToClipboardBtn = ({ variant = 'icon', onDone }: CopyToClipboardBtnProps) => {
     const [open, setOpen] = useState(false);
-    const [snackbarPosition] = useState<{ vertical: 'top' | 'bottom'; horizontal: 'left' | 'center' | 'right' }>({
-        vertical: 'top',
-        horizontal: 'center',
-    });
     const [snackbarMessage, setSnackbarMessage] = useState('Copied to clipboard');
     const [permalink] = useAtom(permalinkAtom);
 
@@ -20,23 +23,26 @@ const CopyToClipboardBtn = () => {
             await navigator.clipboard.writeText(
                 `${window.location.origin}/?check=${permalink.check}&p=${permalink.permalink}`
             );
+            setSnackbarMessage('Copied to clipboard');
         } catch (err) {
             setSnackbarMessage('Failed to copy to clipboard');
         }
-    };
-
-    const handleSnackbarClose = () => {
-        setOpen(false);
+        onDone?.();
     };
 
     return (
         <>
-            <VscShare role='button' className='playground-icon' onClick={handleCopyClick} />
-
+            {variant === 'menu' ? (
+                <ActionMenuItem icon={<VscShare />} label='Copy permalink' onClick={handleCopyClick} />
+            ) : (
+                <IconButton label='Copy permalink' onClick={handleCopyClick}>
+                    <VscShare />
+                </IconButton>
+            )}
             <Snackbar
-                anchorOrigin={snackbarPosition}
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                 open={open}
-                onClose={handleSnackbarClose}
+                onClose={() => setOpen(false)}
                 autoHideDuration={2000}
                 message={snackbarMessage}
             />

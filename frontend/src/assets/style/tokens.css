@@ -23,8 +23,11 @@
     --fmp-button-light-bg: #fbfbfb;
     --fmp-button-light-text: #4f4f4f;
     --fmp-hover-bg: #eef1f4;
-    --fmp-switch-track: #adb5bd;
     --fmp-focus-ring: #3b71ca;
+    /* Icon buttons that are switched on (e.g. syntax checking) */
+    --fmp-toggle-on-bg: #e3ebf8;
+    --fmp-toggle-on-fg: #3b71ca;
+    --fmp-status-ok: #2e9d4f;
 
     /* Shape and size */
     --fmp-radius: 6px;
@@ -53,19 +56,25 @@
 }
 
 [data-theme='dark'] {
-    --background-color: #1f2427;
-    --foreground-color: #f8f9fa;
-    --primary-text-color: #ebebeb;
-    --secondary-text-color: #919191;
+    /*
+     * One neutral grey family built around the editor's own background (Monaco vs-dark #1e1e1e):
+     * the page sits a step darker, raised controls a step lighter. No blue or brown tints.
+     */
+    --background-color: #181818;
+    --foreground-color: #f5f5f5;
+    --primary-text-color: #e4e4e4;
+    --secondary-text-color: #a3a3a3;
     --output-box-color: #1e1e1e;
-    --border-color: #495057;
-    --select-hover: #495057;
+    --border-color: #3a3a3a;
+    --select-hover: #2a2d2e;
     --editor-background-color: #1e1e1e;
-    --drawer-background-color: #1c2022;
+    --drawer-background-color: #1f1f1f;
 
-    --fmp-button-light-bg: #332d2d;
-    --fmp-button-light-text: #ffffff;
-    --fmp-hover-bg: #2c3237;
-    --fmp-switch-track: #6c757d;
+    --fmp-button-light-bg: #2b2b2b;
+    --fmp-button-light-text: #e4e4e4;
+    --fmp-hover-bg: #2a2d2e;
     --fmp-focus-ring: #8fb0e6;
+    --fmp-toggle-on-bg: #1f3352;
+    --fmp-toggle-on-fg: #8fb0e6;
+    --fmp-button-shadow: none;
 }

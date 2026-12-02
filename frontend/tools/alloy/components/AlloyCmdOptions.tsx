@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import Select, { SingleValue } from 'react-select';
 import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom, useAtomValue } from 'jotai';
-import { alloyCliOptionsAtom, alloyCmdOptionsAtom, alloySelectedCmdAtom, editorValueAtom, isDarkThemeAtom } from '@/atoms';
+import { alloyCliOptionsAtom, alloyCmdOptionsAtom, alloySelectedCmdAtom, editorValueAtom } from '@/atoms';
 import './AlloyCmdOptions.css';
 
 export const AlloyCmdOptions = () => {
@@ -10,7 +10,6 @@ export const AlloyCmdOptions = () => {
     const [alloyCliOption, setAlloyCliOption] = useAtom(alloyCliOptionsAtom);
     const [alloySelectedCmd, setAlloySelectedCmd] = useAtom(alloySelectedCmdAtom);
     const editorValue = useAtomValue(editorValueAtom);
-    const isDarkTheme = useAtomValue(isDarkThemeAtom);
 
     const actionOptions = [
         { value: 'execute-alloy', label: 'Execute Alloy' },
@@ -88,7 +87,7 @@ export const AlloyCmdOptions = () => {
     const selectStyles = useSelectStyles();
 
     return (
-        <div style={{ marginTop: '15px' }}>
+        <div style={{ marginTop: 'var(--fmp-space-3)' }}>
             <div className='alloy-dropdowns-row'>
                 <div className='alloy-dropdown-item action-dropdown'>
                     <p className='alloy-dropdown-label'>Action:</p>
@@ -130,12 +129,7 @@ export const AlloyCmdOptions = () => {
                 </div>
             </div>
             {alloyCliOption?.value === 'explain-redundancy' && (
-                <div
-                    className='alloy-explain-hint'
-                    style={{
-                        color: isDarkTheme ? '#d4d4d4' : '#6c757d',
-                    }}
-                >
+                <div className='fmp-option-hint'>
                     Place your cursor on any constraint line to explain why it's redundant
                 </div>
             )}

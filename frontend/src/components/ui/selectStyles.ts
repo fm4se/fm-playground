@@ -3,14 +3,14 @@ import { useAtomValue } from 'jotai';
 import type { GroupBase, StylesConfig } from 'react-select';
 import { isDarkThemeAtom } from '@/atoms';
 
-/** Dark-mode colours for react-select. In light mode react-select keeps its own defaults. */
+/** Dark-mode colours for react-select (from tokens.css). In light mode react-select keeps its own defaults. */
 const DARK = {
-    background: '#1e1e1e',
-    border: '#464647',
-    text: '#d4d4d4',
-    accent: '#0d6efd',
-    hover: '#2d2d30',
-    placeholder: '#6c757d',
+    background: 'var(--editor-background-color)',
+    border: 'var(--border-color)',
+    text: 'var(--primary-text-color)',
+    accent: 'var(--fmp-primary)',
+    hover: 'var(--fmp-hover-bg)',
+    placeholder: 'var(--secondary-text-color)',
 };
 
 /** The one react-select style set used by every dropdown in the app (tool picker and tool options). */

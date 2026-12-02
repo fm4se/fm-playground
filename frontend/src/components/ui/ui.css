@@ -1,0 +1,293 @@
+/*
+ * Shared UI components (Button, IconButton, PanelHeader, OptionRow, ActionMenu).
+ * All values come from tokens.css so light/dark mode and touch sizes stay consistent.
+ */
+
+/* ---------- Button ---------- */
+.fmp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--fmp-space-2);
+    height: var(--fmp-control-height);
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--fmp-radius);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--fmp-button-shadow);
+    transition: background-color 150ms ease;
+}
+
+.fmp-btn--primary,
+.fmp-btn--primary:hover,
+.fmp-btn--primary:focus {
+    color: var(--fmp-on-primary);
+}
+.fmp-btn--primary {
+    background-color: var(--fmp-primary);
+}
+.fmp-btn--primary:hover:not(:disabled) {
+    background-color: var(--fmp-primary-hover);
+}
+
+.fmp-btn--light,
+.fmp-btn--light:hover,
+.fmp-btn--light:focus {
+    color: var(--fmp-button-light-text);
+}
+.fmp-btn--light {
+    background-color: var(--fmp-button-light-bg);
+}
+.fmp-btn--light:hover:not(:disabled) {
+    background-color: var(--fmp-hover-bg);
+}
+
+.fmp-btn--block {
+    width: 100%;
+}
+
+.fmp-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ---------- IconButton ---------- */
+.fmp-icon-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--fmp-icon-button-size);
+    height: var(--fmp-icon-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--fmp-radius);
+    background: transparent;
+    color: var(--primary-text-color);
+    cursor: pointer;
+    text-decoration: none;
+}
+.fmp-icon-btn:hover:not(:disabled),
+.fmp-icon-btn[aria-expanded='true'] {
+    background-color: var(--fmp-hover-bg);
+    color: var(--primary-text-color);
+}
+.fmp-icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+/* A toggle that is on (aria-pressed): tinted background and icon. */
+.fmp-icon-btn[aria-pressed='true'],
+.fmp-icon-btn[aria-pressed='true']:hover:not(:disabled) {
+    background-color: var(--fmp-toggle-on-bg);
+    color: var(--fmp-toggle-on-fg);
+}
+/* Small green dot in the corner, e.g. Share while in a collaboration session. */
+.fmp-icon-btn--dot {
+    position: relative;
+}
+.fmp-icon-btn--dot::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--fmp-status-ok);
+    box-shadow: 0 0 0 2px var(--background-color);
+}
+.fmp-icon-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Panel (Input / Output) ---------- */
+.fmp-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.fmp-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fmp-space-2);
+    height: 48px;
+    margin-bottom: var(--fmp-space-2);
+}
+.fmp-panel-header__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--fmp-space-3);
+    min-width: 0;
+}
+.fmp-panel-header__title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+.fmp-panel-header__actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+.fmp-toolbar-divider {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin: 0 var(--fmp-space-1);
+    background-color: var(--border-color);
+}
+@media (max-width: 767.98px) {
+    .fmp-panel-header__title {
+        font-size: 1.75rem;
+    }
+}
+
+/* ---------- OptionRow (tool options under the editor) ---------- */
+.fmp-option-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fmp-space-3);
+    margin-top: var(--fmp-space-3);
+}
+.fmp-option-row__label {
+    flex: none;
+    min-width: 5.5rem;
+    margin: 0;
+}
+.fmp-option-row__control {
+    flex: 1;
+    min-width: 0;
+}
+.fmp-option-hint {
+    margin-top: var(--fmp-space-2);
+    font-size: 0.85em;
+    font-style: italic;
+    color: var(--secondary-text-color);
+}
+
+/* ---------- ActionMenu (popover on desktop, bottom sheet on phones) ---------- */
+.fmp-menu {
+    min-width: 220px;
+    padding: var(--fmp-space-1) 0;
+    background-color: var(--background-color) !important;
+    color: var(--primary-text-color) !important;
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius) !important;
+}
+.fmp-sheet {
+    padding: var(--fmp-space-2) var(--fmp-space-2) calc(var(--fmp-space-4) + env(safe-area-inset-bottom));
+    background-color: var(--background-color) !important;
+    color: var(--primary-text-color) !important;
+    border-radius: 12px 12px 0 0 !important;
+}
+.fmp-sheet__handle {
+    width: 40px;
+    height: 4px;
+    margin: 0 auto var(--fmp-space-2);
+    border-radius: 2px;
+    background-color: var(--border-color);
+}
+.fmp-sheet__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: var(--fmp-space-3);
+}
+.fmp-sheet__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+.fmp-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--fmp-space-3);
+    width: 100%;
+    min-height: var(--fmp-icon-button-size);
+    padding: var(--fmp-space-2) var(--fmp-space-3);
+    border: 0;
+    border-radius: var(--fmp-radius);
+    background: transparent;
+    color: var(--primary-text-color);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.fmp-menu-item:hover {
+    background-color: var(--fmp-hover-bg);
+    color: var(--primary-text-color);
+}
+.fmp-menu-item svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+.fmp-menu-item:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+.fmp-menu-item:disabled:hover {
+    background: transparent;
+}
+.fmp-menu-item__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.fmp-menu-item__description {
+    font-size: 0.8rem;
+    color: var(--secondary-text-color);
+}
+.fmp-menu-divider {
+    height: 1px;
+    margin: var(--fmp-space-1) var(--fmp-space-3);
+    background-color: var(--border-color);
+}
+.fmp-sheet .fmp-menu-item {
+    min-height: 52px;
+}
+
+/* ---------- Focus and motion ---------- */
+.fmp-btn:focus-visible,
+.fmp-icon-btn:focus-visible,
+.fmp-menu-item:focus-visible {
+    outline: 2px solid var(--fmp-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fmp-btn {
+        transition: none;
+    }
+}
+
+/* ---------- Keyboard shortcut hint inside a button ---------- */
+.fmp-kbd {
+    margin-left: var(--fmp-space-2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: inherit;
+    font-family: var(--fmp-font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+}

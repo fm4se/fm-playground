@@ -11,109 +11,50 @@
 
 .resizable-splitter-container.mobile-layout {
     flex-direction: column;
+    gap: var(--fmp-space-6);
 }
 
 .resizable-panel {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    min-width: 0;
 }
 
 .mobile-panel {
     width: 100% !important;
-    flex: 1;
-    margin-bottom: 1rem;
 }
 
-.mobile-panel:last-child {
-    margin-bottom: 0;
-}
-
-.left-panel {
-    border-right: none;
-}
-
-.right-panel {
-    border-left: none;
-}
-
+/* The divider: a thin pill that turns blue on hover, focus and while dragging. */
 .resizable-resizer {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
+    align-self: stretch;
+    padding-top: 56px; /* below the panel headers, centred on the editor */
     background-color: transparent;
+    border: none;
     cursor: col-resize;
     user-select: none;
-    position: relative;
-    transition: all 0.2s ease;
-    border: none;
-    padding: 0 2px;
-}
-
-.resizable-resizer:hover {
-    background-color: transparent;
-}
-
-.resizable-resizer.dragging {
-    background-color: transparent;
+    touch-action: none;
 }
 
 .resizer-handle {
     width: 4px;
-    height: 40px;
-    background: linear-gradient(135deg, #007bff, #0056b3);
+    height: 48px;
     border-radius: 2px;
-    opacity: 0.3;
-    transition: all 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    position: relative;
+    background-color: var(--border-color);
+    transition: background-color 150ms ease;
 }
 
-.resizer-handle::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 2px;
-    height: 20px;
-    background-color: rgba(255, 255, 255, 0.8);
-    border-radius: 1px;
-}
-
-.resizable-resizer:hover .resizer-handle {
-    opacity: 0.8;
-    transform: scaleX(1.2);
-    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
-}
-
+.resizable-resizer:hover .resizer-handle,
+.resizable-resizer:focus-visible .resizer-handle,
 .resizable-resizer.dragging .resizer-handle {
-    opacity: 1;
-    transform: scaleX(1.3);
-    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    background-color: var(--fmp-primary);
 }
 
-/* Dark theme support */
-[data-theme='dark'] .resizable-resizer:hover {
-    background-color: transparent;
-}
-
-[data-theme='dark'] .resizable-resizer.dragging {
-    background-color: transparent;
-}
-
-[data-theme='dark'] .resizer-handle {
-    background: linear-gradient(135deg, #0d6efd, #0a58ca);
-}
-
-[data-theme='dark'] .resizer-handle::before {
-    background-color: rgba(255, 255, 255, 0.9);
-}
-
-[data-theme='dark'] .resizable-resizer:hover .resizer-handle {
-    box-shadow: 0 2px 8px rgba(13, 110, 253, 0.4);
-}
-
-[data-theme='dark'] .resizable-resizer.dragging .resizer-handle {
-    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.5);
+.resizable-resizer:focus-visible {
+    outline: 2px solid var(--fmp-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--fmp-radius);
 }

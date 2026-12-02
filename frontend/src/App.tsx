@@ -25,7 +25,7 @@ const AppContent = () => {
         document.documentElement.setAttribute('data-theme', theme);
         const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
         if (themeColorMeta) {
-            themeColorMeta.content = isDarkTheme ? '#1f2427' : '#ffffff';
+            themeColorMeta.content = isDarkTheme ? '#181818' : '#ffffff';
         }
     }, [isDarkTheme]);
 

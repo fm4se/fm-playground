@@ -1,36 +1,30 @@
 import React from 'react';
 import { VscArrowDown } from 'react-icons/vsc';
-import { MDBIcon } from 'mdb-react-ui-kit';
-import '@/assets/style/Playground.css';
+import IconButton from '@/components/ui/IconButton';
+import { ActionMenuItem } from '@/components/ui/ActionMenu';
+import { downloadTextFile } from '@/utils/downloadTextFile';
 
 interface FileDownloadProps {
     content: string;
     fileName: string;
     fileExtension: string;
+    /** 'icon' for a toolbar button, 'menu' for an entry in an ActionMenu. */
+    variant?: 'icon' | 'menu';
+    onDone?: () => void;
 }
 
-const FileDownload: React.FC<FileDownloadProps> = ({ content, fileName, fileExtension }) => {
+const FileDownload: React.FC<FileDownloadProps> = ({ content, fileName, fileExtension, variant = 'icon', onDone }) => {
     const handleDownload = () => {
-        const blob = new Blob([content], { type: 'text/plain' });
-        const link = document.createElement('a');
-
-        link.href = window.URL.createObjectURL(blob);
-        link.download = `${fileName}.${fileExtension}`;
-        link.click();
-
-        // Cleanup
-        window.URL.revokeObjectURL(link.href);
+        downloadTextFile(content, fileName, fileExtension);
+        onDone?.();
     };
 
-    return (
-        <MDBIcon size='lg' className='playground-icon' onClick={handleDownload}>
-            <VscArrowDown
-                className='playground-icon'
-                role='button'
-                data-tooltip-id='playground-tooltip'
-                data-tooltip-content='Download file'
-            />
-        </MDBIcon>
+    return variant === 'menu' ? (
+        <ActionMenuItem icon={<VscArrowDown />} label='Download file' onClick={handleDownload} />
+    ) : (
+        <IconButton label='Download file' onClick={handleDownload}>
+            <VscArrowDown />
+        </IconButton>
     );
 };
 

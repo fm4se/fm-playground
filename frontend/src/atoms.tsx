@@ -55,7 +55,27 @@ export const minimalSetRangesAtom = atom<
 export const outputAtom = atom<string>('');
 export const isFullScreenAtom = atom(false);
 export const enableLspAtom = atom(true);
-export const outputPreviewHeightAtom = atom<string | number>((get) => (get(isFullScreenAtom) ? '80vh' : '60vh'));
+// True on phone-sized screens; kept in sync with the viewport while any component uses it.
+const MOBILE_QUERY = '(max-width: 767.98px)';
+export const isMobileViewportAtom = atom(typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches);
+isMobileViewportAtom.onMount = (set) => {
+    const mql = window.matchMedia(MOBILE_QUERY);
+    const update = () => set(mql.matches);
+    update();
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
+};
+// Editor height (px) that keeps the tool options and Run on screen; measured by InputArea on
+// desktop. null until measured (and on phones, where Run sits in a fixed bar instead).
+export const fittedPanelHeightAtom = atom<number | null>(null);
+// Height of the editor and of the output box, so the Input and Output panels always line up.
+export const panelHeightAtom = atom<string>((get) => {
+    if (get(isFullScreenAtom)) return '80vh';
+    if (get(isMobileViewportAtom)) return '50vh';
+    const fitted = get(fittedPanelHeightAtom);
+    return fitted !== null ? `${fitted}px` : '60vh';
+});
+export const outputPreviewHeightAtom = atom<string | number>((get) => get(panelHeightAtom));
 export const isLoadingPermalinkAtom = atom(false);
 export const isDiffViewModeAtom = atom(
     typeof window !== 'undefined' && Boolean(new URLSearchParams(window.location.search).get('check')?.endsWith('Diff'))

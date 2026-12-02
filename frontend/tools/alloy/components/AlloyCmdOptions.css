@@ -1,7 +1,7 @@
 .alloy-dropdowns-row {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--fmp-space-3);
     width: 100%;
     justify-content: center;
     align-items: center;
@@ -14,15 +14,13 @@
     width: 100%;
 }
 
+/* Same look as the shared OptionRow used by the other tools. */
 .alloy-dropdown-label {
-    margin-right: 10px;
-    margin-top: 0;
-    margin-bottom: 0;
-    min-width: 85px;
+    margin: 0 var(--fmp-space-3) 0 0;
+    min-width: 5.5rem;
     white-space: nowrap;
     text-align: left;
     flex-shrink: 0;
-    font-weight: 600;
 }
 
 .alloy-dropdown-select {

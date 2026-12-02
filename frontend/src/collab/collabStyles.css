@@ -24,7 +24,7 @@
 .collab-toolbar {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
 }
 
 .collab-status-dot {
@@ -420,4 +420,18 @@
 
 .collab-user-avatar:first-child {
     margin-left: 0;
+}
+
+/* --- Session status at the top of the Share menu --- */
+.collab-menu-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: var(--fmp-space-2) var(--fmp-space-3);
+    font-size: 0.875rem;
+    color: var(--primary-text-color);
+}
+.collab-menu-status .collab-user-count {
+    color: var(--secondary-text-color);
 }

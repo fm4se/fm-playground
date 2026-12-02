@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { IconButton } from '@mui/material';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 import { TbBinaryTree } from 'react-icons/tb';
@@ -13,7 +13,11 @@ import AlloyEvaluator from './AlloyEvaluator';
 import { getLineToHighlight } from '@/../tools/common/lineHighlightingUtil';
 import { getGraphData, parseAlloyErrorMessage, getTraceLengthAndBackloop } from '@/../tools/alloy/alloyUtils';
 import './AlloyOutput.css';
-import { lineToHighlightAtom, isFullScreenAtom, alloyInstanceAtom } from '@/atoms';
+
+// Height (px) of the Viz/Table/Text/Eval tab bar above the panes, and of the evaluator's input row.
+const ALLOY_TABS_HEIGHT = 25;
+const ALLOY_EVALUATOR_INPUT_HEIGHT = 50;
+import { lineToHighlightAtom, panelHeightAtom, alloyInstanceAtom } from '@/atoms';
 // Import directly, not from '../features': that barrel also pulls in the VS Code API.
 import { RedundancySummary } from '../features/redundancy/RedundancySummary';
 
@@ -37,7 +41,10 @@ async function getAlloyNextInstance(specId: string | null) {
 const AlloyOutput = () => {
     const [, setLineToHighlight] = useAtom(lineToHighlightAtom);
     const [alloyInstance, setAlloyInstance] = useAtom(alloyInstanceAtom);
-    const [isFullScreen] = useAtom(isFullScreenAtom);
+    // Follow the editor's height (minus the tab bar) so Input and Output end on the same line.
+    const panelHeight = useAtomValue(panelHeightAtom);
+    const paneHeight = `calc(${panelHeight} - ${ALLOY_TABS_HEIGHT}px)`;
+    const evaluatorHeight = `calc(${panelHeight} - ${ALLOY_TABS_HEIGHT + ALLOY_EVALUATOR_INPUT_HEIGHT}px)`;
     const [alloyTraceIndex, setalloyTraceIndex] = useState(0);
     const [alloySpecId, setAlloySpecId] = useState(null);
     const [alloyVizGraph, setAlloyVizGraph] = useState<{ data: { id: any; label: any } }[]>([]);
@@ -304,7 +311,7 @@ const AlloyOutput = () => {
 
                     {activeTab == 'eval' && (
                         <AlloyEvaluator
-                            height={isFullScreen ? '80vh' : '52vh'}
+                            height={evaluatorHeight}
                             specId={alloySpecId}
                             state={instanceIndexToShow}
                             evaluatorOutput={evaluatorOutput}
@@ -316,7 +323,7 @@ const AlloyOutput = () => {
                         <MDBTabsPane open={activeTab === 'graph'}>
                             <AlloyCytoscapeGraph
                                 alloyVizGraph={alloyVizGraph}
-                                height={isFullScreen ? '80vh' : '57vh'}
+                                height={paneHeight}
                             />
                         </MDBTabsPane>
                         <MDBTabsPane open={activeTab === 'tabular'}>
@@ -325,7 +332,7 @@ const AlloyOutput = () => {
                                 contentEditable={false}
                                 style={{
                                     borderRadius: '8px',
-                                    height: isFullScreen ? '80vh' : '57vh',
+                                    height: paneHeight,
                                     whiteSpace: 'pre-wrap',
                                 }}
                                 dangerouslySetInnerHTML={{
@@ -339,7 +346,7 @@ const AlloyOutput = () => {
                                 contentEditable={false}
                                 style={{
                                     borderRadius: '8px',
-                                    height: isFullScreen ? '80vh' : '57vh',
+                                    height: paneHeight,
                                     whiteSpace: 'pre-wrap',
                                 }}
                                 dangerouslySetInnerHTML={{
@@ -433,7 +440,7 @@ const AlloyOutput = () => {
                         contentEditable={false}
                         style={{
                             borderRadius: '8px',
-                            height: isFullScreen ? '80vh' : '57vh',
+                            height: panelHeight,
                             whiteSpace: 'pre-wrap',
                         }}
                         dangerouslySetInnerHTML={{ __html: alloyErrorMessage }}

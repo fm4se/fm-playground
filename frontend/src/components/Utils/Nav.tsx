@@ -1,15 +1,27 @@
 import React, { useContext, useState } from 'react';
 import { useAtom } from 'jotai';
-import {
-    MDBNavbarBrand,
-    MDBBtn,
-    MDBDropdown,
-    MDBDropdownMenu,
-    MDBDropdownToggle,
-    MDBDropdownItem,
-} from 'mdb-react-ui-kit';
+import { Tooltip } from 'react-tooltip';
 import { FaGithub } from 'react-icons/fa';
-import { MdOutlineMenu } from 'react-icons/md';
+import {
+    MdDarkMode,
+    MdDeleteOutline,
+    MdDownload,
+    MdHistory,
+    MdLightMode,
+    MdLogin,
+    MdLogout,
+    MdOutlineAccountCircle,
+    MdOutlineMenu,
+} from 'react-icons/md';
+import {
+    ActionMenu,
+    ActionMenuDivider,
+    ActionMenuItem,
+    Button,
+    buttonClassName,
+    IconButton,
+} from '@/components/ui';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import AuthContext from '@/contexts/AuthContext';
 import DrawerComponent from '@/components/Utils/DrawerComponent';
 import CustomSnackbar from '@/components/Utils/Modals/CustomSnackbar';
@@ -23,7 +35,6 @@ import {
 } from '@/api/playgroundApi';
 import axiosAuth from '@/api/axiosAuth';
 import SessionExpiredModal from '@/components/Utils/Modals//SessionExpiredModal';
-import Toggle from '@/components/Utils/Toggle';
 import {
     editorValueAtom,
     languageAtom,
@@ -236,6 +247,30 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
     const openModal = () => setIsModalOpen(true);
     const closeModal = () => setIsModalOpen(false);
 
+    const isPhone = useIsMobile();
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
+    const closeMenus = () => {
+        setMenuAnchor(null);
+        setAccountAnchor(null);
+    };
+    // The icon shows what you switch to: a moon in light mode, a sun in dark mode.
+    const themeLabel = isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme';
+    const toggleTheme = () => setIsDarkTheme(!isDarkTheme);
+
+    // Close the menu first, then run the action.
+    const fromMenu = (action: () => void) => () => {
+        closeMenus();
+        action();
+    };
+
+    const accountItems = (
+        <>
+            <ActionMenuItem icon={<MdDownload />} label='Download your data' onClick={fromMenu(handleUserDataDownload)} />
+            <ActionMenuItem icon={<MdDeleteOutline />} label='Delete profile' onClick={fromMenu(openModal)} />
+        </>
+    );
+
     return (
         <div>
             <ConfirmModal
@@ -247,138 +282,109 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
                 onConfirm={handleUserProfileDelete}
             />
             <SessionExpiredModal />
+            <Tooltip id='nav-tooltip' />
             <header className='header'>
-                <MDBNavbarBrand href='/' className='d-flex align-items-center gap-2' style={{ cursor: 'pointer' }}>
-                    <span>
-                        <img className='nav-se-logo img-fluid' src='/logo_se.png' alt='SE Logo' />
-                    </span>
-                    <span className='text-lg font-weight-bold'>FM Playground</span>
-                </MDBNavbarBrand>
+                <a href='/' className='nav-brand'>
+                    <img className='nav-se-logo' src='/logo_se.png' alt='' />
+                    <span className='nav-title'>FM Playground</span>
+                </a>
 
-                <div className='nav-right d-none d-lg-flex gap-2'>
-                    <MDBBtn
-                        rounded
-                        color={isDarkTheme ? 'dark' : 'light'}
-                        className='navbar-option-button'
-                        onClick={handleDrawerOpen}
-                        style={{ width: 'auto', display: 'flex', alignItems: 'center', height: '38px' }}
-                    >
-                        History
-                    </MDBBtn>
-                    <DrawerComponent
-                        isOpen={isDrawerOpen}
-                        onClose={handleDrawerClose}
-                        onItemSelect={handleDrawerItemClick}
-                        isDarkTheme={isDarkTheme}
-                        isLoggedIn={isLoggedIn}
-                        selectedTool={language.short}
-                    />
-                    {isLoggedIn ? (
+                <nav className='nav-right' aria-label='Account and settings'>
+                    {isPhone ? (
                         <>
-                            <MDBDropdown
-                                className='btn-group navbar-option-button'
-                                style={{ width: 'auto', display: 'flex', alignItems: 'center', height: '38px' }}
+                            <IconButton label='History' tooltipId={null} onClick={handleDrawerOpen}>
+                                <MdHistory />
+                            </IconButton>
+                            <IconButton
+                                label='Menu'
+                                tooltipId={null}
+                                aria-haspopup='true'
+                                aria-expanded={Boolean(menuAnchor)}
+                                onClick={(e) => setMenuAnchor(e.currentTarget)}
                             >
-                                <MDBBtn color='danger' onClick={handleLogout} style={{ height: '38px' }}>
-                                    Logout
-                                </MDBBtn>
-                                <MDBDropdownToggle
-                                    split
-                                    color='dark'
-                                    style={{ flex: '0', height: '38px' }}
-                                ></MDBDropdownToggle>
-                                <MDBDropdownMenu style={{ minWidth: '200px' }}>
-                                    <MDBDropdownItem link onClick={handleUserDataDownload}>
-                                        Download Your Data
-                                    </MDBDropdownItem>
-                                    <MDBDropdownItem link onClick={openModal}>
-                                        Delete Profile
-                                    </MDBDropdownItem>
-                                </MDBDropdownMenu>
-                            </MDBDropdown>
+                                <MdOutlineMenu />
+                            </IconButton>
+                            <ActionMenu title='Menu' anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenus}>
+                                {isLoggedIn ? (
+                                    <>
+                                        <ActionMenuItem icon={<MdLogout />} label='Logout' onClick={fromMenu(handleLogout)} />
+                                        {accountItems}
+                                    </>
+                                ) : (
+                                    <ActionMenuItem icon={<MdLogin />} label='Login' onClick={fromMenu(() => window.location.assign('/login'))} />
+                                )}
+                                <ActionMenuDivider />
+                                <ActionMenuItem
+                                    icon={isDarkTheme ? <MdLightMode /> : <MdDarkMode />}
+                                    label={themeLabel}
+                                    onClick={fromMenu(toggleTheme)}
+                                />
+                                <ActionMenuItem
+                                    icon={<FaGithub />}
+                                    label='Source code on GitHub'
+                                    href={fmpConfig.repository}
+                                    onClick={closeMenus}
+                                />
+                            </ActionMenu>
                         </>
                     ) : (
-                        <MDBBtn
-                            rounded
-                            color='primary'
-                            href='/login'
-                            style={{ height: '38px', display: 'flex', alignItems: 'center' }}
-                        >
-                            Login
-                        </MDBBtn>
-                    )}
-
-                    <Toggle isDarkTheme={isDarkTheme} setIsDarkTheme={setIsDarkTheme} />
-                    <button
-                        className='github-icon-button'
-                        onClick={() => window.open('https://github.com/fm4se/fm-playground', '_blank')}
-                    >
-                        <FaGithub size={20} />
-                    </button>
-                </div>
-
-                {/* Dropdown visible on small screens, hidden on large */}
-                <MDBDropdown className='d-lg-none'>
-                    <MDBDropdownToggle color='light'>
-                        <MdOutlineMenu />
-                    </MDBDropdownToggle>
-                    <MDBDropdownMenu style={{ textAlign: 'right' }}>
-                        <MDBDropdownItem link onClick={handleDrawerOpen}>
-                            History
-                        </MDBDropdownItem>
-                        {isLoggedIn ? (
-                            <MDBDropdownItem link onClick={handleLogout}>
-                                Logout
-                            </MDBDropdownItem>
-                        ) : (
-                            <></>
-                        )}
-                        {isLoggedIn ? <MDBDropdownItem divider /> : <></>}
-                        {isLoggedIn ? (
-                            <MDBDropdownItem link onClick={handleUserDataDownload}>
-                                Download Your Data
-                            </MDBDropdownItem>
-                        ) : (
-                            <></>
-                        )}
-                        {isLoggedIn ? (
-                            <MDBDropdownItem link onClick={openModal}>
-                                Delete Profile
-                            </MDBDropdownItem>
-                        ) : (
-                            <></>
-                        )}
-
-                        {!isLoggedIn ? (
-                            <MDBDropdownItem link href='/login'>
-                                Login
-                            </MDBDropdownItem>
-                        ) : (
-                            <></>
-                        )}
-                        <MDBDropdownItem divider />
-                        <MDBDropdownItem>
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'end',
-                                    alignItems: 'center',
-                                    paddingBottom: '1em',
-                                    paddingRight: '1em',
-                                }}
+                        <>
+                            <Button variant='light' onClick={handleDrawerOpen}>
+                                History
+                            </Button>
+                            {isLoggedIn ? (
+                                <>
+                                    <Button variant='light' onClick={handleLogout}>
+                                        Logout
+                                    </Button>
+                                    <IconButton
+                                        label='Account'
+                                        tooltipId='nav-tooltip'
+                                        aria-haspopup='true'
+                                        aria-expanded={Boolean(accountAnchor)}
+                                        onClick={(e) => setAccountAnchor(e.currentTarget)}
+                                    >
+                                        <MdOutlineAccountCircle />
+                                    </IconButton>
+                                    <ActionMenu
+                                        title='Account'
+                                        anchorEl={accountAnchor}
+                                        open={Boolean(accountAnchor)}
+                                        onClose={closeMenus}
+                                    >
+                                        {accountItems}
+                                    </ActionMenu>
+                                </>
+                            ) : (
+                                <a className={buttonClassName('primary')} href='/login'>
+                                    Login
+                                </a>
+                            )}
+                            <IconButton label={themeLabel} tooltipId='nav-tooltip' onClick={toggleTheme}>
+                                {isDarkTheme ? <MdLightMode /> : <MdDarkMode />}
+                            </IconButton>
+                            <a
+                                className='fmp-icon-btn'
+                                href={fmpConfig.repository}
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                aria-label='Source code on GitHub'
+                                data-tooltip-id='nav-tooltip'
+                                data-tooltip-content='Source code on GitHub'
                             >
-                                <Toggle isDarkTheme={isDarkTheme} setIsDarkTheme={setIsDarkTheme} />
-                                <button
-                                    className='github-icon-button'
-                                    onClick={() => window.open('https://github.com/fm4se/fm-playground', '_blank')}
-                                    style={{ marginLeft: '0.5rem' }}
-                                >
-                                    <FaGithub size={20} />
-                                </button>
-                            </div>
-                        </MDBDropdownItem>
-                    </MDBDropdownMenu>
-                </MDBDropdown>
+                                <FaGithub />
+                            </a>
+                        </>
+                    )}
+                </nav>
+                <DrawerComponent
+                    isOpen={isDrawerOpen}
+                    onClose={handleDrawerClose}
+                    onItemSelect={handleDrawerItemClick}
+                    isDarkTheme={isDarkTheme}
+                    isLoggedIn={isLoggedIn}
+                    selectedTool={language.short}
+                />
             </header>
 
             <CustomSnackbar message={snackbarMessage} onClose={handleSnackbarClose} />

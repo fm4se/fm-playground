@@ -1,4 +1,5 @@
 import Select from 'react-select';
+import { OptionRow } from '@/components/ui/Panel';
 import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom } from 'jotai';
 import { spectraCliOptionsAtom } from '@/atoms';
@@ -22,25 +23,22 @@ const SpectraCliOptions = () => {
     };
 
     return (
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '15px' }}>
-            <p style={{ marginRight: '10px', marginTop: '5px' }}>Command:</p>
-            <div style={{ width: '70%' }}>
-                <Select
-                    className='basic-single react-select-container'
-                    classNamePrefix='select'
-                    defaultValue={options[0]}
-                    isDisabled={false}
-                    isLoading={false}
-                    isClearable={false}
-                    isRtl={false}
-                    isSearchable={true}
-                    options={options}
-                    onChange={handleOptionChange}
-                    menuPortalTarget={document.body}
-                    styles={selectStyles}
-                />
-            </div>
-        </div>
+        <OptionRow label='Command:'>
+            <Select
+                className='basic-single react-select-container'
+                classNamePrefix='select'
+                defaultValue={options[0]}
+                isDisabled={false}
+                isLoading={false}
+                isClearable={false}
+                isRtl={false}
+                isSearchable={true}
+                options={options}
+                onChange={handleOptionChange}
+                menuPortalTarget={document.body}
+                styles={selectStyles}
+            />
+        </OptionRow>
     );
 };
 
