@@ -135,8 +135,11 @@ def save():
         response = make_response(jsonify({"permalink": TRY_AGAIN_MESSAGE}), 500)
         return response
     session["last_request_time"] = current_time
+    # "id" lets the frontend refer to this entry (e.g. as the left side of a comparison)
+    # without looking it up again by permalink.
     response = make_response(
-        jsonify({"check": check_type, "permalink": permalink}), 200
+        jsonify({"check": check_type, "permalink": permalink, "id": new_data.id}),
+        200,
     )
     return response
 

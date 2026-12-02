@@ -36,3 +36,16 @@ def test_update_metadata_by_permalink(app, db_session):
 
         meta_dict = json.loads(updated_data.meta)
         assert meta_dict["redFound"] == [1, 2, 4]
+
+
+def test_iso_with_offset_marks_server_time():
+    """History times carry the server's UTC offset, so browsers in other timezones read them right."""
+    from datetime import datetime
+
+    from db.db_query import iso_with_offset
+
+    naive = datetime(2026, 12, 2, 11, 57, 12)
+    result = iso_with_offset(naive)
+    assert result.startswith("2026-12-02T11:57:12")
+    assert datetime.fromisoformat(result).utcoffset() is not None
+    assert iso_with_offset(None) is None

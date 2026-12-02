@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import {
+    jotaiStore,
     compareLoadRequestAtom,
     diffComparisonCodeAtom,
     diffComparisonHistoryIdAtom,
@@ -35,12 +36,38 @@ export function useCompareSides() {
         setComparisonCode(spec.code);
         setComparisonHistoryId(spec.historyId);
         setPreviousSource({ ...spec });
-        // As before: record the comparison when the Previous side is a saved spec.
-        if (spec.historyId !== null) {
-            saveCode(editorValue, language.short + 'SynDiff', permalink.permalink ?? null, {
-                leftSideCodeId: spec.historyId,
-            }).catch((error) => console.error('Failed to save the comparison:', error));
+        // Loading never saves anything; a comparison is saved when it is analysed or shared.
+    };
+
+    /**
+     * Makes sure Previous is a saved spec and returns its history id, so a comparison can point to
+     * it (meta.leftSideCodeId). Content from an upload or the editor is saved once, here.
+     */
+    const ensurePreviousSaved = async (): Promise<number | null> => {
+        const id = jotaiStore.get(diffComparisonHistoryIdAtom);
+        const code = jotaiStore.get(diffComparisonCodeAtom);
+        if (id !== null || !code) return id;
+        const response = await saveCode(code, language.short, null, { comparePrevious: true });
+        const newId: number | null = response?.data?.id ?? null;
+        if (newId !== null) {
+            setComparisonHistoryId(newId);
+            setPreviousSource((source) => (source ? { ...source, historyId: newId } : source));
         }
+        return newId;
+    };
+
+    /** Saves the comparison (Previous + Current) and returns a link that reopens it. */
+    const createComparisonLink = async (): Promise<string | null> => {
+        const previousId = await ensurePreviousSaved();
+        if (previousId === null) return null;
+        const response = await saveCode(
+            jotaiStore.get(editorValueAtom),
+            language.short + 'SynDiff',
+            permalink.permalink ?? null,
+            { leftSideCodeId: previousId }
+        );
+        const saved = response?.data;
+        return saved?.permalink ? `${window.location.origin}/?check=${saved.check}&p=${saved.permalink}` : null;
     };
 
     const applyCurrent = (spec: PickedSpec) => {
@@ -106,6 +133,8 @@ export function useCompareSides() {
         loadPrevious,
         loadCurrent,
         swap,
+        ensurePreviousSaved,
+        createComparisonLink,
         confirmReplaceCurrent,
     };
 }

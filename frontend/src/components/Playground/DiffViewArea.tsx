@@ -4,7 +4,7 @@ import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { useAtom, useAtomValue } from 'jotai';
 import CompareSideHeaders from '@/components/Compare/CompareSideHeaders';
 import { useCompareSides } from '@/components/Compare/useCompareSides';
-import { VscArrowLeft, VscNewFile, VscQuestion, VscSplitHorizontal } from 'react-icons/vsc';
+import { VscArrowLeft, VscLink, VscNewFile, VscQuestion, VscSplitHorizontal } from 'react-icons/vsc';
 import { ActionMenu, Button, IconButton, PanelHeader } from '@/components/ui';
 import { IoLogoYoutube } from 'react-icons/io5';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
@@ -24,7 +24,7 @@ import {
 } from '@/atoms';
 import ConfirmModal from '@/components/Utils/Modals/ConfirmModal';
 import MessageModal from '@/components/Utils/Modals/MessageModal';
-import CopyToClipboardBtn from '@/components/Utils/CopyToClipboardBtn';
+import { Snackbar } from '@mui/material';
 import DiffOutput from './DiffOutput';
 import { diffToolInputUIMap, toolExecutionMap } from '@/ToolMaps';
 import { fmpConfig } from '@/ToolMaps';
@@ -43,7 +43,7 @@ interface DiffViewAreaProps {
 const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditingClick, onFullScreenButtonClick }) => {
     const [editorValue, setEditorValue] = useAtom(editorValueAtom);
     const [, setOutput] = useAtom(outputAtom);
-    const [permalink, setPermalink] = useAtom(permalinkAtom);
+    const [, setPermalink] = useAtom(permalinkAtom);
     const [language] = useAtom(languageAtom);
     const [isFullScreen] = useAtom(isFullScreenAtom);
     const [isExecuting, setIsExecuting] = useAtom(isExecutingAtom);
@@ -100,6 +100,8 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
 
         try {
             setIsExecuting(true);
+            // The saved comparison must be able to restore Previous, so save it first if needed.
+            await sides.ensurePreviousSaved().catch((error) => console.error('Could not save Previous:', error));
             const currentTool = toolExecutionMap[language.short + 'Diff'];
             // if currentTool is not in the map, show error modal
             if (currentTool) {
@@ -143,7 +145,20 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
     };
 
     const fullscreenLabel = isFullScreen ? 'Exit fullscreen' : 'Fullscreen';
-    const hasPermalink = Boolean(permalink.check && permalink.permalink);
+    const [linkMessage, setLinkMessage] = useState('');
+    const copyComparisonLink = async () => {
+        try {
+            const link = await sides.createComparisonLink();
+            if (!link) {
+                setLinkMessage('Load a spec into Previous first.');
+                return;
+            }
+            await navigator.clipboard.writeText(link);
+            setLinkMessage('Comparison link copied');
+        } catch {
+            setLinkMessage('Could not create a link. Please try again.');
+        }
+    };
 
     const toolbar = (
         <>
@@ -167,10 +182,15 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                     </Button>
                 </>
             )}
-            <IconButton label='New spec' onClick={openModal}>
-                <VscNewFile />
+            {/* Phones: too little room in the header; New spec stays in the playground. */}
+            {!isMobile && (
+                <IconButton label='New spec' onClick={openModal}>
+                    <VscNewFile />
+                </IconButton>
+            )}
+            <IconButton label='Copy comparison link' onClick={copyComparisonLink}>
+                <VscLink />
             </IconButton>
-            {hasPermalink && <CopyToClipboardBtn />}
             <IconButton label={fullscreenLabel} onClick={onFullScreenButtonClick}>
                 {isFullScreen ? <AiOutlineFullscreenExit /> : <AiOutlineFullscreen />}
             </IconButton>
@@ -332,6 +352,13 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
 
             {body}
 
+            <Snackbar
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+                open={linkMessage !== ''}
+                onClose={() => setLinkMessage('')}
+                autoHideDuration={2500}
+                message={linkMessage}
+            />
             {errorMessage && (
                 <MessageModal
                     isErrorMessageModalOpen={isErrorMessageModalOpen}

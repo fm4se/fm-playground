@@ -6,6 +6,15 @@ from .models import Code, Data, DataDetails, ResultLogs, User, db
 
 DATE_FORMAT = "%d %b %y %I:%M %p"
 
+
+def iso_with_offset(value):
+    """ISO time with the server's UTC offset.
+
+    Times are stored without a timezone (datetime.now(), server time). Without an offset, browsers
+    read them as their own local time, so "just now" showed up as hours ago in other timezones.
+    """
+    return value.astimezone().isoformat() if value else None
+
 # Suffixes of the diff-editor check types listed with their tool in the history SMTSemDiff. 
 # SynDiff entries are auto-saved helpers and stay hidden.
 DIFF_CHECK_SUFFIXES = ("SemDiff",)
@@ -99,9 +108,7 @@ def get_user_history(
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
@@ -177,9 +184,7 @@ def get_user_history_by_session(
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
@@ -244,9 +249,7 @@ def get_pinned_history(user_id: int, check_type: str = None):
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
@@ -311,9 +314,7 @@ def get_pinned_history_by_session(user_session_id: str, check_type: str = None):
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
@@ -434,9 +435,7 @@ def search_by_query(
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
@@ -520,9 +519,7 @@ def search_by_query_and_session(
             {
                 "id": d.id,
                 "time": p_time,
-                "time_iso": (
-                    d.time.isoformat() if hasattr(d, "time") and d.time else None
-                ),
+                "time_iso": iso_with_offset(getattr(d, "time", None)),
                 "check": d.check_type,
                 "permalink": d.permalink,
                 "code": p_code,
