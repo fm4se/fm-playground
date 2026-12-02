@@ -343,8 +343,8 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                     width: 320,
                     boxSizing: 'border-box',
                     overflowX: 'hidden',
-                    backgroundColor: isDarkTheme ? '#1e1e1e' : '#fff',
-                    color: isDarkTheme ? '#fff' : '#000',
+                    backgroundColor: 'var(--editor-background-color)',
+                    color: 'var(--primary-text-color)',
                 },
             }}
         >
@@ -355,7 +355,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                         position: 'sticky',
                         top: 0,
                         zIndex: 10,
-                        backgroundColor: isDarkTheme ? '#1e1e1e' : '#fff',
+                        backgroundColor: 'var(--editor-background-color)',
                     }}
                 >
                     {/* Search Bar */}
@@ -365,7 +365,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                             gap: 8,
                             alignItems: 'center',
                             padding: '8px 12px',
-                            borderBottom: `1px solid ${isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'}`,
+                            borderBottom: `1px solid ${'var(--border-color)'}`,
                         }}
                     >
                         <div
@@ -374,12 +374,12 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 8,
-                                background: isDarkTheme ? '#2d2d2d' : '#f2f2f2',
+                                background: 'var(--fmp-hover-bg)',
                                 borderRadius: 6,
                                 padding: '4px 8px',
                             }}
                         >
-                            <MdSearch style={{ color: isDarkTheme ? '#aaa' : '#666' }} />
+                            <MdSearch style={{ color: 'var(--secondary-text-color)' }} />
                             <InputBase
                                 placeholder='Search'
                                 value={debouncedSearchQuery}
@@ -389,9 +389,9 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                 }}
                                 fullWidth
                                 sx={{
-                                    color: isDarkTheme ? '#fff' : '#000',
+                                    color: 'var(--primary-text-color)',
                                     '& ::placeholder': {
-                                        color: isDarkTheme ? '#aaa' : '#666',
+                                        color: 'var(--secondary-text-color)',
                                         opacity: 1,
                                     },
                                 }}
@@ -406,9 +406,9 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                     aria-label='clear search'
                                     sx={{
                                         padding: '2px',
-                                        color: isDarkTheme ? '#aaa' : '#666',
+                                        color: 'var(--secondary-text-color)',
                                         '&:hover': {
-                                            color: isDarkTheme ? '#fff' : '#000',
+                                            color: 'var(--primary-text-color)',
                                         },
                                     }}
                                 >
@@ -442,7 +442,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                             gap: 4,
                             alignItems: 'center',
                             padding: '4px 12px',
-                            borderBottom: `1px solid ${isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'}`,
+                            borderBottom: `1px solid ${'var(--border-color)'}`,
                         }}
                     >
                         <Chip
@@ -487,12 +487,12 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                 gap: 4,
                                 alignItems: 'center',
                                 padding: '4px 12px',
-                                borderBottom: `1px solid ${isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'}`,
+                                borderBottom: `1px solid ${'var(--border-color)'}`,
                                 fontSize: '0.75rem',
                             }}
                         >
                             <span
-                                style={{ opacity: 0.7, minWidth: 'fit-content', color: isDarkTheme ? '#fff' : '#000' }}
+                                style={{ opacity: 0.7, minWidth: 'fit-content', color: 'var(--primary-text-color)' }}
                             >
                                 Search in:
                             </span>
@@ -577,7 +577,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                             <span
                                 style={{
                                     fontSize: '0.875rem',
-                                    color: isDarkTheme ? '#aaa' : '#666',
+                                    color: 'var(--secondary-text-color)',
                                 }}
                             >
                                 {debouncedSearchQuery
@@ -598,13 +598,13 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                                     bgcolor: isDarkTheme
                                                         ? 'rgba(255, 255, 255, 0.05)'
                                                         : 'rgba(0, 0, 0, 0.05)',
-                                                    color: isDarkTheme ? '#fff' : 'rgba(0, 0, 0, 0.87)',
+                                                    color: 'var(--primary-text-color)',
                                                     fontWeight: 700,
                                                     fontSize: '0.85rem',
                                                     lineHeight: '32px',
                                                     paddingLeft: '16px',
                                                     paddingRight: '16px',
-                                                    borderBottom: `1px solid ${isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'}`,
+                                                    borderBottom: `1px solid ${'var(--border-color)'}`,
                                                     position: 'sticky',
                                                     top: 0,
                                                     zIndex: 1,
@@ -645,7 +645,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         fontSize: '10px',
-                                        color: isDarkTheme ? '#666' : '#999',
+                                        color: 'var(--secondary-text-color)',
                                     }}
                                 >
                                     Loading...
@@ -667,7 +667,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                     <span
                                         style={{
                                             fontSize: '0.75rem',
-                                            color: isDarkTheme ? '#aaa' : '#666',
+                                            color: 'var(--secondary-text-color)',
                                         }}
                                     >
                                         Loading more history...
@@ -685,7 +685,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                             justifyContent: 'center',
                                             padding: 16,
                                             fontSize: '0.75rem',
-                                            color: isDarkTheme ? '#666' : '#999',
+                                            color: 'var(--secondary-text-color)',
                                         }}
                                     >
                                         No more history to load
@@ -700,7 +700,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                         justifyContent: 'center',
                                         padding: 32,
                                         gap: 8,
-                                        color: isDarkTheme ? '#666' : '#999',
+                                        color: 'var(--secondary-text-color)',
                                     }}
                                 >
                                     <span style={{ fontSize: '1rem' }}>📭</span>

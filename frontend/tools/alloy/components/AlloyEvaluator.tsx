@@ -1,5 +1,4 @@
 import React from 'react';
-import { MDBInput } from 'mdb-react-ui-kit';
 import axios from 'axios';
 
 interface AlloyEvaluatorProps {
@@ -48,11 +47,12 @@ const AlloyEvaluator: React.FC<AlloyEvaluatorProps> = ({
 
     return (
         <>
-            <MDBInput
-                label='Alloy Expressions'
+            <input
                 id='alloyExprForm'
                 type='text'
-                className='alloy-eval-expression-input'
+                className='fmp-input alloy-eval-expression-input'
+                placeholder='Type an Alloy expression and press Enter'
+                aria-label='Alloy expression'
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                         handleEvaluate(e.currentTarget.value);

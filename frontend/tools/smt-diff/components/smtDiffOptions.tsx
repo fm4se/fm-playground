@@ -1,8 +1,8 @@
 import Select, { SingleValue } from 'react-select';
+import { OptionRow } from '@/components/ui/Panel';
 import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom } from 'jotai';
 import { smtDiffOptionsAtom, smtDiffFilterAtom } from '@/atoms';
-import { MDBInput } from 'mdb-react-ui-kit';
 
 const SmtDiffOptions = () => {
     const selectStyles = useSelectStyles();
@@ -31,36 +31,35 @@ const SmtDiffOptions = () => {
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '5px' }}>
-                <p style={{ marginRight: '10px', marginTop: '5px' }}>Analysis:</p>
-                <div style={{ width: '70%' }}>
-                    <Select
-                        className='basic-single react-select-container'
-                        classNamePrefix='select'
-                        value={options.find((o) => o.value === selectedOption) ?? options[0]}
-                        isDisabled={false}
-                        isLoading={false}
-                        isClearable={false}
-                        isRtl={false}
-                        isSearchable={true}
-                        options={options}
-                        onChange={handleOptionChange}
-                        menuPortalTarget={document.body}
-                        styles={selectStyles}
-                    />
-                </div>
-            </div>
+            <OptionRow label='Analysis:'>
+                <Select
+                    className='basic-single react-select-container'
+                    classNamePrefix='select'
+                    value={options.find((o) => o.value === selectedOption) ?? options[0]}
+                    isDisabled={false}
+                    isLoading={false}
+                    isClearable={false}
+                    isRtl={false}
+                    isSearchable={true}
+                    options={options}
+                    onChange={handleOptionChange}
+                    menuPortalTarget={document.body}
+                    styles={selectStyles}
+                />
+            </OptionRow>
 
             {showFilter && (
-                <div style={{ marginTop: '15px', paddingLeft: '15px', paddingRight: '15px' }}>
-                    <MDBInput
-                        label='Witness Filter (SMT-LIB Assertion)'
+                <OptionRow label='Filter:' labelId='smtLibAssertionFilterForm-label'>
+                    <input
                         id='smtLibAssertionFilterForm'
                         type='text'
+                        className='fmp-input'
+                        placeholder='SMT-LIB assertion, e.g. (> x 0)'
+                        aria-labelledby='smtLibAssertionFilterForm-label'
                         value={filterExpression}
                         onChange={(e) => handleFilterChange(e.target.value)}
                     />
-                </div>
+                </OptionRow>
             )}
         </div>
     );

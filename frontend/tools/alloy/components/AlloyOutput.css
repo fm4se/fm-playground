@@ -21,50 +21,22 @@
     border-radius: var(--fmp-radius);
 }
 
-.nav-tabs .nav-link {
-    color: var(--text-color);
-    background-color: var(--background-color);
-    /* border: 1px thin red; */
-    font: 1em sans-serif;
-    padding-top: 0;
-    padding-bottom: 0.4em;
-}
-
-.nav-tabs .nav-link:hover {
-    color: var(--text-color);
-    background-color: var(--hover-color);
-}
-
-.nav-tabs .nav-link.active {
-    color: var(--text-color);
-    background-color: var(--active-color);
-}
-
 .alloy-eval-close-icon {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: var(--fmp-space-1);
+    right: var(--fmp-space-2);
     font-size: 24px;
+    line-height: 1;
     cursor: pointer;
-    color: #333333;
+    color: var(--secondary-text-color);
     background: transparent;
     border: none;
 }
 
 .alloy-eval-close-icon:hover {
-    color: #dc4c64;
+    color: var(--primary-text-color);
 }
 
 .alloy-eval-expression-input {
-    background-color: var(--output-box-color);
-    border: 1px thin var(--border-color);
-    margin-top: 10px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-    white-space: pre-wrap;
-    font-size: 1em;
-}
-
-.form-outline .form-control ~ .form-label {
-    color: var(--primary-text-color);
+    margin: var(--fmp-space-2) 0;
 }

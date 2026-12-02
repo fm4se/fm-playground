@@ -50,6 +50,18 @@
     background-color: var(--fmp-hover-bg);
 }
 
+.fmp-btn--danger,
+.fmp-btn--danger:hover,
+.fmp-btn--danger:focus {
+    color: #ffffff;
+}
+.fmp-btn--danger {
+    background-color: var(--fmp-danger);
+}
+.fmp-btn--danger:hover:not(:disabled) {
+    background-color: var(--fmp-danger-hover);
+}
+
 .fmp-btn--block {
     width: 100%;
 }
@@ -290,4 +302,71 @@
     letter-spacing: 0;
     text-transform: none;
     box-shadow: none;
+}
+
+/* ---------- Text input ---------- */
+.fmp-input {
+    display: block;
+    width: 100%;
+    height: var(--fmp-control-height);
+    padding: 0 var(--fmp-space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--fmp-radius);
+    background-color: var(--editor-background-color);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 1rem;
+}
+.fmp-input::placeholder {
+    color: var(--secondary-text-color);
+    opacity: 1;
+}
+.fmp-input:focus {
+    outline: none;
+    border-color: var(--fmp-primary);
+    box-shadow: 0 0 0 1px var(--fmp-primary);
+}
+
+/* ---------- Tabs (MDB nav-tabs, restyled with the tokens; 33px tall) ---------- */
+.nav-tabs {
+    height: 33px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.nav-tabs .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 var(--fmp-space-2);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent !important;
+    color: var(--secondary-text-color) !important;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.nav-tabs .nav-link:hover {
+    color: var(--primary-text-color) !important;
+    border-bottom-color: var(--border-color);
+}
+.nav-tabs .nav-link.active {
+    color: var(--fmp-toggle-on-fg) !important;
+    border-bottom-color: var(--fmp-toggle-on-fg);
+}
+
+/* ---------- Result notes and trace navigation ---------- */
+.fmp-result-note {
+    margin-top: var(--fmp-space-2);
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--secondary-text-color);
+}
+.fmp-trace-state {
+    min-width: 4.5rem;
+    text-align: center;
+    font-weight: 500;
 }

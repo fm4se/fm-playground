@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import Select, { SingleValue } from 'react-select';
+import { OptionRow } from '@/components/ui/Panel';
 import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom } from 'jotai';
 import { limbooleDiffOptionsAtom, limbooleDiffFilterAtom } from '@/atoms';
-import { MDBInput } from 'mdb-react-ui-kit';
 
 const LimbooleDiffOptions = () => {
     // current-vs-left (Not Previous But Current), left-vs-current (Not Current But Previous)
@@ -35,36 +35,35 @@ const LimbooleDiffOptions = () => {
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '5px' }}>
-                <p style={{ marginRight: '10px', marginTop: '5px' }}>Analysis:</p>
-                <div style={{ width: '70%' }}>
-                    <Select
-                        className='basic-single react-select-container'
-                        classNamePrefix='select'
-                        defaultValue={options[0] || null}
-                        isDisabled={false}
-                        isLoading={false}
-                        isClearable={false}
-                        isRtl={false}
-                        isSearchable={true}
-                        options={options}
-                        onChange={handleOptionChange}
-                        menuPortalTarget={document.body}
-                        styles={selectStyles}
-                    />
-                </div>
-            </div>
+            <OptionRow label='Analysis:'>
+                <Select
+                    className='basic-single react-select-container'
+                    classNamePrefix='select'
+                    defaultValue={options[0] || null}
+                    isDisabled={false}
+                    isLoading={false}
+                    isClearable={false}
+                    isRtl={false}
+                    isSearchable={true}
+                    options={options}
+                    onChange={handleOptionChange}
+                    menuPortalTarget={document.body}
+                    styles={selectStyles}
+                />
+            </OptionRow>
 
             {showFilter && (
-                <div style={{ marginTop: '15px', paddingLeft: '15px', paddingRight: '15px' }}>
-                    <MDBInput
-                        label='Witness Filter (Limboole Expression)'
+                <OptionRow label='Filter:' labelId='limbooleFilterForm-label'>
+                    <input
                         id='limbooleFilterForm'
                         type='text'
+                        className='fmp-input'
+                        placeholder='Limboole expression, e.g. a & !b'
+                        aria-labelledby='limbooleFilterForm-label'
                         value={filterExpression}
                         onChange={(e) => handleFilterChange(e.target.value)}
                     />
-                </div>
+                </OptionRow>
             )}
         </div>
     );

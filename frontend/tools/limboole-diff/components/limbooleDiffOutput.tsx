@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import { createPortal } from 'react-dom';
 import { useAtom } from 'jotai';
-import { MDBBtn, MDBTabs, MDBTabsItem, MDBTabsLink } from 'mdb-react-ui-kit';
+import { MDBTabs, MDBTabsItem, MDBTabsLink } from 'mdb-react-ui-kit';
 import { TbListDetails, TbBulb, TbArrowsExchange } from 'react-icons/tb';
 import { isFullScreenAtom, limbooleDiffWitnessAtom } from '@/atoms';
 import { explainLimbooleDiffWitness, getNextLimbooleDiffWitness, limbooleErrorMessage } from '../limbooleDiffExecutor';
@@ -192,26 +193,26 @@ const LimbooleDiffOutput = () => {
             }}
         >
             <div style={{ display: 'flex', gap: '8px' }}>
-                <MDBBtn
-                    color='warning'
+                <Button
+                    variant='light'
                     onClick={handlePreviousWitness}
                     disabled={currentWitnessIndex === 0 || isUnsatisfiable()}
                 >
                     Previous
-                </MDBBtn>
+                </Button>
 
-                <MDBBtn
-                    color='success'
+                <Button
+                    variant='primary'
                     onClick={handleNextWitness}
                     disabled={isNextWitnessExecuting || isLastWitness || isUnsatisfiable()}
                 >
                     {isNextWitnessExecuting ? 'Computing...' : 'Next'}
-                </MDBBtn>
+                </Button>
 
                 {explainableRun && (
-                    <MDBBtn color='info' onClick={handleExplain} disabled={!canExplain || isExplaining}>
+                    <Button variant='light' onClick={handleExplain} disabled={!canExplain || isExplaining}>
                         {isExplaining ? 'Explaining...' : currentEntry?.explanation ? 'Show Explanation' : 'Explain'}
-                    </MDBBtn>
+                    </Button>
                 )}
             </div>
         </div>
@@ -282,7 +283,7 @@ const LimbooleDiffOutput = () => {
 
                     {specId !== 'semantic-relation' &&
                         (portalTarget ? createPortal(navigation, portalTarget) : navigation)}
-                    {witnessMessage && <div style={{ textAlign: 'center', color: '#ff0000ff' }}>{witnessMessage}</div>}
+                    {witnessMessage && <div className='fmp-result-note'>{witnessMessage}</div>}
                 </div>
             ) : (
                 <div

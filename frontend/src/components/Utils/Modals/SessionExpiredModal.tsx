@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '@/components/ui/Button';
 import { useIdleTimer } from 'react-idle-timer';
 import {
     MDBBtn,
@@ -56,9 +57,9 @@ const SessionExpiredModal = () => {
                             </MDBModalBody>
 
                             <MDBModalFooter>
-                                <MDBBtn color='secondary' onClick={handleIdle}>
+                                <Button variant='light' onClick={handleIdle}>
                                     OK
-                                </MDBBtn>
+                                </Button>
                             </MDBModalFooter>
                         </MDBModalContent>
                     </MDBModalDialog>

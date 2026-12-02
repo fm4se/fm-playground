@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { Provider as JotaiProvider, useAtom, useAtomValue } from 'jotai';
@@ -19,6 +20,23 @@ import '@/assets/style/App.css';
 const AppContent = () => {
     const [isDarkTheme, setIsDarkTheme] = useAtom(isDarkThemeAtom);
     const editorTheme = useAtomValue(editorThemeAtom);
+    // MUI components (History drawer, menus, snackbars) use the app blue and follow light/dark mode.
+    const muiTheme = useMemo(
+        () =>
+            createTheme({
+                palette: {
+                    mode: isDarkTheme ? 'dark' : 'light',
+                    primary: { main: '#3b71ca' },
+                    // Always pass both values: an explicit `undefined` would replace MUI's defaults
+                    // and crash every Paper-based component (menus, drawer, popovers).
+                    background: isDarkTheme
+                        ? { default: '#181818', paper: '#1e1e1e' }
+                        : { default: '#ffffff', paper: '#ffffff' },
+                },
+                typography: { fontFamily: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif' },
+            }),
+        [isDarkTheme]
+    );
 
     useEffect(() => {
         const theme = isDarkTheme ? 'dark' : 'light';
@@ -30,18 +48,20 @@ const AppContent = () => {
     }, [isDarkTheme]);
 
     return (
-        <div className='App' data-theme={isDarkTheme ? 'dark' : 'light'}>
-            <Nav isDarkTheme={isDarkTheme} setIsDarkTheme={setIsDarkTheme} />
-            <Router>
-                <Routes>
-                    <Route element={<ProtectedRoutes />}></Route>
-                    <Route path='/' element={<Playground editorTheme={editorTheme} />} />
-                    <Route path='/login' element={<Login />} />
-                    <Route path='*' element={<Missing />} />
-                </Routes>
-            </Router>
-            <Footer />
-        </div>
+        <ThemeProvider theme={muiTheme}>
+            <div className='App' data-theme={isDarkTheme ? 'dark' : 'light'}>
+                <Nav isDarkTheme={isDarkTheme} setIsDarkTheme={setIsDarkTheme} />
+                <Router>
+                    <Routes>
+                        <Route element={<ProtectedRoutes />}></Route>
+                        <Route path='/' element={<Playground editorTheme={editorTheme} />} />
+                        <Route path='/login' element={<Login />} />
+                        <Route path='*' element={<Missing />} />
+                    </Routes>
+                </Router>
+                <Footer />
+            </div>
+        </ThemeProvider>
     );
 };
 

@@ -167,9 +167,9 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                     sx={{
                                         fontWeight: 600,
                                         flex: 1,
-                                        color: isDarkTheme ? '#fff' : '#000',
+                                        color: 'var(--primary-text-color)',
                                         '& input::placeholder': {
-                                            color: isDarkTheme ? '#aaa' : '#666',
+                                            color: 'var(--secondary-text-color)',
                                             opacity: 1,
                                         },
                                     }}
@@ -206,7 +206,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                         fontSize: '0.8rem',
                                         fontWeight: 600,
                                         flex: 1,
-                                        color: isDarkTheme ? '#fff' : '#000',
+                                        color: 'var(--primary-text-color)',
                                     }}
                                 >
                                     {displayTitle}
@@ -237,7 +237,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                     <code
                         style={{
                             fontSize: '0.75rem',
-                            color: isDarkTheme ? '#aaa' : '#666',
+                            color: 'var(--secondary-text-color)',
                             display: 'block',
                             textAlign: 'left',
                             width: '100%',
@@ -288,7 +288,7 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                             />
                         ))}
                         <Stack direction='row' spacing={0.5} alignItems='center'>
-                            <LabelIcon size={14} color={isDarkTheme ? '#aaa' : '#999'} />
+                            <LabelIcon size={14} color={'var(--secondary-text-color)'} />
                             <InputBase
                                 placeholder='Add tag'
                                 value={newTag}
@@ -303,9 +303,9 @@ const HistoryItem: React.FC<HistoryItemProps> = ({
                                 sx={{
                                     width: 50,
                                     fontSize: 12,
-                                    color: isDarkTheme ? '#fff' : '#000',
+                                    color: 'var(--primary-text-color)',
                                     '& input::placeholder': {
-                                        color: isDarkTheme ? '#aaa' : '#999',
+                                        color: 'var(--secondary-text-color)',
                                         opacity: 1,
                                     },
                                 }}

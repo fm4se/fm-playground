@@ -357,12 +357,7 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
                             Input
                         </Button>
                     )}
-                    <Button
-                        variant='primary'
-                        className='fmp-run-bar__run'
-                        onClick={handleRun}
-                        disabled={isExecuting}
-                    >
+                    <Button variant='primary' className='fmp-run-bar__run' onClick={handleRun} disabled={isExecuting}>
                         {isExecuting ? 'Running...' : isOutputInView ? 'Run again' : 'Run'}
                     </Button>
                     {!isOutputInView && (

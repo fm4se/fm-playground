@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '@/components/ui/Button';
 import {
     MDBBtn,
     MDBModal,
@@ -51,9 +52,9 @@ const NuxmvCopyrightNoticeModal: React.FC<NuxmvCopyrightNoticeProps> = ({
                             </p>
                         </MDBModalBody>
                         <MDBModalFooter>
-                            <MDBBtn color='secondary' onClick={toggleNuxmvModal}>
+                            <Button variant='light' onClick={toggleNuxmvModal}>
                                 Close
-                            </MDBBtn>
+                            </Button>
                         </MDBModalFooter>
                     </MDBModalContent>
                 </MDBModalDialog>

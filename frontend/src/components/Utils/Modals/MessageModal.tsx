@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '@/components/ui/Button';
 import {
     MDBBtn,
     MDBModal,
@@ -43,9 +44,9 @@ const MessageModal: React.FC<MessageModalProps> = ({
                             <div dangerouslySetInnerHTML={{ __html: errorMessage }} />
                         </MDBModalBody>
                         <MDBModalFooter>
-                            <MDBBtn color='secondary' onClick={toggleErrorMessageModal}>
+                            <Button variant='light' onClick={toggleErrorMessageModal}>
                                 Close
-                            </MDBBtn>
+                            </Button>
                         </MDBModalFooter>
                     </MDBModalContent>
                 </MDBModalDialog>

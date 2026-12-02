@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import { createPortal } from 'react-dom';
 import { useAtom } from 'jotai';
-import { MDBBtn, MDBTabs, MDBTabsItem, MDBTabsLink } from 'mdb-react-ui-kit';
+import { MDBTabs, MDBTabsItem, MDBTabsLink } from 'mdb-react-ui-kit';
 import { TbListDetails, TbBulb, TbArrowsExchange } from 'react-icons/tb';
 import { smtDiffWitnessAtom } from '@/atoms';
 import { errorMessage, explainSmtDiffWitness, getNextSmtDiffWitness } from '../smtDiffExecutor';
@@ -166,16 +167,16 @@ const SmtDiffOutput = () => {
     const navigation = hasWitness && (
         <div className='smt-diff-navigation'>
             <div style={{ display: 'flex', gap: '8px' }}>
-                <MDBBtn color='warning' onClick={handlePreviousWitness} disabled={currentWitnessIndex === 0}>
+                <Button variant='light' onClick={handlePreviousWitness} disabled={currentWitnessIndex === 0}>
                     Previous
-                </MDBBtn>
-                <MDBBtn color='success' onClick={handleNextWitness} disabled={isNextWitnessExecuting || isLastWitness}>
+                </Button>
+                <Button variant='primary' onClick={handleNextWitness} disabled={isNextWitnessExecuting || isLastWitness}>
                     {isNextWitnessExecuting ? 'Computing...' : 'Next'}
-                </MDBBtn>
+                </Button>
                 {canExplain && (
-                    <MDBBtn color='info' onClick={handleExplain} disabled={isExplaining}>
+                    <Button variant='light' onClick={handleExplain} disabled={isExplaining}>
                         {isExplaining ? 'Explaining...' : currentExplained ? 'Show Explanation' : 'Explain'}
-                    </MDBBtn>
+                    </Button>
                 )}
             </div>
             {navigationMessage && <span className='smt-diff-muted'>{navigationMessage}</span>}

@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import axios from 'axios';
 import { useAtom, useAtomValue } from 'jotai';
-import { IconButton } from '@mui/material';
+import IconButton from '@/components/ui/IconButton';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 import { TbBinaryTree } from 'react-icons/tb';
 import { CiViewTable } from 'react-icons/ci';
 import { CiTextAlignLeft } from 'react-icons/ci';
 import { LiaClipboardListSolid } from 'react-icons/lia';
-import { MDBBtn, MDBInput, MDBTabs, MDBTabsItem, MDBTabsLink, MDBTabsContent, MDBTabsPane } from 'mdb-react-ui-kit';
+import { MDBTabs, MDBTabsItem, MDBTabsLink, MDBTabsContent, MDBTabsPane } from 'mdb-react-ui-kit';
 import AlloyCytoscapeGraph from './AlloyCytoscapeGraph';
 import AlloyEvaluator from './AlloyEvaluator';
 import { getLineToHighlight } from '@/../tools/common/lineHighlightingUtil';
@@ -15,7 +16,7 @@ import { getGraphData, parseAlloyErrorMessage, getTraceLengthAndBackloop } from 
 import './AlloyOutput.css';
 
 // Height (px) of the Viz/Table/Text/Eval tab bar above the panes, and of the evaluator's input row.
-const ALLOY_TABS_HEIGHT = 25;
+const ALLOY_TABS_HEIGHT = 33; // .nav-tabs height in ui.css
 const ALLOY_EVALUATOR_INPUT_HEIGHT = 50;
 import { lineToHighlightAtom, panelHeightAtom, alloyInstanceAtom } from '@/atoms';
 // Import directly, not from '../features': that barrel also pulls in the VS Code API.
@@ -387,15 +388,15 @@ const AlloyOutput = () => {
                     >
                         {alloyInstance && 'alloy' in alloyInstance && 'specId' in alloyInstance && (
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                <MDBBtn
-                                    color='warning'
+                                <Button
+                                    variant='light'
                                     onClick={handlePreviousInstance}
                                     disabled={currentInstanceIndex === 0}
                                 >
                                     {isTemporal ? 'Previous Trace' : 'Previous Instance'}
-                                </MDBBtn>
-                                <MDBBtn
-                                    color='success'
+                                </Button>
+                                <Button
+                                    variant='primary'
                                     onClick={handleNextInstance}
                                     disabled={isNextInstanceExecuting || isLastInstance}
                                 >
@@ -405,7 +406,7 @@ const AlloyOutput = () => {
                                           ? 'Next Trace'
                                           : 'Next Instance'}
                                     {/* {isTemporal ? "Next Trace" : "Next Instance"} */}
-                                </MDBBtn>
+                                </Button>
                             </div>
                         )}
                         {isTemporal && (
@@ -416,17 +417,12 @@ const AlloyOutput = () => {
                                     alignItems: 'center',
                                 }}
                             >
-                                <IconButton onClick={handleBackwardTrace}>
-                                    <FaArrowLeft className='playground-icon' role='button' />
+                                <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
+                                    <FaArrowLeft />
                                 </IconButton>
-                                <MDBInput
-                                    style={{ width: '50px', textAlign: 'center' }}
-                                    type='text'
-                                    readonly
-                                    value={alloyTraceIndex}
-                                />
-                                <IconButton onClick={handleForwardTrace}>
-                                    <FaArrowRight className='playground-icon' role='button' />
+                                <span className='fmp-trace-state'>State {alloyTraceIndex}</span>
+                                <IconButton label='Next state' onClick={handleForwardTrace}>
+                                    <FaArrowRight />
                                 </IconButton>
                             </div>
                         )}

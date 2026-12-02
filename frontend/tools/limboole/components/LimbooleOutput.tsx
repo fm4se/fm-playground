@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import { useAtomValue } from 'jotai';
-import { MDBBtn } from 'mdb-react-ui-kit';
 import { limbooleResultAtom, outputAtom, outputPreviewHeightAtom, permalinkAtom } from '@/atoms';
 import { logToDb } from '@/api/playgroundApi';
 import { getNextLimbooleModel, hasAssignment, supportsModelIteration } from '../limbooleIterateModels';
@@ -84,16 +84,16 @@ const LimbooleOutput = () => {
 
             {canIterate && (
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <MDBBtn color='warning' onClick={handlePreviousModel} disabled={currentModelIndex === 0}>
+                    <Button variant='light' onClick={handlePreviousModel} disabled={currentModelIndex === 0}>
                         Previous
-                    </MDBBtn>
-                    <MDBBtn color='success' onClick={handleNextModel} disabled={isAtLastModel}>
+                    </Button>
+                    <Button variant='primary' onClick={handleNextModel} disabled={isAtLastModel}>
                         Next
-                    </MDBBtn>
+                    </Button>
                 </div>
             )}
             {canIterate && isAtLastModel && (
-                <div style={{ textAlign: 'center', color: '#ff0000ff' }}>
+                <div className='fmp-result-note'>
                     {limbooleResult.checkMode === '0' ? 'No more counterexamples' : 'No more models'}
                 </div>
             )}

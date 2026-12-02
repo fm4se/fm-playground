@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import { createPortal } from 'react-dom';
 import { useAtom } from 'jotai';
-import { IconButton } from '@mui/material';
+import IconButton from '@/components/ui/IconButton';
 import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 import { TbBinaryTree } from 'react-icons/tb';
 import { CiViewTable, CiTextAlignLeft } from 'react-icons/ci';
 import { LiaClipboardListSolid } from 'react-icons/lia';
-import { MDBBtn, MDBTabs, MDBTabsItem, MDBTabsLink, MDBTabsContent, MDBTabsPane } from 'mdb-react-ui-kit';
+import { MDBTabs, MDBTabsItem, MDBTabsLink, MDBTabsContent, MDBTabsPane } from 'mdb-react-ui-kit';
 import { isFullScreenAtom, alloyDiffWitnessAtom, alloyDiffOptionsAtom } from '@/atoms';
 import { getNextAlloyDiffWitness } from '../alloyDiffExecutor';
 import { jotaiStore, permalinkAtom, isDarkThemeAtom } from '@/atoms';
@@ -358,40 +359,34 @@ const AlloyDiffOutput = () => {
                         >
                             {showNavigation && (
                                 <div style={{ display: 'flex', gap: '8px' }}>
-                                    <MDBBtn
-                                        color='warning'
+                                    <Button
+                                        variant='light'
                                         onClick={handlePreviousWitness}
                                         disabled={currentWitnessIndex === 0}
                                     >
                                         Previous Witness
-                                    </MDBBtn>
-                                    <MDBBtn
-                                        color='success'
+                                    </Button>
+                                    <Button
+                                        variant='primary'
                                         onClick={handleNextWitness}
                                         disabled={isNextWitnessExecuting || isLastWitness}
                                     >
                                         {isNextWitnessExecuting ? 'Computing...' : 'Next Witness'}
-                                    </MDBBtn>
+                                    </Button>
                                 </div>
                             )}
 
                             {isTemporal && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <IconButton
-                                        aria-label='backward'
-                                        size='small'
-                                        disabled={alloyTraceIndex === 0}
-                                        color='info'
-                                        onClick={handleBackwardTrace}
-                                    >
+                                    <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
                                         <FaArrowLeft />
                                     </IconButton>
-                                    <span style={{ fontWeight: 'bold' }}>State {instanceIndexToShow}</span>
-                                    <IconButton aria-label='forward' size='small' color='info' onClick={handleForwardTrace}>
+                                    <span className='fmp-trace-state'>State {instanceIndexToShow}</span>
+                                    <IconButton label='Next state' onClick={handleForwardTrace}>
                                         <FaArrowRight />
                                     </IconButton>
                                     {alloyTraceLoop && (
-                                        <span style={{ fontSize: '0.85em', color: '#666', marginLeft: '8px' }}>
+                                        <span style={{ fontSize: '0.85em', color: 'var(--secondary-text-color)', marginLeft: '8px' }}>
                                             ({alloyTraceLoop})
                                         </span>
                                     )}
@@ -410,40 +405,34 @@ const AlloyDiffOutput = () => {
                         >
                             {showNavigation && (
                                 <div style={{ display: 'flex', gap: '8px' }}>
-                                    <MDBBtn
-                                        color='warning'
+                                    <Button
+                                        variant='light'
                                         onClick={handlePreviousWitness}
                                         disabled={currentWitnessIndex === 0}
                                     >
                                         Previous Witness
-                                    </MDBBtn>
-                                    <MDBBtn
-                                        color='success'
+                                    </Button>
+                                    <Button
+                                        variant='primary'
                                         onClick={handleNextWitness}
                                         disabled={isNextWitnessExecuting || isLastWitness}
                                     >
                                         {isNextWitnessExecuting ? 'Computing...' : 'Next Witness'}
-                                    </MDBBtn>
+                                    </Button>
                                 </div>
                             )}
 
                             {isTemporal && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <IconButton
-                                        aria-label='backward'
-                                        size='small'
-                                        disabled={alloyTraceIndex === 0}
-                                        color='info'
-                                        onClick={handleBackwardTrace}
-                                    >
+                                    <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
                                         <FaArrowLeft />
                                     </IconButton>
-                                    <span style={{ fontWeight: 'bold' }}>State {instanceIndexToShow}</span>
-                                    <IconButton aria-label='forward' size='small' color='info' onClick={handleForwardTrace}>
+                                    <span className='fmp-trace-state'>State {instanceIndexToShow}</span>
+                                    <IconButton label='Next state' onClick={handleForwardTrace}>
                                         <FaArrowRight />
                                     </IconButton>
                                     {alloyTraceLoop && (
-                                        <span style={{ fontSize: '0.85em', color: '#666', marginLeft: '8px' }}>
+                                        <span style={{ fontSize: '0.85em', color: 'var(--secondary-text-color)', marginLeft: '8px' }}>
                                             ({alloyTraceLoop})
                                         </span>
                                     )}

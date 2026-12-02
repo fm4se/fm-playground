@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { VscDiffSingle, VscFolderOpened, VscLink, VscLiveShare, VscNewFile } from 'react-icons/vsc';
 import { MdSpellcheck } from 'react-icons/md';
 import { AiOutlineFullscreen, AiOutlineFullscreenExit } from 'react-icons/ai';
@@ -16,7 +16,6 @@ import {
     isDiffViewModeAtom,
     originalCodeAtom,
     panelHeightAtom,
-    fittedPanelHeightAtom,
     jotaiStore,
 } from '@/atoms';
 import ConfirmModal from '@/components/Utils/Modals/ConfirmModal';
@@ -26,6 +25,7 @@ import CopyToClipboardBtn from '@/components/Utils/CopyToClipboardBtn';
 import { additionalInputAreaUiMap, lspSupportMap } from '@/ToolMaps';
 import { collabSessionIdAtom } from '@/collab/collabAtoms';
 import { runShortcutLabel } from '@/utils/platform';
+import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { ActionMenu, ActionMenuDivider, ActionMenuItem, Button, IconButton, PanelHeader } from '@/components/ui';
 
 // The editors pull in Monaco and the VS Code API (several MB), 
@@ -38,12 +38,6 @@ const EditorPlaceholder: React.FC<{ height: string }> = ({ height }) => (
         Loading editor…
     </div>
 );
-
-// Fitting the editor to the window: never smaller than this, never taller than this share of
-// the window, and this much room left under the Run button.
-const MIN_EDITOR_HEIGHT = 240;
-const MAX_EDITOR_SHARE = 0.75;
-const GAP_BELOW_RUN = 16;
 
 // Collaborative editing - lazy-loaded and gated behind env var
 const COLLAB_ENABLED = import.meta.env.VITE_COLLAB_ENABLED === 'true';
@@ -77,35 +71,11 @@ const InputArea: React.FC<InputAreaProps> = ({
     const [language] = useAtom(languageAtom);
     const [isExecuting] = useAtom(isExecutingAtom);
     const [isFullScreen] = useAtom(isFullScreenAtom);
-    const setFittedHeight = useSetAtom(fittedPanelHeightAtom);
     const editorSlotRef = useRef<HTMLDivElement>(null);
     const belowEditorRef = useRef<HTMLDivElement>(null);
 
-    // Size the editor so the tool options and the Run button stay on screen on short (laptop)
-    // windows, e.g. Alloy's two option rows. The output box follows the same height.
-    useLayoutEffect(() => {
-        if (hideRunButton) {
-            setFittedHeight(null); // phones: Run is in the fixed bar at the bottom
-            return;
-        }
-        const fit = () => {
-            const slot = editorSlotRef.current;
-            const below = belowEditorRef.current;
-            if (!slot || !below) return;
-            const editorTop = slot.getBoundingClientRect().top + window.scrollY;
-            const available = window.innerHeight - editorTop - below.offsetHeight - GAP_BELOW_RUN;
-            const height = Math.min(Math.max(available, MIN_EDITOR_HEIGHT), window.innerHeight * MAX_EDITOR_SHARE);
-            setFittedHeight(Math.round(height));
-        };
-        fit();
-        const observer = new ResizeObserver(fit); // option rows appear/disappear with the tool
-        if (belowEditorRef.current) observer.observe(belowEditorRef.current);
-        window.addEventListener('resize', fit);
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', fit);
-        };
-    }, [hideRunButton, setFittedHeight]);
+    // Keep the tool options and Run on screen on short (laptop) windows; phones use the Run bar.
+    useFitPanelToWindow(editorSlotRef, belowEditorRef, !hideRunButton);
     const [lineToHighlight, setLineToHighlight] = useAtom(lineToHighlightAtom);
     const [, setIsDiffViewMode] = useAtom(isDiffViewModeAtom);
     const [, setOriginalCode] = useAtom(originalCodeAtom);

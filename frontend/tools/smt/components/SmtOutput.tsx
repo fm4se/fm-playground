@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import Button from '@/components/ui/Button';
 import { useAtom, useAtomValue } from 'jotai';
-import { MDBBtn } from 'mdb-react-ui-kit';
 import { smtModelAtom, outputPreviewHeightAtom, outputAtom } from '@/atoms';
 import { getNextSmtModel } from '../smtIterateModels';
 import { jotaiStore, permalinkAtom } from '@/atoms';
@@ -204,21 +204,21 @@ const SmtOutput = () => {
                     {shouldShowButtons() && (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                <MDBBtn
-                                    color='warning'
+                                <Button
+                                    variant='light'
                                     onClick={handlePreviousModel}
                                     disabled={currentModelIndex === 0}
                                 >
                                     Previous
-                                </MDBBtn>
+                                </Button>
 
-                                <MDBBtn
-                                    color='success'
+                                <Button
+                                    variant='primary'
                                     onClick={handleNextModel}
                                     disabled={isNextModelExecuting || isLastModel}
                                 >
                                     {isNextModelExecuting ? 'Computing...' : 'Next'}
-                                </MDBBtn>
+                                </Button>
                             </div>
                             <div>
                                 {smtCheckOption?.value === 'iterate-models' && (
@@ -238,7 +238,7 @@ const SmtOutput = () => {
                         </div>
                     )}
                     {modelMessage && isLastModel && (
-                        <div style={{ textAlign: 'center', color: '#ff0000ff' }}>{modelMessage}</div>
+                        <div className='fmp-result-note'>{modelMessage}</div>
                     )}
                 </div>
             ) : (

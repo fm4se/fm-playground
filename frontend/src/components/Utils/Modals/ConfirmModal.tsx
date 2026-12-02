@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from '@/components/ui/Button';
 import {
     MDBBtn,
     MDBModal,
@@ -41,12 +42,12 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ isOpen, onClose, title, mes
                             <p>{message}</p>
                         </MDBModalBody>
                         <MDBModalFooter className='modal-footer'>
-                            <MDBBtn color='secondary' onClick={toggleOpen}>
+                            <Button variant='light' onClick={toggleOpen}>
                                 Close
-                            </MDBBtn>
-                            <MDBBtn color='danger' onClick={handleConfirm}>
+                            </Button>
+                            <Button variant='danger' onClick={handleConfirm}>
                                 Confirm
-                            </MDBBtn>
+                            </Button>
                         </MDBModalFooter>
                     </MDBModalContent>
                 </MDBModalDialog>
