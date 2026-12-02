@@ -9,5 +9,7 @@ export default defineConfig({
     },
     test: {
         include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.{ts,tsx}'],
+        // Tests run in Node by default; UI tests opt into a DOM with `// @vitest-environment jsdom`.
+        setupFiles: ['./src/test/setup.ts'],
     },
 });
