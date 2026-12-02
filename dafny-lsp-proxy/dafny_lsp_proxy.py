@@ -4,6 +4,7 @@ import uuid
 import time
 from typing import Dict, Any, Optional
 
+
 class UserSession:
     """Represents an isolated user session with its own LSP process"""
 
@@ -26,12 +27,12 @@ class UserSession:
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
-            
+
             # Start reading from dafnyls stdout and stderr
             asyncio.create_task(self.read_lsp_output())
             asyncio.create_task(self.read_lsp_stderr())
 
-        except Exception as e:
+        except Exception:
             raise
 
     async def stop_lsp(self):
@@ -59,7 +60,7 @@ class UserSession:
                 line_str = line.decode("utf-8").strip()
                 if line_str:
                     pass
-            except Exception as e:
+            except Exception:
                 break
 
     async def read_lsp_output(self):
@@ -86,9 +87,9 @@ class UserSession:
                     # Forward message to the client
                     await self.send_to_client(message)
 
-            except json.JSONDecodeError as e:
+            except json.JSONDecodeError:
                 pass
-            except Exception as e:
+            except Exception:
                 break
 
     async def send_to_lsp(self, message: Dict[str, Any]):
@@ -105,7 +106,7 @@ class UserSession:
                 await self.dafny_process.stdin.drain()
                 self.last_activity = time.time()
 
-            except Exception as e:
+            except Exception:
                 raise
 
     async def send_to_client(self, message: Dict[str, Any]):
@@ -122,7 +123,7 @@ class UserSession:
                 # Standard websockets library WebSocket
                 await self.websocket.send(json.dumps(message))
             self.last_activity = time.time()
-        except Exception as e:
+        except Exception:
             pass
 
 
@@ -198,7 +199,7 @@ class DafnyLSPProxy:
 
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except Exception:
                 pass
 
     async def shutdown(self):

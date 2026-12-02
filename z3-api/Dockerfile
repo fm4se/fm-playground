@@ -4,7 +4,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-ENV POETRY_VERSION=1.8.3 \
+ENV POETRY_VERSION=2.2.1 \
     POETRY_HOME=/opt/poetry \
     POETRY_VIRTUALENVS_IN_PROJECT=true
 RUN curl -sSL https://install.python-poetry.org | python3 - --version "$POETRY_VERSION" \

@@ -154,7 +154,6 @@ const LspEditor: React.FC<LspEditorProps> = (props) => {
     useEffect(() => {
         languageFeaturesRef.current = props.languageFeatures ?? true;
         if (isInitializedRef.current) syncLanguageClient();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [props.languageFeatures]);
 
     useEffect(() => {

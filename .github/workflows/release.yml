@@ -1,0 +1,132 @@
+name: Release - Build and Push Docker Images
+
+on:
+  workflow_dispatch: # Manually trigger the workflow
+    inputs:
+      tags:
+        description: "Tag (used as VITE_FMP_VERSION)"
+        required: true
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        folder:
+          [
+            alloy-api,
+            alloy-diff-api,
+            backend,
+            frontend,
+            limboole-api,
+            nuxmv-api,
+            spectra-api,
+            z3-api,
+            limboole-diff-api,
+            smt-diff-api,
+            dafny-api,
+            dafny-lsp-proxy,
+            collab-server
+          ]
+        include:
+          - folder: alloy-api
+            image_name: ghcr.io/${{ github.repository }}-alloy-api
+          - folder: alloy-diff-api
+            image_name: ghcr.io/${{ github.repository }}-alloy-diff-api
+          - folder: backend
+            image_name: ghcr.io/${{ github.repository }}-backend
+          - folder: frontend
+            image_name: ghcr.io/${{ github.repository }}-frontend
+          - folder: limboole-api
+            image_name: ghcr.io/${{ github.repository }}-limboole-api
+          - folder: nuxmv-api
+            image_name: ghcr.io/${{ github.repository }}-nuxmv-api
+          - folder: spectra-api
+            image_name: ghcr.io/${{ github.repository }}-spectra-api
+          - folder: z3-api
+            image_name: ghcr.io/${{ github.repository }}-z3-api
+          - folder: limboole-diff-api
+            image_name: ghcr.io/${{ github.repository }}-limboole-diff-api
+          - folder: smt-diff-api
+            image_name: ghcr.io/${{ github.repository }}-smt-diff-api
+          - folder: dafny-api
+            image_name: ghcr.io/${{ github.repository }}-dafny-api
+          - folder: dafny-lsp-proxy
+            image_name: ghcr.io/${{ github.repository }}-dafny-lsp-proxy
+          - folder: collab-server
+            image_name: ghcr.io/${{ github.repository }}-collab-server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ matrix.image_name }}
+          tags: |
+            type=edge,branch=main
+            type=semver,pattern={{version}}
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to ghcr
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Extract VITE_FMP_VERSION
+        id: extract_version
+        run: |
+          if [ -n "${{ github.event.inputs.tags }}" ]; then
+            echo "VITE_FMP_VERSION=${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          else
+            echo "VITE_FMP_VERSION=$(echo $DOCKER_METADATA_OUTPUT_VERSION)" >> $GITHUB_ENV
+          fi
+
+      - name: Determine Tags
+        id: determine-tags
+        run: |
+          if [ -n "${{ github.event.inputs.tags }}" ]; then
+            echo "TAGS=${{ matrix.image_name }}:${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          else
+            echo "TAGS=$(echo "${{ steps.meta.outputs.tags }}" | tr '\n' ',')" >> $GITHUB_ENV
+          fi
+
+      - name: Debug Tags
+        run: |
+          echo "Resolved tags: ${{ env.TAGS }}"
+
+      - name: Build and Push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.folder }}
+          file: ./${{ matrix.folder }}/Dockerfile
+          tags: ${{ env.TAGS }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Docker image for ${{ matrix.folder }}
+            org.opencontainers.image.licenses=MIT
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            VITE_FMP_API_URL=https://play.formal-methods.net/api
+            VITE_FMP_VERSION=${{ env.VITE_FMP_VERSION }}
+            VITE_COLLAB_ENABLED=true
+            VITE_COLLAB_WS_URL=/collab-ws
+            VITE_GLITCHTIP_DSN=https://c89f6c09662f4671a735b549a990f5b6@glitchtip.formal-methods.net/1

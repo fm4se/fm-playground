@@ -1,5 +1,4 @@
 from smt_redundancy.explain_redundancy import explain_redundancy_from_smtlib
-from z3 import *
 
 
 def test_redundancy_explanation():

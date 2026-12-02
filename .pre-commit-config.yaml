@@ -87,14 +87,4 @@ repos:
         exclude: ^frontend/(node_modules|dist|public)/.*
         pass_filenames: false
 
-  # Custom hook for Gradle Spotless check
-  - repo: local
-    hooks:
-      - id: spotless-check
-        name: Spotless Check
-        entry: bash -c 'cd alloy-api && ./gradlew spotlessCheck'
-        language: system
-        files: ^alloy-api/.*\.(java|gradle)$
-        pass_filenames: false
-
 

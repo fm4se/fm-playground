@@ -136,6 +136,7 @@ def prettify_output(stdout: str):
         for r in res:
             output += f"Error: {r}\n"
         return f"<i style='color: red;'>{output}\n</i>"
+    return stdout
 
 
 def prettify_error(stderr: str):

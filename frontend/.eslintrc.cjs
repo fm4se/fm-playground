@@ -32,13 +32,6 @@ module.exports = {
         'tools/**/*.ts',      // Ignore all TypeScript files in tools for now
         'tools/**/*.tsx',     // Ignore all TypeScript JSX files in tools for now
     ],
-    parserOptions: {
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-        ecmaFeatures: {
-            jsx: true
-        },
-    },
     settings: { react: { version: '18.2' } },
     plugins: ['react-refresh'],
     rules: {

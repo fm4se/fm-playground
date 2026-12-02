@@ -201,7 +201,6 @@ const LspDiffEditorInner: React.FC<LspDiffEditorProps> = ({ languageFeatures, ..
             teardown();
         };
         // Language changes remount this component (see the `key` below).
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Keep the original (left) side in sync, e.g. after "Load Spec".

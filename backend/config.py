@@ -14,6 +14,7 @@ load_dotenv()
 app = Flask(__name__)
 
 # ------------------ Logging ------------------
+os.makedirs("logs", exist_ok=True)
 app.logger.setLevel(logging.INFO)
 log_handler = TimedRotatingFileHandler(
     "logs/app.log", when="midnight", interval=1, backupCount=30
@@ -69,7 +70,10 @@ app.config.setdefault(
 # ------------------ Session/Cookie Config ------------------
 
 # ------------------ App Config ------------------
-if os.getenv("FLASK_ENV") == "development":
+if os.getenv("SQLALCHEMY_DATABASE_URI"):
+    app.config["DEBUG"] = os.getenv("FLASK_ENV") == "development"
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("SQLALCHEMY_DATABASE_URI")
+elif os.getenv("FLASK_ENV") == "development":
     app.config["DEBUG"] = True
     use_sqlite = os.getenv("USE_SQLITE", "false").lower() == "true"
     if use_sqlite:

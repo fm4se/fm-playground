@@ -6,7 +6,7 @@ from .models import Code, Data, DataDetails, ResultLogs, User, db
 
 DATE_FORMAT = "%d %b %y %I:%M %p"
 
-# Suffixes of the diff-editor check types listed with their tool in the history SMTSemDiff. 
+# Suffixes of the diff-editor check types listed with their tool in the history SMTSemDiff.
 # SynDiff entries are auto-saved helpers and stay hidden.
 DIFF_CHECK_SUFFIXES = ("SemDiff",)
 
@@ -218,7 +218,7 @@ def get_pinned_history(user_id: int, check_type: str = None):
         .join(Code, Data.code_id == Code.id)
         .join(DataDetails, DataDetails.data_id == Data.id)
         .filter(Data.user_id == user_id)
-        .filter(DataDetails.pinned == True)
+        .filter(DataDetails.pinned.is_(True))
         .order_by(Data.time.desc())
     )
 
@@ -285,7 +285,7 @@ def get_pinned_history_by_session(user_session_id: str, check_type: str = None):
         .join(Code, Data.code_id == Code.id)
         .join(DataDetails, DataDetails.data_id == Data.id)
         .filter(Data.session_id == user_session_id)
-        .filter(DataDetails.pinned == True)
+        .filter(DataDetails.pinned.is_(True))
         .order_by(Data.time.desc())
     )
 

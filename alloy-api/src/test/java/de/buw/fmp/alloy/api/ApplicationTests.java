@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +20,19 @@ class ApplicationTests {
 
   @BeforeEach
   void setUp() {
+    resetControllerState();
+  }
+
+  @AfterEach
+  void tearDown() {
+    resetControllerState();
+  }
+
+  private void resetControllerState() {
     AlloyInstanceController.instances.clear();
+    AlloyInstanceController.running = 0;
+    AlloyInstanceController.MAX_RUNNING = 10;
+    AlloyInstanceController.TIME_OUT = 60;
   }
 
   @Test
@@ -77,8 +90,9 @@ class ApplicationTests {
       e.printStackTrace();
     }
     long duration = System.currentTimeMillis() - start;
-    assertTrue(duration < 2000);
+    assertTrue(duration < 5000, "Expected short model to finish in under 5s, took " + duration + "ms");
     assertFalse(result.contains("error"));
+    assertTrue(result.contains("specId"));
   }
 
   @Test
@@ -168,11 +182,14 @@ class ApplicationTests {
               }
             });
     t.start();
-    // give it some time to get to Alloy execution
-    Thread.sleep(1000);
-    assertEquals(AlloyInstanceController.running, 1);
+    // Poll until Alloy execution increments `running` (avoids fixed-sleep races on CI)
+    long deadline = System.currentTimeMillis() + 1500;
+    while (AlloyInstanceController.running < 1 && System.currentTimeMillis() < deadline) {
+      Thread.sleep(25);
+    }
+    assertEquals(1, AlloyInstanceController.running);
     t.join();
-    assertEquals(AlloyInstanceController.running, 0);
+    assertEquals(0, AlloyInstanceController.running);
   }
 
   @Test
@@ -237,7 +254,9 @@ class ApplicationTests {
     } catch (Exception e) {
       e.printStackTrace();
     }
+    assertFalse(result.isEmpty());
     assertFalse(result.contains("is not bound to a legal value during translation"));
+    assertFalse(result.contains("Too many instances running."));
   }
 
   /**

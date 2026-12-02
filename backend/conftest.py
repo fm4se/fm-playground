@@ -1,7 +1,12 @@
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# Force an isolated in-memory SQLite database before `config` initializes SQLAlchemy.
+os.environ["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+os.environ.setdefault("APP_SECRET_KEY", "test-secret-key")
 
 # Add the backend directory to the Python path
 backend_dir = Path(__file__).parent
@@ -13,19 +18,24 @@ if str(backend_dir) not in sys.path:
 def app():
     """Create and configure a test Flask application instance."""
     from config import app as flask_app
-    from config import db
+    from config import db, limiter
 
     # Configure the app for testing
     flask_app.config["TESTING"] = True
-    flask_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
     flask_app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    previous_limiter_enabled = limiter.enabled
+    limiter.enabled = False
 
     # Create the database and tables
     with flask_app.app_context():
+        assert str(db.engine.url) == "sqlite:///:memory:"
         db.create_all()
-        yield flask_app
-        db.session.remove()
-        db.drop_all()
+        try:
+            yield flask_app
+        finally:
+            db.session.remove()
+            db.drop_all()
+            limiter.enabled = previous_limiter_enabled
 
 
 @pytest.fixture(scope="function")

@@ -170,7 +170,7 @@ def get_history():
             data, has_more_data = get_user_history_by_session(
                 user_session_id, page=page, per_page=per_page, check_type=check_type
             )
-            data = [d for d in data if not d.get("check", "").endswith("SynDiff")] # We don't want to show Syntactic Diff entries in the history
+            data = [d for d in data if not d.get("check", "").endswith("SynDiff")]  # We don't want to show Syntactic Diff entries in the history
             return jsonify({"history": data, "has_more_data": has_more_data})
         return jsonify({"result": "fail", "message": ERROR_LOGGEDIN_MESSAGE}, 401)
 

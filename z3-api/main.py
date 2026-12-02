@@ -19,7 +19,7 @@ from z3_exec.z3 import check_redundancy_only, execution_queue
 load_dotenv()
 
 API_URL = os.getenv("API_URL")
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = os.getenv("REDIS_URL") or "redis://localhost:6379/0"
 client = redis.Redis.from_url(REDIS_URL)
 cache = RedisCache(redis_client=client)
 
