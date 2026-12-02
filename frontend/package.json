@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@codingame/monaco-vscode-keybindings-service-override": "~25.1.2",
-    "@codingame/monaco-vscode-lifecycle-service-override": "~25.1.2",
+    "@codingame/monaco-vscode-lifecycle-service-override": "~40.1.1",
     "@codingame/monaco-vscode-localization-service-override": "~25.1.2",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
