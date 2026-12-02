@@ -1,6 +1,6 @@
 [flake8]
 max-line-length = 100
-extend-ignore = E203,W503,E501,E266
+extend-ignore = E203,W503,E501,E266,E402
 exclude = 
     .git,
     __pycache__,
@@ -14,3 +14,5 @@ exclude =
     .pytest_cache
 per-file-ignores =
     __init__.py:F401
+    z3-api/*.py:F403,F405
+    z3-api/*/*.py:F403,F405

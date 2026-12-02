@@ -1,132 +1,333 @@
-name: Build and Push All The Docker Images
+name: CI
 
 on:
-  workflow_dispatch: # Manually trigger the workflow
-    inputs:
-      tags:
-        description: "Tag (used as VITE_FMP_VERSION)"
-        required: true
   push:
-    tags:
-      - "v*.*.*"
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
-  packages: write
+  pull-requests: read
 
 jobs:
-  build:
+  changes:
+    name: Detect changed services
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        folder:
-          [
-            alloy-api,
-            alloy-diff-api,
-            backend,
-            frontend,
-            limboole-api,
-            nuxmv-api,
-            spectra-api,
-            z3-api,
-            limboole-diff-api,
-            smt-diff-api,
-            dafny-api,
-            dafny-lsp-proxy,
-            collab-server
-          ]
-        include:
-          - folder: alloy-api
-            image_name: ghcr.io/${{ github.repository }}-alloy-api
-          - folder: alloy-diff-api
-            image_name: ghcr.io/${{ github.repository }}-alloy-diff-api
-          - folder: backend
-            image_name: ghcr.io/${{ github.repository }}-backend
-          - folder: frontend
-            image_name: ghcr.io/${{ github.repository }}-frontend
-          - folder: limboole-api
-            image_name: ghcr.io/${{ github.repository }}-limboole-api
-          - folder: nuxmv-api
-            image_name: ghcr.io/${{ github.repository }}-nuxmv-api
-          - folder: spectra-api
-            image_name: ghcr.io/${{ github.repository }}-spectra-api
-          - folder: z3-api
-            image_name: ghcr.io/${{ github.repository }}-z3-api
-          - folder: limboole-diff-api
-            image_name: ghcr.io/${{ github.repository }}-limboole-diff-api
-          - folder: smt-diff-api
-            image_name: ghcr.io/${{ github.repository }}-smt-diff-api
-          - folder: dafny-api
-            image_name: ghcr.io/${{ github.repository }}-dafny-api
-          - folder: dafny-lsp-proxy
-            image_name: ghcr.io/${{ github.repository }}-dafny-lsp-proxy
-          - folder: collab-server
-            image_name: ghcr.io/${{ github.repository }}-collab-server
-
+    outputs:
+      backend: ${{ steps.resolve.outputs.backend }}
+      smt_diff_api: ${{ steps.resolve.outputs.smt_diff_api }}
+      limboole_diff_api: ${{ steps.resolve.outputs.limboole_diff_api }}
+      z3_api: ${{ steps.resolve.outputs.z3_api }}
+      frontend: ${{ steps.resolve.outputs.frontend }}
+      docs: ${{ steps.resolve.outputs.docs }}
+      docker_matrix: ${{ steps.resolve.outputs.docker_matrix }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-      - name: Docker meta
-        id: meta
-        uses: docker/metadata-action@v6
+      - name: Check changed paths
+        if: github.event_name == 'pull_request'
+        id: filter
+        uses: dorny/paths-filter@v3
         with:
-          images: ${{ matrix.image_name }}
-          tags: |
-            type=edge,branch=main
-            type=semver,pattern={{version}}
+          filters: |
+            backend:
+              - 'backend/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            smt_diff_api:
+              - 'smt-diff-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            limboole_diff_api:
+              - 'limboole-diff-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            z3_api:
+              - 'z3-api/**'
+              - '.flake8'
+              - '.github/workflows/ci.yml'
+            frontend:
+              - 'frontend/**'
+              - '.github/workflows/ci.yml'
+            docs:
+              - 'docs/**'
+              - 'mkdocs.yml'
+              - 'CHANGELOG.md'
+              - '.github/workflows/ci.yml'
 
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Login to ghcr
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_TOKEN }}
-
-      - name: Extract VITE_FMP_VERSION
-        id: extract_version
+      - name: Resolve active jobs and Docker matrix
+        id: resolve
         run: |
-          if [ -n "${{ github.event.inputs.tags }}" ]; then
-            echo "VITE_FMP_VERSION=${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            BACKEND="true"
+            SMT_DIFF_API="true"
+            LIMBOOLE_DIFF_API="true"
+            Z3_API="true"
+            FRONTEND="true"
+            DOCS="true"
           else
-            echo "VITE_FMP_VERSION=$(echo $DOCKER_METADATA_OUTPUT_VERSION)" >> $GITHUB_ENV
+            BACKEND="${{ steps.filter.outputs.backend }}"
+            SMT_DIFF_API="${{ steps.filter.outputs.smt_diff_api }}"
+            LIMBOOLE_DIFF_API="${{ steps.filter.outputs.limboole_diff_api }}"
+            Z3_API="${{ steps.filter.outputs.z3_api }}"
+            FRONTEND="${{ steps.filter.outputs.frontend }}"
+            DOCS="${{ steps.filter.outputs.docs }}"
           fi
 
-      - name: Determine Tags
-        id: determine-tags
-        run: |
-          if [ -n "${{ github.event.inputs.tags }}" ]; then
-            echo "TAGS=${{ matrix.image_name }}:${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          {
+            echo "backend=${BACKEND}"
+            echo "smt_diff_api=${SMT_DIFF_API}"
+            echo "limboole_diff_api=${LIMBOOLE_DIFF_API}"
+            echo "z3_api=${Z3_API}"
+            echo "frontend=${FRONTEND}"
+            echo "docs=${DOCS}"
+          } >> "$GITHUB_OUTPUT"
+
+          DOCKER_LIST=()
+          if [ "$BACKEND" = "true" ]; then DOCKER_LIST+=("backend"); fi
+          if [ "$SMT_DIFF_API" = "true" ]; then DOCKER_LIST+=("smt-diff-api"); fi
+          if [ "$LIMBOOLE_DIFF_API" = "true" ]; then DOCKER_LIST+=("limboole-diff-api"); fi
+          if [ "$Z3_API" = "true" ]; then DOCKER_LIST+=("z3-api"); fi
+          if [ "$FRONTEND" = "true" ]; then DOCKER_LIST+=("frontend"); fi
+
+          if [ "${#DOCKER_LIST[@]}" -eq 0 ]; then
+            echo "docker_matrix=[]" >> "$GITHUB_OUTPUT"
           else
-            echo "TAGS=$(echo "${{ steps.meta.outputs.tags }}" | tr '\n' ',')" >> $GITHUB_ENV
+            JSON=$(printf '%s\n' "${DOCKER_LIST[@]}" | jq -R . | jq -sc .)
+            echo "docker_matrix=${JSON}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Debug Tags
-        run: |
-          echo "Resolved tags: ${{ env.TAGS }}"
+  backend:
+    name: Backend (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Build and Push Docker image
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: backend
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 backend
+
+      - name: Test (pytest)
+        working-directory: backend
+        run: poetry run python -m pytest
+
+  smt-diff-api:
+    name: SMT Diff API (Python 3.13)
+    needs: changes
+    if: needs.changes.outputs.smt_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: smt-diff-api
+        run: poetry install --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 smt-diff-api
+
+      - name: Test (pytest)
+        working-directory: smt-diff-api
+        run: poetry run python -m pytest
+
+  limboole-diff-api:
+    name: Limboole Diff API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.limboole_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: limboole-diff-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 limboole-diff-api
+
+      - name: Test (pytest)
+        working-directory: limboole-diff-api
+        run: poetry run python -m pytest
+
+  z3-api:
+    name: Z3 API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.z3_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install system Z3 binary
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+
+      - name: Install Poetry & flake8
+        run: pip install "poetry>=2.2,<3" "flake8==7.1.0"
+
+      - name: Install dependencies
+        working-directory: z3-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (flake8)
+        run: flake8 --config=.flake8 z3-api
+
+      - name: Test (pytest)
+        working-directory: z3-api
+        run: poetry run python -m pytest
+
+  frontend:
+    name: Frontend (TypeScript / Vite)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint (ESLint)
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Type-check & build
+        working-directory: frontend
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run build
+
+  docs:
+    name: Docs (MkDocs)
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r docs/requirements.txt
+
+      - name: Build docs (strict)
+        run: |
+          cp CHANGELOG.md docs/CHANGELOG.md
+          mkdocs build --strict
+
+  docker:
+    name: Docker build check (${{ matrix.folder }})
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - backend
+      - smt-diff-api
+      - limboole-diff-api
+      - z3-api
+      - frontend
+      - docs
+    if: |
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      needs.changes.outputs.docker_matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ${{ fromJson(needs.changes.outputs.docker_matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Prepare build args
+        id: build-args
+        run: |
+          if [ "${{ matrix.folder }}" = "frontend" ]; then
+            {
+              echo "args<<EOF"
+              echo "VITE_FMP_API_URL=http://127.0.0.1:8000/api"
+              echo "VITE_FMP_VERSION=ci"
+              echo "VITE_COLLAB_ENABLED=true"
+              echo "VITE_COLLAB_WS_URL=/collab-ws"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Docker image (no push)
         uses: docker/build-push-action@v7
         with:
           context: ./${{ matrix.folder }}
           file: ./${{ matrix.folder }}/Dockerfile
-          tags: ${{ env.TAGS }}
-          labels: |
-            ${{ steps.meta.outputs.labels }}
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Docker image for ${{ matrix.folder }}
-            org.opencontainers.image.licenses=MIT
-          platforms: linux/amd64
-          push: true
-          build-args: |
-            VITE_FMP_API_URL=https://play.formal-methods.net/api
-            VITE_FMP_VERSION=${{ env.VITE_FMP_VERSION }}
-            VITE_COLLAB_ENABLED=true
-            VITE_COLLAB_WS_URL=/collab-ws
-            VITE_GLITCHTIP_DSN=https://c89f6c09662f4671a735b549a990f5b6@glitchtip.formal-methods.net/1
+          push: false
+          cache-from: type=gha,scope=${{ matrix.folder }}
+          cache-to: type=gha,mode=min,scope=${{ matrix.folder }}
+          build-args: ${{ steps.build-args.outputs.args }}
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - backend
+      - smt-diff-api
+      - limboole-diff-api
+      - z3-api
+      - frontend
+      - docs
+      - docker
+    if: always()
+    steps:
+      - name: Verify all required jobs passed or were skipped
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" || "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "One or more CI jobs failed or were cancelled."
+            exit 1
+          fi
+          echo "All applicable CI checks passed."

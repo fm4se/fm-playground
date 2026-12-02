@@ -1,7 +1,7 @@
 import json
 
 from db.db_query import update_metadata_by_permalink
-from db.models import Code, Data, db
+from db.models import Code, Data
 
 
 def test_update_metadata_by_permalink(app, db_session):

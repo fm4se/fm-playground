@@ -6,6 +6,7 @@ from typing import Union
 
 VARIABLE_START: frozenset[str] = frozenset("_.[]$@")
 
+
 class LimbooleSyntaxError(ValueError):
     """A formula that the Limboole binary would reject."""
 

@@ -27,6 +27,7 @@ ANALYSIS_MODES: dict[str, str] = {
     "common-witness": "common",
 }
 
+
 def prettify_error(message: object) -> str:
     text = str(message).strip().replace("\\n", "<br/>").replace("\n", "<br/>")
     return f"<span style='color: red;'>{text}</span>"

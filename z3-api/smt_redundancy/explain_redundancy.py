@@ -205,9 +205,9 @@ def explain_redundancy_marker_quick_explain(
         s.push()
         for marker in markers:
             if marker in inp:
-                s.add(marker == True)
+                s.add(marker == True)  # noqa: E712
             else:
-                s.add(marker == False)
+                s.add(marker == False)  # noqa: E712
 
         res = s.check()
         s.pop()

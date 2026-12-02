@@ -1,18 +1,18 @@
 """Abductive and counterfactual explanations of propositional diff witnesses for two Limboole formulas.
 
-Abductive explanation (AXp, PI-explanation): 
-    A subset-minimal set E of witness literals with base /\\ E |= not compare.  
-    E is a minimal unsatisfiable subset of the witness literals as assumptions for base /\\ compare: 
-    the solver's unsat core, shrunk by deletion.  E is true in the witness, which satisfies base, 
+Abductive explanation (AXp, PI-explanation):
+    A subset-minimal set E of witness literals with base /\\ E |= not compare.
+    E is a minimal unsatisfiable subset of the witness literals as assumptions for base /\\ compare:
+    the solver's unsat core, shrunk by deletion.  E is true in the witness, which satisfies base,
     so base /\\ E is consistent.  Unlike the SMTDiff, an explanation always exists, because the whole witness entails the outcome.
-Coverage: 
-    Further explanations are computed for witnesses outside 
-    E_1 \\/ ... \\/ E_k until base /\\ not compare /\\ not E_1 /\\ ... is unsatisfiable; 
+Coverage:
+    Further explanations are computed for witnesses outside
+    E_1 \\/ ... \\/ E_k until base /\\ not compare /\\ not E_1 /\\ ... is unsatisfiable;
     then base /\\ not compare == base /\\ (E_1 \\/ ... ) (a prime-implicant cover of the difference relative to base).
-Counterfactual (contrastive explanation, CXp): 
-    A model of base /\\ compare (or of compare when the two formulas are disjoint) at minimum Hamming distance from the witness: 
-    partial MaxSAT with the target as hard clauses and one soft unit clause per witness literal.  
-    The flipped variables form a minimum correction set.  
+Counterfactual (contrastive explanation, CXp):
+    A model of base /\\ compare (or of compare when the two formulas are disjoint) at minimum Hamming distance from the witness:
+    partial MaxSAT with the target as hard clauses and one soft unit clause per witness literal.
+    The flipped variables form a minimum correction set.
     AXps and CXps are minimal hitting sets of each other.
 """
 
@@ -26,7 +26,7 @@ from pysat.formula import WCNF
 from pysat.solvers import Solver
 
 from .cnf import Encoder
-from .parser import And, LimbooleSyntaxError, Node, Not, evaluate, parse, to_text, variables
+from .parser import And, LimbooleSyntaxError, Node, evaluate, parse, to_text, variables
 
 Assignment = dict[str, bool]
 

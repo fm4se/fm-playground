@@ -1,9 +1,5 @@
-import re
-
 from utils.helper import get_decls_and_sorts
 from z3 import *
-
-from .minimizer import ddmin, quick_explain
 
 PASS = "GoalNotEntailedByInput"
 FAIL = "GoalEntailedByInput"
@@ -173,7 +169,6 @@ def unsat_core(
 
     for a in assertions:
         if a not in e:
-            sexpr = a.sexpr()
             # Try to find line number
             line_range = None
             if smt2_file:
