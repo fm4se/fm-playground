@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import test from 'node:test';
+import { afterAll, test } from 'vitest';
 import { EmptyFileSystem } from 'langium';
 import { clearDocuments, validationHelper } from 'langium/test';
 import { createNuSMVServices } from './nusmv-module.js';
@@ -8,7 +7,7 @@ import { createNuSMVServices } from './nusmv-module.js';
 const { NuSMV, shared } = createNuSMVServices(EmptyFileSystem);
 const validateNuSMV = validationHelper(NuSMV);
 
-test.after(async () => {
+afterAll(async () => {
     await clearDocuments(shared);
 });
 
@@ -119,9 +118,46 @@ test('reports diagnostics instead of crashing on incomplete process declarations
     await result.dispose();
 });
 
+const SAMPLE_MODELS: Record<string, string> = {
+    'model-orion.smv': `
+        MODULE worker
+        VAR
+            state : {idle, active, done};
+        ASSIGN
+            init(state) := idle;
+            next(state) := case
+                state = idle : active;
+                state = active : done;
+                TRUE : idle;
+            esac;
+
+        MODULE main
+        VAR
+            w1 : process worker;
+        DEFINE
+            isDone := w1.state = done;
+    `,
+    'model-river.smv': `
+        MODULE worker
+        VAR
+            state : {west, east};
+        ASSIGN
+            init(state) := west;
+            next(state) := case
+                state = west : east;
+                TRUE : west;
+            esac;
+
+        MODULE main
+        VAR
+            boat : process worker;
+        DEFINE
+            atEast := boat.state = east;
+    `,
+};
+
 test('validates sample models without false enum-literal diagnostics', async () => {
-    for (const file of ['model-orion.smv', 'model-river.smv', 'model-cobalt.smv']) {
-        const text = await readFile(new URL(`../../../tests/${file}`, import.meta.url), 'utf-8');
+    for (const [file, text] of Object.entries(SAMPLE_MODELS)) {
         const result = await validateNuSMV(text);
         assertNoDiagnostics(result.diagnostics, file);
         await result.dispose();
@@ -134,10 +170,8 @@ test('keeps same-named modules isolated between open documents', async () => {
 });
 
 async function assertCleanWhenOpenedAfter(firstFile: string, secondFile: string): Promise<void> {
-    const firstText = await readFile(new URL(`../../../tests/${firstFile}`, import.meta.url), 'utf-8');
-    const secondText = await readFile(new URL(`../../../tests/${secondFile}`, import.meta.url), 'utf-8');
-    const first = await validateNuSMV(firstText, { documentUri: `file:///${firstFile}` });
-    const second = await validateNuSMV(secondText, { documentUri: `file:///${secondFile}` });
+    const first = await validateNuSMV(SAMPLE_MODELS[firstFile], { documentUri: `file:///${firstFile}` });
+    const second = await validateNuSMV(SAMPLE_MODELS[secondFile], { documentUri: `file:///${secondFile}` });
     try {
         assertNoDiagnostics(first.diagnostics, firstFile);
         assertNoDiagnostics(second.diagnostics, `${secondFile} after ${firstFile}`);

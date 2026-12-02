@@ -15,7 +15,8 @@ def iso_with_offset(value):
     """
     return value.astimezone().isoformat() if value else None
 
-# Suffixes of the diff-editor check types listed with their tool in the history SMTSemDiff. 
+
+# Suffixes of the diff-editor check types listed with their tool in the history SMTSemDiff.
 # SynDiff entries are auto-saved helpers and stay hidden.
 DIFF_CHECK_SUFFIXES = ("SemDiff",)
 
@@ -32,9 +33,7 @@ def code_exists_in_db(code: str):
 
 
 def code_exists_in_db_for_same_check(check: str, code: str):
-    return (
-        db.session.query(Data).filter_by(code=code).filter_by(check_type=check).first()
-    )
+    return db.session.query(Data).filter_by(code=code).filter_by(check_type=check).first()
 
 
 def code_exists_in_db_different_check(code: str):
@@ -45,9 +44,7 @@ def get_id_by_permalink(p: str):
     return db.session.query(Data).filter_by(permalink=p).first()
 
 
-def get_user_history(
-    user_id: int, page: int = 1, per_page: int = 20, check_type: str = None
-):
+def get_user_history(user_id: int, page: int = 1, per_page: int = 20, check_type: str = None):
     """
     Get the user history of a user. The data is sorted by time in descending order.
 
@@ -223,7 +220,7 @@ def get_pinned_history(user_id: int, check_type: str = None):
         .join(Code, Data.code_id == Code.id)
         .join(DataDetails, DataDetails.data_id == Data.id)
         .filter(Data.user_id == user_id)
-        .filter(DataDetails.pinned == True)
+        .filter(DataDetails.pinned.is_(True))
         .order_by(Data.time.desc())
     )
 
@@ -288,7 +285,7 @@ def get_pinned_history_by_session(user_session_id: str, check_type: str = None):
         .join(Code, Data.code_id == Code.id)
         .join(DataDetails, DataDetails.data_id == Data.id)
         .filter(Data.session_id == user_session_id)
-        .filter(DataDetails.pinned == True)
+        .filter(DataDetails.pinned.is_(True))
         .order_by(Data.time.desc())
     )
 
@@ -362,9 +359,7 @@ def get_code_by_data_id(data_id: int):
     )
 
 
-def search_by_query(
-    query, user_id: int = None, check_type: str = None, search_in: str = "all"
-):
+def search_by_query(query, user_id: int = None, check_type: str = None, search_in: str = "all"):
     """
     Search the history of a user by query across different fields.
 
@@ -395,9 +390,7 @@ def search_by_query(
 
     # Build search conditions based on search_in parameter
     if search_in == "code":
-        search_query = search_query.filter(
-            func.lower(Code.code).ilike(func.lower(f"%{query}%"))
-        )
+        search_query = search_query.filter(func.lower(Code.code).ilike(func.lower(f"%{query}%")))
     elif search_in == "title":
         search_query = search_query.filter(
             func.lower(DataDetails.title).ilike(func.lower(f"%{query}%"))
@@ -479,9 +472,7 @@ def search_by_query_and_session(
 
     # Build search conditions based on search_in parameter
     if search_in == "code":
-        search_query = search_query.filter(
-            func.lower(Code.code).ilike(func.lower(f"%{query}%"))
-        )
+        search_query = search_query.filter(func.lower(Code.code).ilike(func.lower(f"%{query}%")))
     elif search_in == "title":
         search_query = search_query.filter(
             func.lower(DataDetails.title).ilike(func.lower(f"%{query}%"))
@@ -603,25 +594,15 @@ def get_metadata_by_permalink(
 ) -> str:
     try:
         query_result = (
-            db.session.query(Data.meta)
-            .filter(Data.permalink == p, Data.check_type == c)
-            .first()
+            db.session.query(Data.meta).filter(Data.permalink == p, Data.check_type == c).first()
         )
         if query_result is None:
-            return json.dumps(
-                {"error": "No result found for the given permalink and check type."}
-            )
+            return json.dumps({"error": "No result found for the given permalink and check type."})
         meta_json_str = query_result[0]
 
         # Check if it's a valid JSON string format
-        if not (
-            meta_json_str
-            and meta_json_str.startswith("{")
-            and meta_json_str.endswith("}")
-        ):
-            return json.dumps(
-                {"error": "No valid JSON string found in the query result."}
-            )
+        if not (meta_json_str and meta_json_str.startswith("{") and meta_json_str.endswith("}")):
+            return json.dumps({"error": "No valid JSON string found in the query result."})
         meta_data = json.loads(meta_json_str)
 
     except json.JSONDecodeError:

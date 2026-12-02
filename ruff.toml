@@ -1,0 +1,45 @@
+# Ruff lint + format config shared by every Python service.
+# Used by pre-commit and by CI; keep the Ruff version in .pre-commit-config.yaml
+# and .github/workflows/ci.yml in sync.
+
+target-version = "py310"
+line-length = 100
+extend-exclude = ["**/migrations/**"]
+
+# Each service directory is its own import root, so its local modules
+# (config, main, routes, ...) are sorted as first-party imports.
+src = [
+    "backend",
+    "dafny-api",
+    "dafny-lsp-proxy",
+    "limboole-api",
+    "limboole-diff-api",
+    "nuxmv-api",
+    "smt-diff-api",
+    "spectra-api",
+    "z3-api",
+]
+
+[lint]
+# pycodestyle errors/warnings, pyflakes, and import sorting (replaces flake8 + isort).
+select = ["E", "W", "F", "I"]
+ignore = [
+    "E402", # module-level import not at top: several entry points adjust sys.path / env first
+    "E501", # line length is the formatter's job
+]
+
+[lint.isort]
+# The backend creates a flask_session/ directory at runtime (session storage). Without this,
+# Ruff would treat the flask_session package as first-party on machines that have run the
+# backend, and sort imports differently than in CI.
+known-third-party = ["flask_session"]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"z3-api/**" = ["F403", "F405"] # z3 is used via `from z3 import *`
+# Vendored copy of the external smt-diff library: lint it, but leave its import order alone.
+"smt-diff-api/smt_diff/vendor/**" = ["I"]
+
+[format]
+# Keep the vendored library byte-identical to upstream so re-syncing stays a clean diff.
+exclude = ["smt-diff-api/smt_diff/vendor/**"]

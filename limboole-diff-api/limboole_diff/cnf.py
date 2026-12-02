@@ -1,10 +1,13 @@
 """Tseitin encoding of Limboole ASTs into CNF over a shared PySAT variable pool.
-Every subformula gets a literal whose value is equivalent to the subformula (full Tseitin, both directions).  
-The definitions alone are satisfiable for any assignment of the input variables, 
+Every subformula gets a literal whose value is equivalent to the subformula (full Tseitin, both directions).
+The definitions alone are satisfiable for any assignment of the input variables,
 so all solvers built from one encoder can receive all definitions and differ only in the root units they assert.
 """
+
 from pysat.formula import IDPool
+
 from .parser import And, Iff, Implies, Node, Not, Or, Var, children
+
 
 class Encoder:
     """Encode formulas over one variable pool; input variables keep their names."""
@@ -37,7 +40,9 @@ class Encoder:
                 continue
             if not expanded:
                 pending.append((node, True))
-                pending.extend((child, False) for child in children(node) if id(child) not in self._literals)
+                pending.extend(
+                    (child, False) for child in children(node) if id(child) not in self._literals
+                )
                 continue
             self._store(node, self._define(node))
         return self._literals[id(root)]
@@ -69,5 +74,10 @@ class Encoder:
         if isinstance(node, Implies):
             self.definitions += [[-out, -lhs, rhs], [out, lhs], [out, -rhs]]
         else:
-            self.definitions += [[-out, -lhs, rhs], [-out, lhs, -rhs], [out, lhs, rhs], [out, -lhs, -rhs]]
+            self.definitions += [
+                [-out, -lhs, rhs],
+                [-out, lhs, -rhs],
+                [out, lhs, rhs],
+                [out, -lhs, -rhs],
+            ]
         return out

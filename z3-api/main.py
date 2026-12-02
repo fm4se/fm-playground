@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from redis_cache import RedisCache
+
 from smt_redundancy.explain_redundancy import (
     explain_redundancy_from_smtlib,
     explain_redundancy_from_smtlib_by_assertion,
@@ -19,7 +20,7 @@ from z3_exec.z3 import check_redundancy_only, execution_queue
 load_dotenv()
 
 API_URL = os.getenv("API_URL")
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = os.getenv("REDIS_URL") or "redis://localhost:6379/0"
 client = redis.Redis.from_url(REDIS_URL)
 cache = RedisCache(redis_client=client)
 
@@ -169,9 +170,7 @@ def explain_redundancy(request: ExplainRedundancyRequest):
                 given_assert,
                 minimal_line_ranges,
                 target_assertion_range,
-            ) = explain_redundancy_from_smtlib(
-                code, request.assertion_line, method="quick_explain"
-            )
+            ) = explain_redundancy_from_smtlib(code, request.assertion_line, method="quick_explain")
         log_to_db(
             request.p,
             json.dumps(
@@ -181,9 +180,7 @@ def explain_redundancy(request: ExplainRedundancyRequest):
                     "minimal_set": [
                         str(expr) for expr in minimal_set
                     ],  # Convert Z3 expressions to strings
-                    "given_assert": str(
-                        given_assert
-                    ),  # Convert Z3 expression to string
+                    "given_assert": str(given_assert),  # Convert Z3 expression to string
                     "minimal_line_ranges": minimal_line_ranges,
                     "target_assertion_range": target_assertion_range,
                 }
@@ -238,15 +235,11 @@ def get_next_model_from_cache(specId: str, p: str):
     try:
         cache_info = get_cache_info(specId)
         if cache_info is None:
-            raise HTTPException(
-                status_code=404, detail=f"Cache not found or expired: {specId}"
-            )
+            raise HTTPException(status_code=404, detail=f"Cache not found or expired: {specId}")
         next_model = get_next_model(specId)
 
         if next_model is None:
-            raise HTTPException(
-                status_code=404, detail="No more models or cache exhausted"
-            )
+            raise HTTPException(status_code=404, detail="No more models or cache exhausted")
         return {
             "specId": specId,
             "next_model": next_model,
@@ -255,6 +248,4 @@ def get_next_model_from_cache(specId: str, p: str):
         raise
     except Exception as e:
         log_to_db(p, json.dumps({"error": str(e)}))
-        raise HTTPException(
-            status_code=500, detail=f"Error retrieving next witness: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error retrieving next witness: {str(e)}")

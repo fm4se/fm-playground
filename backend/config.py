@@ -14,6 +14,7 @@ load_dotenv()
 app = Flask(__name__)
 
 # ------------------ Logging ------------------
+os.makedirs("logs", exist_ok=True)
 app.logger.setLevel(logging.INFO)
 log_handler = TimedRotatingFileHandler(
     "logs/app.log", when="midnight", interval=1, backupCount=30
@@ -39,9 +40,7 @@ app.secret_key = os.getenv("APP_SECRET_KEY")
 
 # Session cookie settings tuned for local dev and containerized deployments.
 # You can override these via environment variables when running behind a reverse proxy/HTTPS.
-app.config.setdefault(
-    "SESSION_COOKIE_NAME", os.getenv("SESSION_COOKIE_NAME", "fmp_session")
-)
+app.config.setdefault("SESSION_COOKIE_NAME", os.getenv("SESSION_COOKIE_NAME", "fmp_session"))
 app.config.setdefault(
     "SESSION_COOKIE_SAMESITE",
     os.getenv(
@@ -50,16 +49,13 @@ app.config.setdefault(
 )
 app.config.setdefault(
     "SESSION_COOKIE_SECURE",
-    os.getenv("SESSION_COOKIE_SECURE", "false").lower()
-    == "true",  # must be true if SAMESITE=None
+    os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true",  # must be true if SAMESITE=None
 )
 app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
 
 # Flask-Session: ensure server-side session storage directory exists when using filesystem backend
 app.config.setdefault("SESSION_TYPE", os.getenv("SESSION_TYPE", "filesystem"))
-session_dir = os.getenv("SESSION_FILE_DIR") or os.path.join(
-    os.getcwd(), "flask_session"
-)
+session_dir = os.getenv("SESSION_FILE_DIR") or os.path.join(os.getcwd(), "flask_session")
 os.makedirs(session_dir, exist_ok=True)
 app.config.setdefault("SESSION_FILE_DIR", session_dir)
 app.config.setdefault("SESSION_PERMANENT", True)
@@ -69,7 +65,10 @@ app.config.setdefault(
 # ------------------ Session/Cookie Config ------------------
 
 # ------------------ App Config ------------------
-if os.getenv("FLASK_ENV") == "development":
+if os.getenv("SQLALCHEMY_DATABASE_URI"):
+    app.config["DEBUG"] = os.getenv("FLASK_ENV") == "development"
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("SQLALCHEMY_DATABASE_URI")
+elif os.getenv("FLASK_ENV") == "development":
     app.config["DEBUG"] = True
     use_sqlite = os.getenv("USE_SQLITE", "false").lower() == "true"
     if use_sqlite:
@@ -87,9 +86,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["CACHE_TYPE"] = "SimpleCache"
 app.config["GOOGLE_CLIENT_ID"] = os.getenv("GOOGLE_CLIENT_ID", None)
 app.config["GOOGLE_CLIENT_SECRET"] = os.getenv("GOOGLE_CLIENT_SECRET", None)
-app.config["GOOGLE_DISCOVERY_URL"] = (
-    "https://accounts.google.com/.well-known/openid-configuration"
-)
+app.config["GOOGLE_DISCOVERY_URL"] = "https://accounts.google.com/.well-known/openid-configuration"
 app.json.compact = False
 # ------------------ App Config ------------------
 

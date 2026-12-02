@@ -2,6 +2,7 @@ import os
 import time
 
 import pytest
+
 from smt_diff_api.analysis import analyze_scripts
 from smt_diff_api.config import Settings
 from smt_diff_api.runner import AnalysisError, AnalysisTimeout, ScriptFailure, run_with_timeout
@@ -35,8 +36,14 @@ def test_crashed_worker():
 def test_script_error_is_reported_with_version():
     with pytest.raises(ScriptFailure) as error:
         run_with_timeout(
-            analyze_scripts, 30, previous="(assert", current="(assert true)",
-            matching="align", encoding="direct", explain=False, solver_timeout_ms=1000,
+            analyze_scripts,
+            30,
+            previous="(assert",
+            current="(assert true)",
+            matching="align",
+            encoding="direct",
+            explain=False,
+            solver_timeout_ms=1000,
         )
     assert error.value.version == "A"
 

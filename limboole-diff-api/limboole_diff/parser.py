@@ -1,10 +1,10 @@
-"""Parse Limboole formulas into a small AST. The grammar and the scanner follow the Limboole binary
-"""
+"""Parse Limboole formulas into a small AST. The grammar and the scanner follow the Limboole binary"""
 
 from dataclasses import dataclass
 from typing import Union
 
 VARIABLE_START: frozenset[str] = frozenset("_.[]$@")
+
 
 class LimbooleSyntaxError(ValueError):
     """A formula that the Limboole binary would reject."""
@@ -60,7 +60,9 @@ class _Token:
 
 
 def _is_variable_char(char: str, first: bool) -> bool:
-    return char.isascii() and (char.isalnum() or char in VARIABLE_START or (not first and char == "-"))
+    return char.isascii() and (
+        char.isalnum() or char in VARIABLE_START or (not first and char == "-")
+    )
 
 
 def tokenize(text: str) -> list[_Token]:
@@ -116,7 +118,9 @@ def tokenize(text: str) -> list[_Token]:
                 end += 1
             name = text[position:end]
             if name.endswith("-"):
-                raise LimbooleSyntaxError(f"variable '{name}' ends with '-'", start_line, start_column)
+                raise LimbooleSyntaxError(
+                    f"variable '{name}' ends with '-'", start_line, start_column
+                )
             tokens.append(_Token("var", name, start_line, start_column))
             advance(end - position)
         else:
@@ -136,7 +140,9 @@ class _Parser:
 
     def error(self, expected: str) -> LimbooleSyntaxError:
         token = self.token
-        return LimbooleSyntaxError(f"parse error at '{token.text}' expected {expected}", token.line, token.column)
+        return LimbooleSyntaxError(
+            f"parse error at '{token.text}' expected {expected}", token.line, token.column
+        )
 
     def accept(self, kind: str) -> bool:
         if self.token.kind == kind:

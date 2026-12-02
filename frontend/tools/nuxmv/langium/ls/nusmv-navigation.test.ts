@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { afterEach, test } from 'vitest';
 import { EmptyFileSystem } from 'langium';
 import { clearDocuments, parseDocument, replaceIndices, textDocumentPositionParams } from 'langium/test';
 import type { LocationLink } from 'vscode-languageserver';
@@ -7,7 +7,7 @@ import { createNuSMVServices } from './nusmv-module.js';
 
 const { NuSMV, shared } = createNuSMVServices(EmptyFileSystem);
 
-test.afterEach(async () => {
+afterEach(async () => {
     await clearDocuments(shared);
 });
 

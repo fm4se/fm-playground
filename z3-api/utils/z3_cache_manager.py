@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Generator, Optional
 
-from z3 import AstVector, ModelRef
+from z3 import ModelRef
 
 
 class Z3Cache:
@@ -38,7 +38,7 @@ class Z3Cache:
         except StopIteration:
             self.exhausted = True
             return None
-        except Exception as e:
+        except Exception:
             self.exhausted = True
             return None
 
@@ -50,9 +50,7 @@ class Z3Cache:
             "last_accessed": self.last_accessed.isoformat(),
             "ttl_seconds": self.ttl_seconds,
             "exhausted": self.exhausted,
-            "expires_at": (
-                self.last_accessed + timedelta(seconds=self.ttl_seconds)
-            ).isoformat(),
+            "expires_at": (self.last_accessed + timedelta(seconds=self.ttl_seconds)).isoformat(),
         }
 
 

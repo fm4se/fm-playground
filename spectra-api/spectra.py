@@ -111,9 +111,7 @@ def run_spectra(code: str, check: str) -> str:
             tmp_file.name,
         ]
     try:
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=float(TIMEOUT)
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=float(TIMEOUT))
         os.remove(tmp_file.name)
         if result.returncode != 0:
             return prettify_error(result.stderr)
@@ -136,6 +134,7 @@ def prettify_output(stdout: str):
         for r in res:
             output += f"Error: {r}\n"
         return f"<i style='color: red;'>{output}\n</i>"
+    return stdout
 
 
 def prettify_error(stderr: str):

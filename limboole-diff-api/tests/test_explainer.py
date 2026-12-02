@@ -1,5 +1,6 @@
 import itertools
 import random
+
 import pytest
 
 from limboole_diff.explainer import DiffExplainer, WitnessError, explain_witness
@@ -25,7 +26,11 @@ def random_pairs(seed: int, count: int):
     while produced < count:
         base, compare = random_formula(rng, NAMES, 3), random_formula(rng, NAMES, 3)
         explainer = DiffExplainer(base, compare)
-        witnesses = [w for w in assignments(explainer.names) if evaluate(base, w) and not evaluate(compare, w)]
+        witnesses = [
+            w
+            for w in assignments(explainer.names)
+            if evaluate(base, w) and not evaluate(compare, w)
+        ]
         if witnesses:
             produced += 1
             yield explainer, witnesses
@@ -40,13 +45,15 @@ def test_abduction_is_sound_and_subset_minimal() -> None:
 
         def entails(literals) -> bool:
             return not any(
-                evaluate(explainer.base, w) and evaluate(explainer.compare, w) and holds(literals, w)
+                evaluate(explainer.base, w)
+                and evaluate(explainer.compare, w)
+                and holds(literals, w)
                 for w in assignments(explainer.names)
             )
 
         assert entails(result.literals)
         for index in range(len(result.literals)):
-            assert not entails(result.literals[:index] + result.literals[index + 1:])
+            assert not entails(result.literals[:index] + result.literals[index + 1 :])
 
 
 def test_complete_coverage_characterizes_the_region() -> None:
@@ -55,7 +62,9 @@ def test_complete_coverage_characterizes_the_region() -> None:
         assert coverage.coverage == "complete"
         for w in assignments(explainer.names):
             in_region = evaluate(explainer.base, w) and not evaluate(explainer.compare, w)
-            covered = evaluate(explainer.base, w) and any(holds(g.literals, w) for g in coverage.generalizations)
+            covered = evaluate(explainer.base, w) and any(
+                holds(g.literals, w) for g in coverage.generalizations
+            )
             assert in_region == covered
 
 
@@ -66,7 +75,9 @@ def test_coverage_limit() -> None:
     limited = explainer.cover(witness, max_generalizations=1)
     assert limited.coverage == "limit-reached"
     assert len(limited.generalizations) == 1
-    assert limited.uncovered is not None and not holds(limited.generalizations[0].literals, limited.uncovered)
+    assert limited.uncovered is not None and not holds(
+        limited.generalizations[0].literals, limited.uncovered
+    )
     full = explainer.cover(witness)
     assert full.coverage == "complete"
     assert sorted(str(g.literals[0]) for g in full.generalizations) == ["!a", "!b"]
@@ -76,7 +87,11 @@ def test_counterfactual_is_optimal() -> None:
     for explainer, witnesses in random_pairs(3, 40):
         witness = witnesses[-1]
         result = explainer.counterfactual(witness)
-        both = [w for w in assignments(explainer.names) if evaluate(explainer.base, w) and evaluate(explainer.compare, w)]
+        both = [
+            w
+            for w in assignments(explainer.names)
+            if evaluate(explainer.base, w) and evaluate(explainer.compare, w)
+        ]
         compare = [w for w in assignments(explainer.names) if evaluate(explainer.compare, w)]
         targets = both or compare
         if not targets:
@@ -115,7 +130,9 @@ def test_disjoint_formulas_have_the_empty_explanation() -> None:
     result = explainer.abduce({"a": True, "b": True})
     assert result.literals == ()
     counterfactual = explainer.counterfactual({"a": True, "b": True})
-    assert counterfactual.target == "compare" and [c.symbol for c in counterfactual.changes] == ["a"]
+    assert counterfactual.target == "compare" and [c.symbol for c in counterfactual.changes] == [
+        "a"
+    ]
 
 
 def test_check_witness() -> None:
@@ -144,6 +161,17 @@ def test_explain_witness_payload() -> None:
 
 
 def test_explain_witness_errors() -> None:
-    assert explain_witness("a &", "a", "not-current-but-previous", {"a": True})["error"]["script"] == "previous"
-    assert explain_witness("a", "b", "not-current-but-previous", {"a": True, "b": True})["error"]["code"] == "invalid_witness"
-    assert explain_witness("a", "b", "common-witness", {"a": True, "b": True})["error"]["code"] == "invalid_mode"
+    assert (
+        explain_witness("a &", "a", "not-current-but-previous", {"a": True})["error"]["script"]
+        == "previous"
+    )
+    assert (
+        explain_witness("a", "b", "not-current-but-previous", {"a": True, "b": True})["error"][
+            "code"
+        ]
+        == "invalid_witness"
+    )
+    assert (
+        explain_witness("a", "b", "common-witness", {"a": True, "b": True})["error"]["code"]
+        == "invalid_mode"
+    )

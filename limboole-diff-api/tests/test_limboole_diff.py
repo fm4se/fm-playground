@@ -78,7 +78,7 @@ def test_common_filtered():
     f2 = "a & b & c"
     filter = "!a"
     specId, witness = common_witness(f1, f2, filter)
-    assert "UNSATISFIABLE" in witness
+    assert witness is None
     specId, witness = common_witness(f1, f2)
     assert "a = 1" in witness
 
@@ -88,7 +88,7 @@ def test_get_variables_from_formula():
 
     formula = "a & b | c -> d <-> !e"
     variables = get_variables_from_formula(formula)
-    expected_vars = ["a", "b", "c", "d", "e"]
+    expected_vars = {"a", "b", "c", "d", "e"}
     assert variables == expected_vars
 
 
@@ -106,14 +106,14 @@ def test_prettify_result():
     pretty = prettify_result(f1, f2, result)
     assert "a = 1" in pretty
     assert "b = 1" in pretty
-    assert "c = 0" not in pretty
-    assert "d = 1" not in pretty
+    assert "<span style='color: green;'>c = 0</span>" in pretty
+    assert "<span style='color: red;'>d = 1</span>" in pretty
 
 
 def test_get_next_witness():
     f1 = "a | b | d"
     f2 = "a | b | c"
-    specId, witness = store_witness(f1, f2, mode="common")
+    specId, witness = store_witness(f1, f2, analysis="common-witness")
     next_witness = get_next_witness(specId)
     assert next_witness is not None
 

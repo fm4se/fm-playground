@@ -1,5 +1,4 @@
 from smt_redundancy.explain_redundancy import find_assertion_line_ranges
-from z3 import *
 
 
 def test_space_in_assert():

@@ -4,6 +4,7 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
 from smt_diff import Relation, ScriptError
 from smt_diff_api import analysis as workers
 from smt_diff_api import backend, legacy
@@ -73,7 +74,9 @@ def resolve_scripts(source: ScriptSource) -> tuple[str, str]:
         return source.previous, source.current
     if source.check and source.p:
         return backend.fetch_scripts(source.check, source.p)
-    raise HTTPException(status_code=422, detail="Provide either 'previous' and 'current', or 'check' and 'p'")
+    raise HTTPException(
+        status_code=422, detail="Provide either 'previous' and 'current', or 'check' and 'p'"
+    )
 
 
 def error_detail(code: str, message: str, script: str | None = None) -> dict[str, Any]:
@@ -83,7 +86,9 @@ def error_detail(code: str, message: str, script: str | None = None) -> dict[str
 
 
 def script_error_detail(message: str, version: str | None) -> dict[str, Any]:
-    return error_detail("parse_error", message.removeprefix(f"version {version}: "), SIDES.get(version or ""))
+    return error_detail(
+        "parse_error", message.removeprefix(f"version {version}: "), SIDES.get(version or "")
+    )
 
 
 # --------------------------------------------------
@@ -108,9 +113,14 @@ def analyze(request: AnalyzeRequest):
     timeout_s = settings.request_timeout(request.timeout_s)
     try:
         result = run_with_timeout(
-            workers.analyze_scripts, timeout_s,
-            previous=previous, current=current, matching=request.matching, encoding=request.encoding,
-            explain=request.explain, solver_timeout_ms=solver_timeout_ms,
+            workers.analyze_scripts,
+            timeout_s,
+            previous=previous,
+            current=current,
+            matching=request.matching,
+            encoding=request.encoding,
+            explain=request.explain,
+            solver_timeout_ms=solver_timeout_ms,
         )
     except ScriptFailure as error:
         raise HTTPException(status_code=400, detail=script_error_detail(str(error), error.version))
@@ -118,9 +128,16 @@ def analyze(request: AnalyzeRequest):
         backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Analyze", "error": "timeout"}))
         raise HTTPException(status_code=504, detail=error_detail("timeout", str(error)))
     except AnalysisError as error:
-        backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Analyze", "error": str(error)}))
-        raise HTTPException(status_code=500, detail=error_detail("internal_error", f"Error analyzing scripts: {error}"))
-    backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Analyze", "equivalent": result["equivalent"]}))
+        backend.log_to_db(
+            request.p, json.dumps({"tool": "SMTSemDiff-Analyze", "error": str(error)})
+        )
+        raise HTTPException(
+            status_code=500,
+            detail=error_detail("internal_error", f"Error analyzing scripts: {error}"),
+        )
+    backend.log_to_db(
+        request.p, json.dumps({"tool": "SMTSemDiff-Analyze", "equivalent": result["equivalent"]})
+    )
     result["limits"] = {"solver_timeout_ms": solver_timeout_ms, "timeout_s": timeout_s}
     return result
 
@@ -132,8 +149,13 @@ def start_witnesses(request: WitnessRequest):
     previous, current = resolve_scripts(request)
     try:
         stream = open_stream(
-            previous, current, request.mode, pair=request.pair, matching=request.matching,
-            filter=request.filter, solver_timeout_ms=settings.solver_timeout(request.solver_timeout_ms),
+            previous,
+            current,
+            request.mode,
+            pair=request.pair,
+            matching=request.matching,
+            filter=request.filter,
+            solver_timeout_ms=settings.solver_timeout(request.solver_timeout_ms),
         )
         model = stream.next()
     except ScriptError as error:
@@ -142,8 +164,15 @@ def start_witnesses(request: WitnessRequest):
         raise HTTPException(status_code=400, detail=error_detail("filter_error", str(error)))
     except InvalidPair as error:
         raise HTTPException(status_code=404, detail=error_detail("invalid_pair", str(error)))
-    spec_id = cache.create(stream, kind="witnesses", ttl_seconds=settings.cache_ttl_s) if model is not None else None
-    backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Witness", "mode": request.mode, "specId": spec_id}))
+    spec_id = (
+        cache.create(stream, kind="witnesses", ttl_seconds=settings.cache_ttl_s)
+        if model is not None
+        else None
+    )
+    backend.log_to_db(
+        request.p,
+        json.dumps({"tool": "SMTSemDiff-Witness", "mode": request.mode, "specId": spec_id}),
+    )
     return {
         "specId": spec_id,
         "mode": request.mode,
@@ -162,7 +191,10 @@ def next_witness(spec_id: str, p: str | None = None):
 
     entry = cache.get(spec_id)
     if entry is None or entry.kind != "witnesses":
-        raise HTTPException(status_code=404, detail=error_detail("not_found", f"Cache not found or expired: {spec_id}"))
+        raise HTTPException(
+            status_code=404,
+            detail=error_detail("not_found", f"Cache not found or expired: {spec_id}"),
+        )
     stream: WitnessStream = entry.value
     with entry.lock:
         model = stream.next()
@@ -172,10 +204,20 @@ def next_witness(spec_id: str, p: str | None = None):
     else:
         status = "sat"
     backend.log_to_db(p, json.dumps({"tool": "SMTSemDiff-Next", "specId": spec_id}))
-    return {"specId": spec_id, "status": status, "reason_unknown": stream.reason_unknown, "witness": witness_to_dict(stream, model)}
+    return {
+        "specId": spec_id,
+        "status": status,
+        "reason_unknown": stream.reason_unknown,
+        "witness": witness_to_dict(stream, model),
+    }
 
 
-_EXPLAIN_ERROR_STATUS = {"invalid_mode": 400, "filter_error": 400, "invalid_pair": 404, "witness_not_found": 404}
+_EXPLAIN_ERROR_STATUS = {
+    "invalid_mode": 400,
+    "filter_error": 400,
+    "invalid_pair": 404,
+    "witness_not_found": 404,
+}
 
 
 @app.post("/explain")
@@ -191,38 +233,79 @@ def explain(request: ExplainRequest):
     timeout_s = settings.request_timeout(request.timeout_s)
     try:
         result = run_with_timeout(
-            workers.explain_witness, timeout_s,
-            previous=previous, current=current, mode=request.mode, pair=request.pair, matching=request.matching,
-            filter=request.filter, witness=request.witness, solver_timeout_ms=solver_timeout_ms,
+            workers.explain_witness,
+            timeout_s,
+            previous=previous,
+            current=current,
+            mode=request.mode,
+            pair=request.pair,
+            matching=request.matching,
+            filter=request.filter,
+            witness=request.witness,
+            solver_timeout_ms=solver_timeout_ms,
         )
     except ScriptFailure as error:
         raise HTTPException(status_code=400, detail=script_error_detail(str(error), error.version))
     except AnalysisTimeout as error:
-        backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Explain", "mode": request.mode, "error": "timeout"}))
+        backend.log_to_db(
+            request.p,
+            json.dumps({"tool": "SMTSemDiff-Explain", "mode": request.mode, "error": "timeout"}),
+        )
         raise HTTPException(status_code=504, detail=error_detail("timeout", str(error)))
     except AnalysisError as error:
-        raise HTTPException(status_code=500, detail=error_detail("internal_error", f"Error explaining witness: {error}"))
+        raise HTTPException(
+            status_code=500,
+            detail=error_detail("internal_error", f"Error explaining witness: {error}"),
+        )
     if "error" in result:
-        raise HTTPException(status_code=_EXPLAIN_ERROR_STATUS.get(result["error"]["code"], 400), detail=result["error"])
-    backend.log_to_db(request.p, json.dumps({"tool": "SMTSemDiff-Explain", "mode": request.mode, "witness": request.witness}))
+        raise HTTPException(
+            status_code=_EXPLAIN_ERROR_STATUS.get(result["error"]["code"], 400),
+            detail=result["error"],
+        )
+    backend.log_to_db(
+        request.p,
+        json.dumps(
+            {"tool": "SMTSemDiff-Explain", "mode": request.mode, "witness": request.witness}
+        ),
+    )
     result["limits"] = {"solver_timeout_ms": solver_timeout_ms, "timeout_s": timeout_s}
     return result
 
 
 # ---------------- Legacy endpoints (each script reduced to its last query) ----------------
 
-_ERROR_STATUS = {"parse_error": 400, "filter_error": 400, "invalid_analysis": 400, "invalid_pair": 400, "internal_error": 500}
+_ERROR_STATUS = {
+    "parse_error": 400,
+    "filter_error": 400,
+    "invalid_analysis": 400,
+    "invalid_pair": 400,
+    "internal_error": 500,
+}
 
 
-def _semantic_relation(previous: str, current: str, p: str, format: OutputFormat, solver_timeout_ms: int | None, timeout_s: int | None):
+def _semantic_relation(
+    previous: str,
+    current: str,
+    p: str,
+    format: OutputFormat,
+    solver_timeout_ms: int | None,
+    timeout_s: int | None,
+):
     limit = settings.request_timeout(timeout_s)
     try:
-        relation = Relation(run_with_timeout(
-            workers.semantic_relation, limit,
-            previous=previous, current=current, solver_timeout_ms=settings.solver_timeout(solver_timeout_ms),
-        ))
+        relation = Relation(
+            run_with_timeout(
+                workers.semantic_relation,
+                limit,
+                previous=previous,
+                current=current,
+                solver_timeout_ms=settings.solver_timeout(solver_timeout_ms),
+            )
+        )
     except AnalysisTimeout:
-        detail = error_detail("timeout", f"Semantic relation computation timed out after {limit} seconds")
+        detail = error_detail(
+            "timeout", f"Semantic relation computation timed out after {limit} seconds"
+        )
     except ScriptFailure as error:
         detail = script_error_detail(str(error), error.version)
     except AnalysisError as error:
@@ -232,12 +315,21 @@ def _semantic_relation(previous: str, current: str, p: str, format: OutputFormat
     backend.log_to_db(p, json.dumps({"tool": "SMTSemDiff-Run", "analysis": "semantic-relation"}))
     if format == "json":
         if detail is not None:
-            raise HTTPException(status_code={"timeout": 504, "parse_error": 400}.get(detail["code"], 500), detail=detail)
-        message = "The solver could not decide the relation (possibly timed out)." if relation is Relation.UNKNOWN else legacy.RELATION_MESSAGES[relation]
+            raise HTTPException(
+                status_code={"timeout": 504, "parse_error": 400}.get(detail["code"], 500),
+                detail=detail,
+            )
+        message = (
+            "The solver could not decide the relation (possibly timed out)."
+            if relation is Relation.UNKNOWN
+            else legacy.RELATION_MESSAGES[relation]
+        )
         return {"analysis": "semantic-relation", "relation": relation.value, "message": message}
     if detail is not None:
         prefix = "" if detail["code"] == "timeout" else "Error computing semantic relation: "
-        return SmtDiffResponse(specId="semantic-relation", witness=legacy.prettify_error(prefix + detail["message"]))
+        return SmtDiffResponse(
+            specId="semantic-relation", witness=legacy.prettify_error(prefix + detail["message"])
+        )
     return SmtDiffResponse(specId="semantic-relation", witness=legacy.RELATION_MESSAGES[relation])
 
 
@@ -260,26 +352,54 @@ def run_smt_diff(
     try:
         previous_spec, current_spec = backend.fetch_scripts(check, p)
         if analysis == "semantic-relation":
-            return _semantic_relation(previous_spec, current_spec, p, format, solver_timeout_ms, timeout_s)
+            return _semantic_relation(
+                previous_spec, current_spec, p, format, solver_timeout_ms, timeout_s
+            )
         if analysis not in legacy.ANALYSIS_MODES:
             message = f"Invalid mode: {analysis}. Supported modes: {', '.join([*legacy.ANALYSIS_MODES, 'semantic-relation'])}"
-            raise HTTPException(status_code=400, detail=error_detail("invalid_analysis", message) if format == "json" else message)
-        specId = legacy.store_witness(previous_spec, current_spec, analysis=analysis, filter=filter, solver_timeout_ms=solver_timeout_ms)
+            raise HTTPException(
+                status_code=400,
+                detail=error_detail("invalid_analysis", message) if format == "json" else message,
+            )
+        specId = legacy.store_witness(
+            previous_spec,
+            current_spec,
+            analysis=analysis,
+            filter=filter,
+            solver_timeout_ms=solver_timeout_ms,
+        )
         step = legacy.next_step(specId)
         if step is None:
             raise HTTPException(status_code=500, detail="Witness cache entry vanished")
-        backend.log_to_db(p, json.dumps({"tool": "SMTSemDiff-Run", "analysis": analysis, "specId": specId, "status": step.status}))
+        backend.log_to_db(
+            p,
+            json.dumps(
+                {
+                    "tool": "SMTSemDiff-Run",
+                    "analysis": analysis,
+                    "specId": specId,
+                    "status": step.status,
+                }
+            ),
+        )
         if format == "json":
             if step.error is not None:
-                raise HTTPException(status_code=_ERROR_STATUS.get(step.error.code, 500), detail=step.error.to_dict())
+                raise HTTPException(
+                    status_code=_ERROR_STATUS.get(step.error.code, 500), detail=step.error.to_dict()
+                )
             return {"analysis": analysis, **legacy.render_json(specId, step)}
         return SmtDiffResponse(specId=specId, witness=legacy.render_html(step))
     except HTTPException:
         raise
     except Exception as e:
-        backend.log_to_db(p, json.dumps({"tool": "SMTSemDiff-Run", "analysis": analysis, "error": str(e)}))
+        backend.log_to_db(
+            p, json.dumps({"tool": "SMTSemDiff-Run", "analysis": analysis, "error": str(e)})
+        )
         message = f"Error starting enumeration: {str(e)}"
-        raise HTTPException(status_code=500, detail=error_detail("internal_error", message) if format == "json" else message)
+        raise HTTPException(
+            status_code=500,
+            detail=error_detail("internal_error", message) if format == "json" else message,
+        )
 
 
 @app.get("/next/{specId}", response_model=None)
@@ -293,11 +413,16 @@ def get_next_witness(specId: str, p: str, format: OutputFormat = "html"):
     step = legacy.next_step(specId)
     if step is None:
         message = f"Cache not found or expired: {specId}"
-        raise HTTPException(status_code=404, detail=error_detail("not_found", message) if format == "json" else message)
+        raise HTTPException(
+            status_code=404,
+            detail=error_detail("not_found", message) if format == "json" else message,
+        )
     backend.log_to_db(p, json.dumps({"tool": "SMTSemDiff-Next", "specId": specId}))
     if format == "json":
         if step.error is not None:
-            raise HTTPException(status_code=_ERROR_STATUS.get(step.error.code, 500), detail=step.error.to_dict())
+            raise HTTPException(
+                status_code=_ERROR_STATUS.get(step.error.code, 500), detail=step.error.to_dict()
+            )
         return legacy.render_json(specId, step)
     witness = legacy.render_html(step)
     if witness is None:

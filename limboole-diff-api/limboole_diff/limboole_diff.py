@@ -17,9 +17,7 @@ def get_variables_from_formula(formula: str) -> set:
     operators = {"->", "<-", "<->", "|", "&", "!"}
     tokens = re.split(r"\s+|(\W)", formula)
     variables = [
-        token
-        for token in tokens
-        if token and token not in operators and not re.match(r"\W", token)
+        token for token in tokens if token and token not in operators and not re.match(r"\W", token)
     ]
     return set(variables)
 
@@ -42,13 +40,9 @@ def prettify_result(f1: str, f2: str, result: str) -> str:
                 if var in common_vars:
                     assignments.append(f"{var} = {val}")
                 elif var in previous_vars:
-                    assignments.append(
-                        f"<span style='color: red;'>{var} = {val}</span>"
-                    )
+                    assignments.append(f"<span style='color: red;'>{var} = {val}</span>")
                 elif var in current_vars:
-                    assignments.append(
-                        f"<span style='color: green;'>{var} = {val}</span>"
-                    )
+                    assignments.append(f"<span style='color: green;'>{var} = {val}</span>")
             else:
                 assignments.append(line)
         return "\n".join(assignments)

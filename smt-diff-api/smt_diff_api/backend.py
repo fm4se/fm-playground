@@ -14,7 +14,9 @@ _TIMEOUT_S = 30
 def get_code_by_permalink(check: str, p: str) -> str | None:
     try:
         if check == "SMTSemDiff" or check == "SMT":
-            res = requests.get(f"{settings.api_url}api/permalink/?check={check}&p={p}", timeout=_TIMEOUT_S)
+            res = requests.get(
+                f"{settings.api_url}api/permalink/?check={check}&p={p}", timeout=_TIMEOUT_S
+            )
             return res.json().get("code")
     except Exception:
         raise HTTPException(status_code=404, detail="Permalink not found")
@@ -24,7 +26,9 @@ def get_code_by_permalink(check: str, p: str) -> str | None:
 def get_metadata_by_permalink(check: str, p: str) -> Any:
     try:
         if check == "SMTSemDiff":
-            res = requests.get(f"{settings.api_url}api/metadata?check={check}&p={p}", timeout=_TIMEOUT_S)
+            res = requests.get(
+                f"{settings.api_url}api/metadata?check={check}&p={p}", timeout=_TIMEOUT_S
+            )
             return res.json()
     except Exception:
         raise HTTPException(status_code=404, detail="Permalink not found")

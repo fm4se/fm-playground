@@ -112,9 +112,9 @@ def common_logic(logic1, logic2, contains=z3_contains):
         return None  # no overlap
 
     # pick the most specific one (not contained in any other in 'common')
-    def is_most_specific(l):
+    def is_most_specific(logic):
         return not any(
-            l in get_supersets(other, contains) for other in common if other != l
+            logic in get_supersets(other, contains) for other in common if other != logic
         )
 
-    return [l for l in common if is_most_specific(l)][0]
+    return [logic for logic in common if is_most_specific(logic)][0]

@@ -1,12 +1,13 @@
 import os
 
-from config import app, db
-from db.models import User
 from flask_caching import Cache
 from flask_compress import Compress
 from flask_cors import CORS
 from flask_login import LoginManager
 from flask_session import Session
+
+from config import app, db
+from db.models import User
 from routes.authentication import authentication
 from routes.playground import routes
 

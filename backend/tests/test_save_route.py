@@ -1,6 +1,7 @@
 import json
 
 import pytest
+
 from db.models import Data
 
 
@@ -9,6 +10,7 @@ def save_client(app, tmp_path):
     """Test client with the playground routes and a server-side session (save() reads session.sid)."""
     from flask_login import LoginManager
     from flask_session import Session
+
     from routes.playground import routes
 
     app.config["SESSION_TYPE"] = "filesystem"

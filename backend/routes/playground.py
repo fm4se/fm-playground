@@ -7,6 +7,8 @@ import time  # noqa: E402
 from datetime import datetime  # noqa: E402
 
 import pytz  # noqa: E402
+from flask import Blueprint, jsonify, make_response, request, session  # noqa: E402
+
 from config import app, limiter  # noqa: E402
 from db.db_query import (  # noqa: E402
     code_exists_in_db,
@@ -27,7 +29,6 @@ from db.db_query import (  # noqa: E402
     update_user_history_by_id,
 )
 from db.models import Code, Data, DataDetails, db  # noqa: E402
-from flask import Blueprint, jsonify, make_response, request, session  # noqa: E402
 from utils.logging_utils import (  # noqa: E402
     generate_after_request_log,
     generate_before_request_log,
@@ -138,8 +139,7 @@ def save():
     # "id" lets the frontend refer to this entry (e.g. as the left side of a comparison)
     # without looking it up again by permalink.
     response = make_response(
-        jsonify({"check": check_type, "permalink": permalink, "id": new_data.id}),
-        200,
+        jsonify({"check": check_type, "permalink": permalink, "id": new_data.id}), 200
     )
     return response
 
@@ -147,11 +147,7 @@ def save():
 @routes.route("/api/permalink/", methods=["GET"])
 def get_code():
     p = request.args.get("p")
-    code_data = (
-        Code.query.join(Data, Data.code_id == Code.id)
-        .filter_by(permalink=p)
-        .first_or_404()
-    )
+    code_data = Code.query.join(Data, Data.code_id == Code.id).filter_by(permalink=p).first_or_404()
     data_id = Data.query.filter_by(permalink=p).first().id
     response = make_response(
         jsonify({"code": code_data.code, "code_id": code_data.id, "data_id": data_id}),
@@ -173,7 +169,9 @@ def get_history():
             data, has_more_data = get_user_history_by_session(
                 user_session_id, page=page, per_page=per_page, check_type=check_type
             )
-            data = [d for d in data if not d.get("check", "").endswith("SynDiff")] # We don't want to show Syntactic Diff entries in the history
+            data = [
+                d for d in data if not d.get("check", "").endswith("SynDiff")
+            ]  # We don't want to show Syntactic Diff entries in the history
             return jsonify({"history": data, "has_more_data": has_more_data})
         return jsonify({"result": "fail", "message": ERROR_LOGGEDIN_MESSAGE}, 401)
 
@@ -260,9 +258,7 @@ def search():
             return jsonify({"history": data, "has_more_data": False})
         return jsonify({"result": "fail", "message": ERROR_LOGGEDIN_MESSAGE}, 401)
 
-    data = search_by_query(
-        query, user_id=user_id, check_type=check_type, search_in=search_in
-    )
+    data = search_by_query(query, user_id=user_id, check_type=check_type, search_in=search_in)
     return jsonify({"history": data, "has_more_data": False})
 
 
@@ -476,9 +472,7 @@ def create_result_log():
     try:
         if insert_result_log(permalink, result):
             return (
-                jsonify(
-                    {"result": "success", "message": "Result log created successfully"}
-                ),
+                jsonify({"result": "success", "message": "Result log created successfully"}),
                 201,
             )
         else:

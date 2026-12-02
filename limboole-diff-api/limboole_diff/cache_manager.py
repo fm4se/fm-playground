@@ -6,9 +6,7 @@ from typing import Dict, Optional
 class LimbooleCache:
     """Represents a single string cache with TTL support."""
 
-    def __init__(
-        self, value: str, previous: str, current: str, ttl_seconds: int = 3600
-    ):
+    def __init__(self, value: str, previous: str, current: str, ttl_seconds: int = 3600):
         self.cache_id = str(uuid.uuid4())
         self.value = value
         self.previous = previous
@@ -42,9 +40,7 @@ class LimbooleCache:
             "created_at": self.created_at.isoformat(),
             "last_accessed": self.last_accessed.isoformat(),
             "ttl_seconds": self.ttl_seconds,
-            "expires_at": (
-                self.last_accessed + timedelta(seconds=self.ttl_seconds)
-            ).isoformat(),
+            "expires_at": (self.last_accessed + timedelta(seconds=self.ttl_seconds)).isoformat(),
         }
 
 
@@ -54,9 +50,7 @@ class CacheManager:
     def __init__(self):
         self.caches: Dict[str, LimbooleCache] = {}
 
-    def create_cache(
-        self, value: str, previous: str, current: str, ttl_seconds: int = 3600
-    ) -> str:
+    def create_cache(self, value: str, previous: str, current: str, ttl_seconds: int = 3600) -> str:
         """Create a new string cache and return its ID."""
         cache = LimbooleCache(value, previous, current, ttl_seconds)
         self.caches[cache.cache_id] = cache

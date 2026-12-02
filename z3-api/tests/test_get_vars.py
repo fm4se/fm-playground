@@ -1,5 +1,6 @@
-from utils.helper import get_all_vars
 from z3 import *
+
+from utils.helper import get_all_vars
 
 
 def test_data_types():

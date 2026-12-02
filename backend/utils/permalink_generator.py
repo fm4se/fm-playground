@@ -1,10 +1,9 @@
-from config import app, db
-from db.models import Data
 from xkcdpass import xkcd_password as xp
 
-all_words = xp.generate_wordlist(
-    wordfile=xp.locate_wordfile(), min_length=3, max_length=6
-)
+from config import app, db
+from db.models import Data
+
+all_words = xp.generate_wordlist(wordfile=xp.locate_wordfile(), min_length=3, max_length=6)
 
 
 def passphrase_exists_in_db(passphrase):

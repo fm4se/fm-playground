@@ -5,6 +5,6 @@ destination="lib/"
 
 mkdir -p "$destination"
 echo "Downloading limboole..."
-curl -o ${destination}limbooleAPE.exe $url
+curl -fsSL -o "${destination}limbooleAPE.exe" "$url"
 chmod +x "$destination"limbooleAPE.exe
 echo "Done!"

@@ -1,132 +1,683 @@
-name: Build and Push All The Docker Images
+name: CI
 
 on:
-  workflow_dispatch: # Manually trigger the workflow
-    inputs:
-      tags:
-        description: "Tag (used as VITE_FMP_VERSION)"
-        required: true
   push:
-    tags:
-      - "v*.*.*"
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
-  packages: write
+  pull-requests: read
 
 jobs:
-  build:
+  changes:
+    name: Detect changed services
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        folder:
-          [
-            alloy-api,
-            alloy-diff-api,
-            backend,
-            frontend,
-            limboole-api,
-            nuxmv-api,
-            spectra-api,
-            z3-api,
-            limboole-diff-api,
-            smt-diff-api,
-            dafny-api,
-            dafny-lsp-proxy,
-            collab-server
-          ]
-        include:
-          - folder: alloy-api
-            image_name: ghcr.io/${{ github.repository }}-alloy-api
-          - folder: alloy-diff-api
-            image_name: ghcr.io/${{ github.repository }}-alloy-diff-api
-          - folder: backend
-            image_name: ghcr.io/${{ github.repository }}-backend
-          - folder: frontend
-            image_name: ghcr.io/${{ github.repository }}-frontend
-          - folder: limboole-api
-            image_name: ghcr.io/${{ github.repository }}-limboole-api
-          - folder: nuxmv-api
-            image_name: ghcr.io/${{ github.repository }}-nuxmv-api
-          - folder: spectra-api
-            image_name: ghcr.io/${{ github.repository }}-spectra-api
-          - folder: z3-api
-            image_name: ghcr.io/${{ github.repository }}-z3-api
-          - folder: limboole-diff-api
-            image_name: ghcr.io/${{ github.repository }}-limboole-diff-api
-          - folder: smt-diff-api
-            image_name: ghcr.io/${{ github.repository }}-smt-diff-api
-          - folder: dafny-api
-            image_name: ghcr.io/${{ github.repository }}-dafny-api
-          - folder: dafny-lsp-proxy
-            image_name: ghcr.io/${{ github.repository }}-dafny-lsp-proxy
-          - folder: collab-server
-            image_name: ghcr.io/${{ github.repository }}-collab-server
-
+    outputs:
+      backend: ${{ steps.resolve.outputs.backend }}
+      smt_diff_api: ${{ steps.resolve.outputs.smt_diff_api }}
+      limboole_diff_api: ${{ steps.resolve.outputs.limboole_diff_api }}
+      z3_api: ${{ steps.resolve.outputs.z3_api }}
+      nuxmv_api: ${{ steps.resolve.outputs.nuxmv_api }}
+      spectra_api: ${{ steps.resolve.outputs.spectra_api }}
+      limboole_api: ${{ steps.resolve.outputs.limboole_api }}
+      dafny_api: ${{ steps.resolve.outputs.dafny_api }}
+      dafny_lsp_proxy: ${{ steps.resolve.outputs.dafny_lsp_proxy }}
+      alloy_api: ${{ steps.resolve.outputs.alloy_api }}
+      alloy_diff_api: ${{ steps.resolve.outputs.alloy_diff_api }}
+      frontend: ${{ steps.resolve.outputs.frontend }}
+      collab_server: ${{ steps.resolve.outputs.collab_server }}
+      docs: ${{ steps.resolve.outputs.docs }}
+      docker_matrix: ${{ steps.resolve.outputs.docker_matrix }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-      - name: Docker meta
-        id: meta
-        uses: docker/metadata-action@v6
+      - name: Check changed paths
+        if: github.event_name == 'pull_request'
+        id: filter
+        uses: dorny/paths-filter@v4
         with:
-          images: ${{ matrix.image_name }}
-          tags: |
-            type=edge,branch=main
-            type=semver,pattern={{version}}
+          filters: |
+            backend:
+              - 'backend/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            smt_diff_api:
+              - 'smt-diff-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            limboole_diff_api:
+              - 'limboole-diff-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            z3_api:
+              - 'z3-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            nuxmv_api:
+              - 'nuxmv-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            spectra_api:
+              - 'spectra-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            limboole_api:
+              - 'limboole-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            dafny_api:
+              - 'dafny-api/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            dafny_lsp_proxy:
+              - 'dafny-lsp-proxy/**'
+              - 'ruff.toml'
+              - '.github/workflows/ci.yml'
+            alloy_api:
+              - 'alloy-api/**'
+              - '.github/workflows/ci.yml'
+            alloy_diff_api:
+              - 'alloy-diff-api/**'
+              - '.github/workflows/ci.yml'
+            frontend:
+              - 'frontend/**'
+              - '.github/workflows/ci.yml'
+            collab_server:
+              - 'collab-server/**'
+              - '.github/workflows/ci.yml'
+            docs:
+              - 'docs/**'
+              - 'mkdocs.yml'
+              - 'CHANGELOG.md'
+              - '.github/workflows/ci.yml'
 
-      - name: Setup QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Login to ghcr
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_TOKEN }}
-
-      - name: Extract VITE_FMP_VERSION
-        id: extract_version
+      - name: Resolve active jobs and Docker matrix
+        id: resolve
         run: |
-          if [ -n "${{ github.event.inputs.tags }}" ]; then
-            echo "VITE_FMP_VERSION=${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            BACKEND="true"
+            SMT_DIFF_API="true"
+            LIMBOOLE_DIFF_API="true"
+            Z3_API="true"
+            NUXMV_API="true"
+            SPECTRA_API="true"
+            LIMBOOLE_API="true"
+            DAFNY_API="true"
+            DAFNY_LSP_PROXY="true"
+            ALLOY_API="true"
+            ALLOY_DIFF_API="true"
+            FRONTEND="true"
+            COLLAB_SERVER="true"
+            DOCS="true"
           else
-            echo "VITE_FMP_VERSION=$(echo $DOCKER_METADATA_OUTPUT_VERSION)" >> $GITHUB_ENV
+            BACKEND="${{ steps.filter.outputs.backend }}"
+            SMT_DIFF_API="${{ steps.filter.outputs.smt_diff_api }}"
+            LIMBOOLE_DIFF_API="${{ steps.filter.outputs.limboole_diff_api }}"
+            Z3_API="${{ steps.filter.outputs.z3_api }}"
+            NUXMV_API="${{ steps.filter.outputs.nuxmv_api }}"
+            SPECTRA_API="${{ steps.filter.outputs.spectra_api }}"
+            LIMBOOLE_API="${{ steps.filter.outputs.limboole_api }}"
+            DAFNY_API="${{ steps.filter.outputs.dafny_api }}"
+            DAFNY_LSP_PROXY="${{ steps.filter.outputs.dafny_lsp_proxy }}"
+            ALLOY_API="${{ steps.filter.outputs.alloy_api }}"
+            ALLOY_DIFF_API="${{ steps.filter.outputs.alloy_diff_api }}"
+            FRONTEND="${{ steps.filter.outputs.frontend }}"
+            COLLAB_SERVER="${{ steps.filter.outputs.collab_server }}"
+            DOCS="${{ steps.filter.outputs.docs }}"
           fi
 
-      - name: Determine Tags
-        id: determine-tags
-        run: |
-          if [ -n "${{ github.event.inputs.tags }}" ]; then
-            echo "TAGS=${{ matrix.image_name }}:${{ github.event.inputs.tags }}" >> $GITHUB_ENV
+          {
+            echo "backend=${BACKEND}"
+            echo "smt_diff_api=${SMT_DIFF_API}"
+            echo "limboole_diff_api=${LIMBOOLE_DIFF_API}"
+            echo "z3_api=${Z3_API}"
+            echo "nuxmv_api=${NUXMV_API}"
+            echo "spectra_api=${SPECTRA_API}"
+            echo "limboole_api=${LIMBOOLE_API}"
+            echo "dafny_api=${DAFNY_API}"
+            echo "dafny_lsp_proxy=${DAFNY_LSP_PROXY}"
+            echo "alloy_api=${ALLOY_API}"
+            echo "alloy_diff_api=${ALLOY_DIFF_API}"
+            echo "frontend=${FRONTEND}"
+            echo "collab_server=${COLLAB_SERVER}"
+            echo "docs=${DOCS}"
+          } >> "$GITHUB_OUTPUT"
+
+          DOCKER_LIST=()
+          if [ "$BACKEND" = "true" ]; then DOCKER_LIST+=("backend"); fi
+          if [ "$SMT_DIFF_API" = "true" ]; then DOCKER_LIST+=("smt-diff-api"); fi
+          if [ "$LIMBOOLE_DIFF_API" = "true" ]; then DOCKER_LIST+=("limboole-diff-api"); fi
+          if [ "$Z3_API" = "true" ]; then DOCKER_LIST+=("z3-api"); fi
+          if [ "$NUXMV_API" = "true" ]; then DOCKER_LIST+=("nuxmv-api"); fi
+          if [ "$SPECTRA_API" = "true" ]; then DOCKER_LIST+=("spectra-api"); fi
+          if [ "$LIMBOOLE_API" = "true" ]; then DOCKER_LIST+=("limboole-api"); fi
+          if [ "$DAFNY_API" = "true" ]; then DOCKER_LIST+=("dafny-api"); fi
+          if [ "$DAFNY_LSP_PROXY" = "true" ]; then DOCKER_LIST+=("dafny-lsp-proxy"); fi
+          if [ "$ALLOY_API" = "true" ]; then DOCKER_LIST+=("alloy-api"); fi
+          if [ "$ALLOY_DIFF_API" = "true" ]; then DOCKER_LIST+=("alloy-diff-api"); fi
+          if [ "$FRONTEND" = "true" ]; then DOCKER_LIST+=("frontend"); fi
+          if [ "$COLLAB_SERVER" = "true" ]; then DOCKER_LIST+=("collab-server"); fi
+
+          if [ "${#DOCKER_LIST[@]}" -eq 0 ]; then
+            echo "docker_matrix=[]" >> "$GITHUB_OUTPUT"
           else
-            echo "TAGS=$(echo "${{ steps.meta.outputs.tags }}" | tr '\n' ',')" >> $GITHUB_ENV
+            JSON=$(printf '%s\n' "${DOCKER_LIST[@]}" | jq -R . | jq -sc .)
+            echo "docker_matrix=${JSON}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Debug Tags
-        run: |
-          echo "Resolved tags: ${{ env.TAGS }}"
+  backend:
+    name: Backend (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Build and Push Docker image
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: backend
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github backend
+          ruff format --check backend
+
+      - name: Test (pytest)
+        working-directory: backend
+        run: poetry run python -m pytest
+
+  smt-diff-api:
+    name: SMT Diff API (Python 3.13)
+    needs: changes
+    if: needs.changes.outputs.smt_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: smt-diff-api
+        run: poetry install --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github smt-diff-api
+          ruff format --check smt-diff-api
+
+      - name: Test (pytest)
+        working-directory: smt-diff-api
+        run: poetry run python -m pytest
+
+  limboole-diff-api:
+    name: Limboole Diff API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.limboole_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: limboole-diff-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github limboole-diff-api
+          ruff format --check limboole-diff-api
+
+      - name: Test (pytest)
+        working-directory: limboole-diff-api
+        run: poetry run python -m pytest
+
+  z3-api:
+    name: Z3 API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.z3_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install system Z3 binary
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: z3-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github z3-api
+          ruff format --check z3-api
+
+      - name: Test (pytest)
+        working-directory: z3-api
+        run: poetry run python -m pytest
+
+  nuxmv-api:
+    name: nuXmv API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.nuxmv_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Cache nuXmv binary
+        id: cache-nuxmv
+        uses: actions/cache@v6
+        with:
+          path: nuxmv-api/lib/nuXmv
+          key: nuxmv-2.0.0-linux64
+
+      - name: Download nuXmv binary
+        if: steps.cache-nuxmv.outputs.cache-hit != 'true'
+        working-directory: nuxmv-api
+        run: bash ./install_dependencies.sh
+
+      - name: Ensure nuXmv is executable
+        run: chmod +x nuxmv-api/lib/nuXmv
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: nuxmv-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github nuxmv-api
+          ruff format --check nuxmv-api
+
+      - name: Test (pytest)
+        working-directory: nuxmv-api
+        run: poetry run python -m pytest
+
+  spectra-api:
+    name: Spectra API (Python 3.10 / Java 17)
+    needs: changes
+    if: needs.changes.outputs.spectra_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: spectra-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github spectra-api
+          ruff format --check spectra-api
+
+      - name: Test (pytest)
+        working-directory: spectra-api
+        run: poetry run python -m pytest
+
+  limboole-api:
+    name: Limboole API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.limboole_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Cache Limboole APE binary
+        id: cache-limboole
+        uses: actions/cache@v6
+        with:
+          path: limboole-api/lib/limbooleAPE.exe
+          key: limboole-ape-v1
+
+      - name: Download Limboole APE binary
+        if: steps.cache-limboole.outputs.cache-hit != 'true'
+        working-directory: limboole-api
+        run: bash ./install_dependencies.sh
+
+      - name: Ensure Limboole APE is executable
+        run: chmod +x limboole-api/lib/limbooleAPE.exe
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: limboole-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github limboole-api
+          ruff format --check limboole-api
+
+      - name: Test (pytest)
+        working-directory: limboole-api
+        run: poetry run python -m pytest
+
+  dafny-api:
+    name: Dafny API (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.dafny_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: dafny-api
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github dafny-api
+          ruff format --check dafny-api
+
+      - name: Test (pytest)
+        working-directory: dafny-api
+        run: poetry run python -m pytest
+
+  dafny-lsp-proxy:
+    name: Dafny LSP Proxy (Python 3.10)
+    needs: changes
+    if: needs.changes.outputs.dafny_lsp_proxy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install Poetry & Ruff
+        run: pip install "poetry>=2.2,<3" "ruff==0.17.6"
+
+      - name: Install dependencies
+        working-directory: dafny-lsp-proxy
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint & format check (Ruff)
+        run: |
+          ruff check --output-format=github dafny-lsp-proxy
+          ruff format --check dafny-lsp-proxy
+
+      - name: Test (pytest)
+        working-directory: dafny-lsp-proxy
+        run: poetry run python -m pytest
+
+  alloy-api:
+    name: Alloy API (Java 21 / Gradle)
+    needs: changes
+    if: needs.changes.outputs.alloy_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test (Gradle)
+        working-directory: alloy-api
+        run: ./gradlew test --no-daemon
+
+  alloy-diff-api:
+    name: Alloy Diff API (Java 21 / Gradle)
+    needs: changes
+    if: needs.changes.outputs.alloy_diff_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache alloy-diff JAR
+        id: cache-diff-jar
+        uses: actions/cache@v6
+        with:
+          path: alloy-diff-api/lib/diff.jar
+          key: alloy-diff-jar-v6.3.0
+
+      - name: Download alloy-diff JAR
+        if: steps.cache-diff-jar.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p alloy-diff-api/lib
+          curl -fsSL https://github.com/se-buw/alloy-diff/releases/download/v6.3.0/org.alloytools.alloy.dist.jar \
+            -o alloy-diff-api/lib/diff.jar
+
+      - name: Test (Gradle)
+        working-directory: alloy-diff-api
+        run: ./gradlew test --no-daemon
+
+  frontend:
+    name: Frontend (TypeScript / Vite)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint (ESLint)
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Test (Vitest)
+        working-directory: frontend
+        run: npm test
+
+      - name: Type-check & build
+        working-directory: frontend
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: npm run build
+
+  collab-server:
+    name: Collab Server (Node 24)
+    needs: changes
+    if: needs.changes.outputs.collab_server == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: collab-server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: collab-server
+        run: npm ci
+
+      - name: Syntax check
+        working-directory: collab-server
+        run: node --check server.js
+
+      - name: Test (node:test)
+        working-directory: collab-server
+        run: npm test
+
+  docs:
+    name: Docs (MkDocs)
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r docs/requirements.txt
+
+      - name: Build docs (strict)
+        run: |
+          cp CHANGELOG.md docs/CHANGELOG.md
+          mkdocs build --strict
+
+  docker:
+    name: Docker build check (${{ matrix.folder }})
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - backend
+      - smt-diff-api
+      - limboole-diff-api
+      - z3-api
+      - nuxmv-api
+      - spectra-api
+      - limboole-api
+      - dafny-api
+      - dafny-lsp-proxy
+      - alloy-api
+      - alloy-diff-api
+      - frontend
+      - collab-server
+      - docs
+    if: |
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      needs.changes.outputs.docker_matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ${{ fromJson(needs.changes.outputs.docker_matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Prepare build args
+        id: build-args
+        run: |
+          if [ "${{ matrix.folder }}" = "frontend" ]; then
+            {
+              echo "args<<EOF"
+              echo "VITE_FMP_API_URL=http://127.0.0.1:8000/api"
+              echo "VITE_FMP_VERSION=ci"
+              echo "VITE_COLLAB_ENABLED=true"
+              echo "VITE_COLLAB_WS_URL=/collab-ws"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Docker image (no push)
         uses: docker/build-push-action@v7
         with:
           context: ./${{ matrix.folder }}
           file: ./${{ matrix.folder }}/Dockerfile
-          tags: ${{ env.TAGS }}
-          labels: |
-            ${{ steps.meta.outputs.labels }}
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Docker image for ${{ matrix.folder }}
-            org.opencontainers.image.licenses=MIT
-          platforms: linux/amd64
-          push: true
-          build-args: |
-            VITE_FMP_API_URL=https://play.formal-methods.net/api
-            VITE_FMP_VERSION=${{ env.VITE_FMP_VERSION }}
-            VITE_COLLAB_ENABLED=true
-            VITE_COLLAB_WS_URL=/collab-ws
-            VITE_GLITCHTIP_DSN=https://c89f6c09662f4671a735b549a990f5b6@glitchtip.formal-methods.net/1
+          push: false
+          cache-from: type=gha,scope=${{ matrix.folder }}
+          cache-to: type=gha,mode=min,scope=${{ matrix.folder }}
+          build-args: ${{ steps.build-args.outputs.args }}
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    needs:
+      - changes
+      - backend
+      - smt-diff-api
+      - limboole-diff-api
+      - z3-api
+      - nuxmv-api
+      - spectra-api
+      - limboole-api
+      - dafny-api
+      - dafny-lsp-proxy
+      - alloy-api
+      - alloy-diff-api
+      - frontend
+      - collab-server
+      - docs
+      - docker
+    if: always()
+    steps:
+      - name: Verify all required jobs passed or were skipped
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" || "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "One or more CI jobs failed or were cancelled."
+            exit 1
+          fi
+          echo "All applicable CI checks passed."

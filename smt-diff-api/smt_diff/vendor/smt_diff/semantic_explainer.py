@@ -86,6 +86,7 @@ from z3 import (
     unsat,
 )
 
+
 def _is_unattained(value: ExprRef) -> bool:
     """Return True when an objective value is an infimum/supremum such as ``k + epsilon`` or ``oo``."""
 
@@ -465,6 +466,7 @@ class SemanticExplainer:
         agreement = checked(probe, timeout_ms)
         target_name: str = "both" if agreement == sat else "compare" if agreement == unsat else "compare-unknown"
         target: BoolRef = both if target_name == "both" else compare_formula
+
         def unoptimized() -> CounterfactualResult:
             """Return a plain model of the target when optimisation is not possible."""
 

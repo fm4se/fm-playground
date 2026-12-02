@@ -71,7 +71,9 @@ def run_with_timeout(function: Callable[..., Any], timeout_s: float, **kwargs: A
                         status, payload, version = result_queue.get(timeout=_POLL_S)
                         break
                     except queue_module.Empty:
-                        raise AnalysisError(f"analysis worker exited unexpectedly (exit code {process.exitcode})")
+                        raise AnalysisError(
+                            f"analysis worker exited unexpectedly (exit code {process.exitcode})"
+                        )
                 if time.monotonic() >= deadline:
                     raise AnalysisTimeout(f"analysis timed out after {timeout_s:g} seconds")
     finally:

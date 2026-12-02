@@ -13,7 +13,7 @@ def test_train_success():
     specId = iterate_models(valid_spec)
     assert specId is not None
     try:
-        next_model = get_next_model(specId)
+        get_next_model(specId)
     except Exception as e:
         assert "No model found" in str(e)
 
@@ -29,7 +29,7 @@ def test_run_z3_with_cache():
     specId = iterate_models(spec)
     assert specId is not None
     try:
-        next_model = get_next_model(specId)
+        get_next_model(specId)
     except Exception as e:
         assert "No model found" in str(e)
 
