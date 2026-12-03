@@ -18,6 +18,7 @@ class DiffControllerTest {
   private static final String MODEL_STRICTER = "sig A { r: set A }\nfact { no r }\n";
 
   @Autowired private DiffController diffController;
+  @Autowired private AlloyInstanceController instanceController;
 
   @BeforeEach
   void setUp() {
@@ -101,6 +102,44 @@ class DiffControllerTest {
     JSONObject resp = new JSONObject(diffController.runDiffFromRequest(req));
     assertFalse(resp.has("error"), "Unexpected error: " + resp);
     assertTrue(resp.optBoolean("satisfiable"));
+  }
+
+  private JSONObject evalOn(JSONObject witness, String expr) throws Exception {
+    return new JSONObject(instanceController.eval(witness.getString("specId"), expr, 0));
+  }
+
+  @Test
+  void evaluatesExpressionsOnADiffWitness() throws Exception {
+    DiffRequest req = new DiffRequest();
+    req.setLeftCode(MODEL_BASE);
+    req.setRightCode(MODEL_STRICTER);
+    req.setAnalysis("common-witness");
+    req.setScope(3);
+    JSONObject witness = new JSONObject(diffController.runDiffFromRequest(req));
+    assertFalse(witness.has("error"), "Unexpected error: " + witness);
+
+    JSONObject result = evalOn(witness, "A.r in A");
+
+    assertFalse(result.has("error"), "Unexpected error: " + result);
+    assertTrue(result.getString("result").equals("true"));
+  }
+
+  @Test
+  void evaluatesPreviousOnlySignaturesOnAPreviousOnlyWitness() throws Exception {
+    // The witness is an instance of previous, so previous's signatures must be usable.
+    DiffRequest req = new DiffRequest();
+    req.setLeftCode("sig A {}\nsig B {}\n");
+    req.setRightCode("sig A {}\nfact { no A }\n");
+    req.setAnalysis("not-current-but-previous");
+    req.setScope(2);
+    JSONObject witness = new JSONObject(diffController.runDiffFromRequest(req));
+    assertFalse(witness.has("error"), "Unexpected error: " + witness);
+
+    // B exists only in previous: with current's signatures it "cannot be found".
+    JSONObject result = evalOn(witness, "B in B");
+
+    assertFalse(result.has("error"), "Unexpected error: " + result);
+    assertTrue(result.getString("result").equals("true"));
   }
 
   @Test

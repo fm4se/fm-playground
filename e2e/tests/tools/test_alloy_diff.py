@@ -106,12 +106,6 @@ def test_alloy_diff(anon, expected, pair, analysis, cmds):
     expected(TOOL, case, witnesses(anon, pair, analysis, cmds))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="existing bug: the evaluator parses expressions against the current model, not the "
-    "diff's model, so every expression fails with 'Sig \"this/A\" is not bound to a legal value'",
-)
 def test_alloy_diff_eval_on_witness(anon):
     results = evaluate(anon, "some_a", "common-witness")
 

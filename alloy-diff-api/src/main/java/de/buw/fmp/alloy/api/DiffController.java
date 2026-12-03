@@ -171,13 +171,16 @@ public class DiffController {
       leftFile = writeToTempFile(leftCode, "alloy_diff_left_");
       rightFile = writeToTempFile(rightCode, "alloy_diff_right_");
 
-      CompModule rightModule = null;
+      // The evaluator parses expressions against the model whose instances are reported: with
+      // the sides swapped (instances of previous missing from current) that is previous.
+      CompModule evalModule = null;
       try {
-        rightModule = CompUtil.parseEverything_fromFile(A4Reporter.NOP, null, rightFile.getAbsolutePath());
+        File reported = swap ? leftFile : rightFile;
+        evalModule = CompUtil.parseEverything_fromFile(A4Reporter.NOP, null, reported.getAbsolutePath());
       } catch (Exception e) {
         // Ignored, we just won't have a module for eval if it fails to parse
       }
-      final CompModule finalModule = rightModule;
+      final CompModule finalModule = evalModule;
 
       synchronized (ModuleDiff.class) {
         A4Options opt = AlloyInstanceController.getOptions();
@@ -206,7 +209,7 @@ public class DiffController {
         specId = Long.toHexString(Double.doubleToLongBits(Math.random()));
       } while (AlloyInstanceController.instances.containsKey(specId));
 
-      AlloyInstanceController.instances.put(specId, new StoredSolution(finalModule, ans));
+      AlloyInstanceController.instances.put(specId, new StoredSolution(finalModule, ans, true));
 
       return solutionToJson(specId, ans, finalAnalysis);
 

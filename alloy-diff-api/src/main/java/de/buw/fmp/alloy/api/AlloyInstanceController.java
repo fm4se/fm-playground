@@ -314,9 +314,10 @@ public class AlloyInstanceController {
 
     String result = "";
     try {
-      Expr e = parseExpression(expr, storedSolution);
+      A4Solution solution = storedSolution.getSolutionForEval();
+      Expr e = parseExpression(expr, storedSolution.getModule(), solution);
       // evaluate expression
-      result = storedSolution.getSolution().eval(e, state).toString();
+      result = solution.eval(e, state).toString();
     } catch (Exception e) {
       JSONObject obj = new JSONObject();
       obj.put("error", e.toString());
@@ -336,15 +337,14 @@ public class AlloyInstanceController {
    * from the stored solution.
    *
    * @param expr
-   * @param storedSolution
+   * @param root the module to parse against
+   * @param instance the solution whose atoms may appear in the expression
    * @return
    * @throws NoSuchFieldException
    * @throws IllegalAccessException
    */
-  private Expr parseExpression(String expr, StoredSolution storedSolution)
+  private Expr parseExpression(String expr, CompModule root, A4Solution instance)
       throws NoSuchFieldException, IllegalAccessException {
-    A4Solution instance = storedSolution.getSolution();
-    CompModule root = storedSolution.getModule();
     // get globals from module
     java.lang.reflect.Field globalsField = CompModule.class.getDeclaredField("globals");
     globalsField.setAccessible(true);
