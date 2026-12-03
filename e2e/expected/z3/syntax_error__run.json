@@ -1,0 +1,10 @@
+{
+  "errors": [
+    "(error \"line 3 column 0: invalid assert command, ')' expected\")"
+  ],
+  "redundant_lines": [],
+  "shape": {
+    "model_vars": [],
+    "verdicts": []
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "error": "Syntax error in /tmp/<tmp>.als at line 2 column 1:\nThere are 1 possible tokens that can appear here:\n} ",
+  "status": 400
+}

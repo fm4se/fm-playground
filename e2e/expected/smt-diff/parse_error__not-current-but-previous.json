@@ -1,0 +1,4 @@
+{
+  "detail": "{'code': 'parse_error', 'message': \"syntax error at line 3, column 1: unbalanced '(' (missing ')')\", 'script': 'current'}",
+  "http": 400
+}

@@ -1,0 +1,16 @@
+{
+  "files": [
+    [
+      "<permalink>-py/<permalink>-py.dtr",
+      true
+    ],
+    [
+      "<permalink>-py/__main__.py",
+      true
+    ],
+    [
+      "<permalink>-py/module_.py",
+      true
+    ]
+  ]
+}

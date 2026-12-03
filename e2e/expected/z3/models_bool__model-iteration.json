@@ -1,0 +1,16 @@
+{
+  "capped": false,
+  "end_detail": "Error retrieving next witness: No model found",
+  "end_status": 500,
+  "first": {
+    "model_vars": [
+      "a",
+      "b",
+      "c"
+    ],
+    "verdicts": []
+  },
+  "first_status": 200,
+  "first_text": null,
+  "more_models": 2
+}

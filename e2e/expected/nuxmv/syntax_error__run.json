@@ -1,0 +1,3 @@
+{
+  "text": "file <tmp>: line 2: at token \"\": syntax error\n\n\nfile <tmp>: line 2: Parser error\n\nnuXmv terminated by a signal\n\nAborting batch mode"
+}

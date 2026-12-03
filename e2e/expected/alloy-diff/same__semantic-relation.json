@@ -1,0 +1,4 @@
+{
+  "error": "No counterexample found: the two models are semantically equivalent.",
+  "status": 400
+}

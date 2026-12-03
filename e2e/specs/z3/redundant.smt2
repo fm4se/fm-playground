@@ -1,0 +1,7 @@
+(declare-const x Int)
+(declare-const y Int)
+(assert (> x 0))
+(assert (< y 3))
+(assert (> x 5))
+(check-sat)
+(get-model)

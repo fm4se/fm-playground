@@ -1,0 +1,9 @@
+{
+  "command": "Run run$2 for 2",
+  "fields": [
+    "edges"
+  ],
+  "sigs": [
+    "this/Node"
+  ]
+}

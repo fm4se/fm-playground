@@ -1,0 +1,3 @@
+{
+  "text": "-- specification  G ( F x)  is true\n-- specification  G x  is false\n-- as demonstrated by the following execution sequence\nTrace Description: LTL Counterexample \nTrace Type: Counterexample \n  -- Loop starts here\n  -> State: 1.1 <-\n    x = FALSE\n  -> State: 1.2 <-\n    x = TRUE\n  -> State: 1.3 <-\n    x = FALSE"
+}

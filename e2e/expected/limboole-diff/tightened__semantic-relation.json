@@ -1,0 +1,4 @@
+{
+  "http": 200,
+  "witness_text": "Current ⊨ Previous\nAll valuations that satisfy the current formula also satisfy the previous formula. Some valuations that satisfy the previous formula do not satisfy the current formula."
+}

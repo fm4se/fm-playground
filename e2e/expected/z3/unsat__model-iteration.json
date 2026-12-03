@@ -1,0 +1,12 @@
+{
+  "capped": false,
+  "end_detail": "Cache not found or expired: <uuid>",
+  "end_status": 404,
+  "first": {
+    "model_vars": [],
+    "verdicts": []
+  },
+  "first_status": 200,
+  "first_text": "; No model found.",
+  "more_models": 0
+}

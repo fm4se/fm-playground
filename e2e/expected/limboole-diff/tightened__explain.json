@@ -1,0 +1,16 @@
+{
+  "abduction_explanation_text": "!a",
+  "base": "previous",
+  "compare": "current",
+  "http": 200,
+  "mode": "not-current-but-previous",
+  "private_variables": {
+    "current": [],
+    "previous": [
+      "b"
+    ]
+  },
+  "violated_conjuncts": [
+    "a"
+  ]
+}

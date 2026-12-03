@@ -1,0 +1,8 @@
+{
+  "capped": false,
+  "end": "No more witnesses",
+  "sigs": [
+    "this/A"
+  ],
+  "witnesses": 4
+}

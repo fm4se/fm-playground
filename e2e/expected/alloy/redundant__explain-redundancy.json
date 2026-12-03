@@ -1,0 +1,30 @@
+{
+  "body": {
+    "entailingCount": 1,
+    "entailingSet": [
+      {
+        "expression": "# this/A > 1",
+        "position": {
+          "endCol": 16,
+          "endLine": 2,
+          "startCol": 11,
+          "startLine": 2
+        },
+        "sourceText": "#A > 1"
+      }
+    ],
+    "redundant": true,
+    "selectedConstraint": {
+      "expression": "# this/A > 0",
+      "position": {
+        "endCol": 16,
+        "endLine": 3,
+        "startCol": 11,
+        "startLine": 3
+      },
+      "sourceText": "#A > 0"
+    },
+    "status": 200
+  },
+  "http": 200
+}

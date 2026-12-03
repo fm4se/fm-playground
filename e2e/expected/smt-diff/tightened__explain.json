@@ -1,0 +1,33 @@
+{
+  "http": 200,
+  "keys": [
+    "abduction",
+    "base",
+    "compare",
+    "counterfactual",
+    "limits",
+    "mode",
+    "query_a",
+    "query_b",
+    "undetermined_assertions",
+    "violated_assertions",
+    "witness",
+    "witness_index"
+  ],
+  "plain": {
+    "base": "previous",
+    "compare": "current",
+    "mode": "tightening"
+  },
+  "undetermined_assertions": [],
+  "violated_assertions": [
+    {
+      "command_index": 3,
+      "kind": "assertion",
+      "level": 0,
+      "line": 3,
+      "text": "(assert a)"
+    }
+  ],
+  "witness_index": 0
+}

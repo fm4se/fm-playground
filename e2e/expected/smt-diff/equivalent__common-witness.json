@@ -1,0 +1,17 @@
+{
+  "assignments": [
+    [
+      "a",
+      "shared"
+    ],
+    [
+      "b",
+      "shared"
+    ]
+  ],
+  "capped": false,
+  "end_status": "exhausted",
+  "error": null,
+  "status": "sat",
+  "witnesses": 1
+}

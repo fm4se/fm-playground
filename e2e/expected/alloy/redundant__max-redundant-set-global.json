@@ -1,0 +1,22 @@
+{
+  "body": {
+    "cmdId": -1,
+    "redundantConstraints": [
+      {
+        "constraintIndex": 1,
+        "expression": "# this/A > 0",
+        "position": {
+          "endCol": 16,
+          "endLine": 3,
+          "startCol": 11,
+          "startLine": 3
+        },
+        "sourceText": "#A > 0"
+      }
+    ],
+    "redundantCount": 1,
+    "status": 200,
+    "totalConstraints": 2
+  },
+  "http": 200
+}

@@ -1,0 +1,13 @@
+{
+  "assignment_vars": [
+    "a",
+    "b"
+  ],
+  "capped": false,
+  "end": {
+    "detail": "No more witnesses or cache exhausted",
+    "http": 404
+  },
+  "http": 200,
+  "witnesses": 1
+}
