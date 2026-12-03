@@ -1,7 +1,7 @@
 {
   "capped": false,
-  "end_detail": "Error retrieving next witness: No model found",
-  "end_status": 500,
+  "end_detail": "No more models or cache exhausted",
+  "end_status": 404,
   "first": {
     "model_vars": [
       "a",

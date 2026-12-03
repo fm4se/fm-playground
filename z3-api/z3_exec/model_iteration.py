@@ -39,9 +39,10 @@ def all_smt(s: Solver, vars: list):
     yield from all_smt_rec(list(vars))
 
 
-def get_next_model(specId: str, timeout: int = TIMEOUT):
+def get_next_model(specId: str, timeout: int = TIMEOUT) -> Optional[str]:
     """
     Get next model from cache with thread-based timeout protection.
+    Returns None when there are no more models (the /smt/next/ route answers 404).
     # FIXME: Multiprocessing can't share generators across processes and the thread-based
     # timeout here is a workaround but not ideal.
     """
@@ -52,8 +53,8 @@ def get_next_model(specId: str, timeout: int = TIMEOUT):
         try:
             model = cache_manager.get_next(specId)
 
-            if model is None:
-                exception_queue.put(Exception("No model found"))
+            if model is None:  # no more models
+                result_queue.put(None)
                 return
 
             logic = cache_manager.caches[specId].logic if specId in cache_manager.caches else None
