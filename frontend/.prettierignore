@@ -3,3 +3,5 @@ public/
 
 tools/**/generated/**
 tools/**/ls/generated/
+package.json
+package-lock.json

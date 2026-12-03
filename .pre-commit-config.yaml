@@ -28,10 +28,11 @@ repos:
 
   # Java formatting with Google Java Format
   - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
-    rev: v2.13.0
+    rev: v2.16.0
     hooks:
       - id: pretty-format-java
-        args: [--autofix]
+        # Keep the formatter the Java code was formatted with (1.33 needs JDK 22+).
+        args: [--autofix, --google-java-formatter-version=1.21.0]
         files: ^alloy-api/.*\.java$
 
   # Python formatting and linting
@@ -53,14 +54,14 @@ repos:
     hooks:
       - id: prettier-frontend-check
         name: Prettier Check Frontend
-        entry: npx --prefix frontend prettier --config frontend/.prettierrc --check
+        entry: npx --prefix frontend prettier --config frontend/.prettierrc --ignore-path frontend/.prettierignore --check
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx|json|css|scss|html|md)$
         exclude: ^.*(node_modules|dist|build|tools/.*/generated|frontend/public)/.*
         pass_filenames: true
       - id: prettier-frontend-format
         name: Prettier Format Frontend
-        entry: npx --prefix frontend prettier --config frontend/.prettierrc --write
+        entry: npx --prefix frontend prettier --config frontend/.prettierrc --ignore-path frontend/.prettierignore --write
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx|json|css|scss|html|md)$
         exclude: ^.*(node_modules|dist|build|tools/.*/generated|frontend/public)/.*
