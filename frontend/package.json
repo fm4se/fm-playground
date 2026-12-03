@@ -45,7 +45,7 @@
     "react-tooltip": "^5.25.0",
     "vscode": "npm:@codingame/monaco-vscode-extension-api@~25.1.2",
     "vscode-json-languageservice": "~5.4.1",
-    "vscode-languageclient": "^9.0.1",
+    "vscode-languageclient": "^11.0.1",
     "vscode-languageserver": "^9.0.1",
     "vscode-uri": "~3.0.8",
     "y-protocols": "^1.0.7",
