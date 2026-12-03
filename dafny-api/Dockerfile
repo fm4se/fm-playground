@@ -1,3 +1,10 @@
+FROM golang:1.24-bookworm AS goimports
+RUN CGO_ENABLED=0 go install golang.org/x/tools/cmd/goimports@v0.30.0 \
+    && rm -rf /usr/local/go/pkg/tool /usr/local/go/test /usr/local/go/src/cmd \
+              /usr/local/go/doc /usr/local/go/api /usr/local/go/misc \
+    && find /usr/local/go/src -type d -name testdata -prune -exec rm -rf {} + \
+    && find /usr/local/go/src -name '*_test.go' -delete
+
 FROM python:3.10-slim-bookworm AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -43,10 +50,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=builder /usr/share/dotnet /usr/share/dotnet
 COPY --from=builder /opt/dafny-sdk /opt/dafny-sdk
+COPY --from=goimports /usr/local/go /usr/local/go
+COPY --from=goimports /go/bin/goimports /usr/local/bin/goimports
 RUN ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 
 WORKDIR /app
-ENV PATH="/app/.venv/bin:/opt/dafny-sdk:$PATH"
+# GOROOT must be set explicitly for the trimmed Go toolchain.
+ENV GOROOT=/usr/local/go
+ENV PATH="/app/.venv/bin:/opt/dafny-sdk:/usr/local/go/bin:$PATH"
 COPY --from=builder /app/.venv ./.venv
 COPY . .
 RUN sed -i -e 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
