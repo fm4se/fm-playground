@@ -5,6 +5,7 @@ updates:
     directories:
       - /frontend
       - /collab-server
+      - /e2e/node
     schedule:
       interval: monthly
     cooldown:
