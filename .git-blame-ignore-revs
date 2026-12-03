@@ -1,6 +1,5 @@
-# Commits that only reformat code; `git blame` skips them.
-# GitHub uses this file automatically. Locally, run once:
-#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Formatting-only commits, skipped by git blame and by GitHub's blame view.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
 
-# Apply Ruff formatting and import sorting
-736bf66509d647cf29ab1ad5b55d32708cd8235a
+# Format frontend and alloy-api with pre-commit (Prettier, google-java-format)
+56e1961361567ce49987d6416bae1eab24fd5085
