@@ -84,18 +84,14 @@ def test_unlink_history(user_factory):
     assert saved["id"] not in history_ids(s)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="backend bug: /api/unlink-history has no ownership check; any logged-in user can "
-    "unlink another user's entry by its (sequential) id",
-)
 def test_unlink_history_of_another_user_is_refused(user_factory):
     owner = user_factory("unlink-owner")
     other = user_factory("unlink-other")
     entry_id = save(owner, unique_code(), "SMT")["id"]
 
-    put(other, "/unlink-history", {"id": entry_id})
+    response = put(other, "/unlink-history", {"id": entry_id})
 
+    assert response.status_code == 404
     assert entry_id in history_ids(owner)
 
 

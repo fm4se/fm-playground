@@ -323,20 +323,25 @@ def get_pinned_history_by_session(user_session_id: str, check_type: str = None):
     return result
 
 
-def update_user_history_by_id(data_id: int):
+def update_user_history_by_id(data_id: int, user_id: str):
     """
     Unlink the user history by id.
     This function is used to unlink the user history from the user account.
+    Only the user's own entries are unlinked.
 
     Parameters:
       data_id (int): The id of the data to unlink
+      user_id (str): The logged-in user, who must own the entry
     Returns:
-      bool: True if the update is successful, False otherwise
+      bool: True if the user's entry was unlinked, False if they have no such entry or the
+      update failed
     """
     try:
-        db.session.query(Data).filter_by(id=data_id).update({"user_id": None})
+        updated = (
+            db.session.query(Data).filter_by(id=data_id, user_id=user_id).update({"user_id": None})
+        )
         db.session.commit()
-        return True
+        return updated > 0
     except Exception:
         db.session.rollback()
         return False

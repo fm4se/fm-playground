@@ -208,9 +208,10 @@ def unlink_history_by_id():
         return jsonify({"result": "fail", "message": ERROR_LOGGEDIN_MESSAGE}, 401)
     data = request.get_json()
     data_id = data["id"]
-    if update_user_history_by_id(data_id):
+    if update_user_history_by_id(data_id, user_id):
         return jsonify({"result": "success"})
-    return jsonify({"result": "fail", "message": TRY_AGAIN_MESSAGE}, 500)
+    # Unknown, or someone else's entry: don't reveal which.
+    return jsonify({"result": "fail", "message": "Not found"}), 404
 
 
 @routes.route("/api/code/<int:data_id>", methods=["GET"])
