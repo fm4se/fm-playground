@@ -476,6 +476,23 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Keep the version in sync with the Java hook in .pre-commit-config.yaml.
+      - name: Format check (google-java-format)
+        working-directory: alloy-api
+        env:
+          GJF_VERSION: "1.21.0"
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gjf.jar" \
+            "https://github.com/google/google-java-format/releases/download/v$GJF_VERSION/google-java-format-$GJF_VERSION-all-deps.jar"
+          java \
+            --add-exports jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED \
+            --add-exports jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED \
+            --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED \
+            --add-exports jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED \
+            --add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED \
+            --add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED \
+            -jar "$RUNNER_TEMP/gjf.jar" --dry-run --set-exit-if-changed $(git ls-files '*.java')
+
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Test (Gradle)
@@ -536,6 +553,11 @@ jobs:
       - name: Lint (ESLint)
         working-directory: frontend
         run: npm run lint
+
+      # Same files as the Prettier hook in .pre-commit-config.yaml.
+      - name: Format check (Prettier)
+        working-directory: frontend
+        run: npx prettier --check '**/*.{ts,tsx,js,jsx,json,css,scss,html,md}'
 
       - name: Test (Vitest)
         working-directory: frontend

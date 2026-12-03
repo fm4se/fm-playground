@@ -31,7 +31,8 @@ repos:
     rev: v2.16.0
     hooks:
       - id: pretty-format-java
-        # Keep the formatter the Java code was formatted with (1.33 needs JDK 22+).
+        # Keep the formatter the Java code was formatted with (1.33 needs JDK 22+),
+        # and the same version as the format check in .github/workflows/ci.yml.
         args: [--autofix, --google-java-formatter-version=1.21.0]
         files: ^alloy-api/.*\.java$
 
@@ -72,7 +73,7 @@ repos:
     hooks:
       - id: eslint-frontend
         name: ESLint Frontend
-        entry: bash -c 'cd frontend && npm run lint'
+        entry: npm --prefix frontend run lint
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx)$
         exclude: ^frontend/(node_modules|dist|public)/.*
