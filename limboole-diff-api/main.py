@@ -40,6 +40,11 @@ app.add_middleware(
 )
 
 
+@app.get("/health")
+def health():
+    return {"status": "UP"}
+
+
 def get_code_by_permalink(check: str, p: str) -> Union[str, None]:
     try:
         if check == "SATSemDiff" or check == "SAT":
