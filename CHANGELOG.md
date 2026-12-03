@@ -1,5 +1,16 @@
 # Change Log
 
+## v2.24.0[2026-12-03]
+
+- Refreshed the UI with the same layout
+- Improved the playground on phones: menus open as bottom sheets, Input and Output are stacked, and the page scrolls to the output after Run
+- Redesigned the Diff View
+  - Load a spec into Previous or Current from a Load menu
+  - Load as Previous, Load as Current, and Compare with current buttons in History
+- Removed the tool name from History entries
+- Added GitHub CI, Ruff for Python linting/formatting, Vitest tests for the frontend, and Dependabot
+- Fixed dependency vulnerabilities
+
 ## v2.23.0[2026-11-30]
 
 - Added LSP language support in the diff view
