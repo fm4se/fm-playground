@@ -9,7 +9,7 @@ from datetime import datetime  # noqa: E402
 import pytz  # noqa: E402
 from flask import Blueprint, jsonify, make_response, request, session  # noqa: E402
 
-from config import app, limiter  # noqa: E402
+from config import app, limiter, save_rate_limit  # noqa: E402
 from db.db_query import (  # noqa: E402
     code_exists_in_db,
     delete_user,
@@ -85,7 +85,7 @@ def after_request(response):
 
 
 @routes.route("/api/save", methods=["POST"])
-@limiter.limit("2/second", error_message=RECENT_REQUEST_MESSAGE)
+@limiter.limit(save_rate_limit, error_message=RECENT_REQUEST_MESSAGE)
 def save():
     user_id = session.get("user_id")
     current_time = datetime.now(pytz.utc)

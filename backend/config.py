@@ -25,11 +25,21 @@ log_handler.setFormatter(formatter)
 app.logger.addHandler(log_handler)
 # ------------------ Logging ------------------
 
+
 # ------------------ Rate Limit ------------------
+# unset, production keeps these defaults. They are read per request.
+def default_rate_limit() -> str:
+    return os.getenv("FMP_RATE_LIMIT_DEFAULT", "3600 per hour")
+
+
+def save_rate_limit() -> str:
+    return os.getenv("FMP_RATE_LIMIT_SAVE", "2/second")
+
+
 limiter = Limiter(
     get_remote_address,
     app=app,
-    default_limits=["3600 per hour"],
+    default_limits=[default_rate_limit],
     storage_uri="memory://",
 )
 # ------------------ Rate Limit ------------------
