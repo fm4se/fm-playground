@@ -692,6 +692,13 @@ jobs:
       - name: Install Poetry
         run: pipx install "poetry>=2.2,<3"
 
+      # Runs the browser's Limboole and a collaborative-editing client
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/node/package-lock.json
+
       - uses: docker/setup-buildx-action@v4
 
       - uses: crazy-max/ghaction-github-runtime@v4
@@ -718,6 +725,7 @@ jobs:
       - name: Run the end-to-end suite
         working-directory: e2e
         run: |
+          npm ci --prefix node
           poetry install --no-root
           poetry run python run.py --no-build
 
