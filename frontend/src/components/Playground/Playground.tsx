@@ -364,7 +364,7 @@ const Playground: React.FC<PlaygroundProps> = ({ editorTheme }) => {
                         </Button>
                     )}
                     <Button variant='primary' className='fmp-run-bar__run' onClick={handleRun} disabled={isExecuting}>
-                        {isExecuting ? 'Running...' : isOutputInView ? 'Run again' : 'Run'}
+                        {isExecuting ? 'Running...' : 'Run'}
                     </Button>
                     {!isOutputInView && (
                         <Button variant='light' onClick={() => scrollToPanel(outputDivRef)}>

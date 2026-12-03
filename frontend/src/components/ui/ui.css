@@ -371,7 +371,7 @@
     font-weight: 500;
 }
 
-/* ---------- Segmented control (e.g. Differences | Results) ---------- */
+/* ---------- Segmented control (e.g. Syntax | Semantic) ---------- */
 .fmp-segmented {
     display: inline-flex;
     flex: none;

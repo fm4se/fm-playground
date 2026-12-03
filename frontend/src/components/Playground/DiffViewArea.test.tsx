@@ -84,7 +84,7 @@ beforeEach(() => {
 describe('Compare view', () => {
     it('opens on Differences, with Previous and Current headers', () => {
         renderCompare();
-        expect(screen.getByRole('radio', { name: 'Differences' }).getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByRole('radio', { name: 'Syntax' }).getAttribute('aria-checked')).toBe('true');
         const roles = screen.getAllByText(/^(Previous|Current)$/, { selector: '.fmp-compare-side__role' });
         expect(roles.map((role) => role.textContent)).toEqual(['Previous', 'Current']);
         expect(screen.queryByRole('button', { name: /toggle diff view/i })).toBeNull();
@@ -92,7 +92,7 @@ describe('Compare view', () => {
 
     it('shows a hint in Results until the first analysis', async () => {
         renderCompare();
-        await userEvent.click(screen.getByRole('radio', { name: 'Results' }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Semantic' }));
         expect(screen.getByText('Run Semantic Analysis to see the results here.')).toBeTruthy();
         expect(screen.queryByText('analysis output')).toBeNull();
     });
@@ -116,7 +116,7 @@ describe('Compare view', () => {
         expect(saveCode).toHaveBeenCalledWith('; uploaded', 'SMT', null, { comparePrevious: true });
         // The analysis then saves the comparison with leftSideCodeId = 100.
         expect(jotaiStore.get(diffComparisonHistoryIdAtom)).toBe(100);
-        expect(screen.getByRole('radio', { name: 'Results' }).getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByRole('radio', { name: 'Semantic' }).getAttribute('aria-checked')).toBe('true');
         expect(screen.getByText('analysis output')).toBeTruthy();
     });
 

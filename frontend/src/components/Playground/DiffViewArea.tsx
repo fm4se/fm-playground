@@ -144,19 +144,19 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         setIsErrorMessageModalOpen(!isErrorMessageModalOpen);
     };
 
-    // "Differences" shows both specs side by side; "Results" shows the editor next to the analysis output.
+    // "Syntax" shows both specs side by side; "Semantic" shows the editor next to the analysis output.
     const viewSwitch = (
         <SegmentedControl
             label='View'
             className='fmp-compare-view-switch'
             options={[
-                { value: 'differences', label: 'Differences' },
-                { value: 'results', label: 'Results' },
+                { value: 'syntax', label: 'Syntax' },
+                { value: 'semantic', label: 'Semantic' },
             ]}
-            value={isAnalyzeMode ? 'results' : 'differences'}
+            value={isAnalyzeMode ? 'semantic' : 'syntax'}
             onChange={(view) => {
-                setIsAnalyzeMode(view === 'results');
-                if (view === 'results') showResultsOnPhone();
+                setIsAnalyzeMode(view === 'semantic');
+                if (view === 'semantic') showResultsOnPhone();
             }}
         />
     );
@@ -255,7 +255,9 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
         hasRunAnalysis || isExecuting ? (
             <DiffOutput editorTheme={editorTheme} onFullScreenButtonClick={onFullScreenButtonClick} />
         ) : (
-            <div className='plain-output-box fmp-results-placeholder'>Run Semantic Analysis to see the results here.</div>
+            <div className='plain-output-box fmp-results-placeholder'>
+                Run Semantic Analysis to see the results here.
+            </div>
         );
 
     let body: React.ReactNode;
@@ -345,12 +347,12 @@ const DiffViewArea: React.FC<DiffViewAreaProps> = ({ editorTheme, onBackToEditin
                         <strong>Current</strong> (right) is the code in your editor.
                     </p>
                     <p>
-                        Use <strong>Load</strong> above either side to open a link, a file or one of your recent
-                        specs. In History, each spec also has Load as Previous and Load as Current.
+                        Use <strong>Load</strong> above either side to open a link, a file or one of your recent specs.
+                        In History, each spec also has Load as Previous and Load as Current.
                     </p>
                     <p>
-                        <strong>Semantic Analysis</strong> compares what the two specifications mean, e.g. a
-                        witness both accept, or one only Previous accepts.
+                        <strong>Semantic Analysis</strong> compares what the two specifications mean, e.g. a witness
+                        both accept, or one only Previous accepts.
                     </p>
                     <p>
                         <a

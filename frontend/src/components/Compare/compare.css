@@ -155,12 +155,12 @@
     outline-offset: 2px;
 }
 
-/* Differences | Results switch; on phones it has its own row under the title. */
+/* Syntax | Semantic switch; on phones it has its own row under the title. */
 .fmp-compare-view-switch {
     margin: 0 var(--fmp-space-2);
 }
 
-/* Results view: the Previous/Current headers sit over the editor, "Results" over the output. */
+/* Semantic view: the Previous/Current headers sit over the editor, "Semantic" over the output. */
 .fmp-compare-results-head {
     display: flex;
     gap: var(--fmp-space-4);

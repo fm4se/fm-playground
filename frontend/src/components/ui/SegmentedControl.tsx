@@ -10,7 +10,7 @@ interface SegmentedControlProps<T extends string> {
     className?: string;
 }
 
-/** A small switch between a few views (e.g. Differences | Results); one option is always selected. */
+/** A small switch between a few views (e.g. Syntax | Semantic); one option is always selected. */
 function SegmentedControl<T extends string>({ label, options, value, onChange, className }: SegmentedControlProps<T>) {
     return (
         <div role='radiogroup' aria-label={label} className={['fmp-segmented', className].filter(Boolean).join(' ')}>

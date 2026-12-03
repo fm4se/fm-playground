@@ -49,20 +49,20 @@ describe('IconButton', () => {
     });
 });
 
-describe('SegmentedControl (Differences | Results)', () => {
+describe('SegmentedControl (Syntax | Semantic)', () => {
     const options = [
-        { value: 'differences', label: 'Differences' },
-        { value: 'results', label: 'Results' },
+        { value: 'syntax', label: 'Syntax' },
+        { value: 'semantic', label: 'Semantic' },
     ] as const;
 
     it('marks the selected option and reports a new choice', async () => {
         const onChange = vi.fn();
-        render(<SegmentedControl label='View' options={[...options]} value='differences' onChange={onChange} />);
+        render(<SegmentedControl label='View' options={[...options]} value='syntax' onChange={onChange} />);
         expect(screen.getByRole('radiogroup', { name: 'View' })).toBeTruthy();
-        expect(screen.getByRole('radio', { name: 'Differences' }).getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByRole('radio', { name: 'Results' }).getAttribute('aria-checked')).toBe('false');
-        await userEvent.click(screen.getByRole('radio', { name: 'Results' }));
-        expect(onChange).toHaveBeenCalledWith('results');
+        expect(screen.getByRole('radio', { name: 'Syntax' }).getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByRole('radio', { name: 'Semantic' }).getAttribute('aria-checked')).toBe('false');
+        await userEvent.click(screen.getByRole('radio', { name: 'Semantic' }));
+        expect(onChange).toHaveBeenCalledWith('semantic');
     });
 });
 
