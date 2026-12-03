@@ -18,7 +18,10 @@ def test_needs_stack():
 def suite(pytester, monkeypatch):
     monkeypatch.setenv("E2E_API_URL", "http://127.0.0.1:9/api")  # nothing listens here
     pytester.makeconftest((E2E_DIR / "conftest.py").read_text(encoding="utf-8"))
-    pytester.makepyfile(api=(E2E_DIR / "api.py").read_text(encoding="utf-8"))
+    pytester.makepyfile(
+        api=(E2E_DIR / "api.py").read_text(encoding="utf-8"),
+        expect=(E2E_DIR / "expect.py").read_text(encoding="utf-8"),
+    )
     pytester.makeini(
         (E2E_DIR / "pytest.ini").read_text(encoding="utf-8").replace("testpaths = tests\n", "")
     )

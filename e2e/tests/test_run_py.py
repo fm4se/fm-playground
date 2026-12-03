@@ -115,3 +115,21 @@ def test_run_pytest_requires_the_stack(monkeypatch):
     run.run_pytest([])
 
     assert seen["env"]["E2E_REQUIRE_STACK"] == "1"
+
+
+def test_run_py_update_expected_reaches_pytest(recorder):
+    rec = recorder()
+
+    run.main(["--update-expected"])
+
+    pytest_call = next(call for call in rec.calls if call[0] == "pytest")
+    assert "--update-expected" in pytest_call
+
+
+def test_run_py_only_selects_one_tool_file(recorder):
+    rec = recorder()
+
+    run.main(["--only", "smt-diff"])
+
+    pytest_call = next(call for call in rec.calls if call[0] == "pytest")
+    assert "tests/tools/test_smt_diff.py" in pytest_call

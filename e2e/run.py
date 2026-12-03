@@ -36,7 +36,24 @@ def parse_args(argv: Optional[list]) -> argparse.Namespace:
     parser.add_argument("--keep", action="store_true", help="leave the stack running afterwards")
     parser.add_argument("--no-build", action="store_true", help="do not rebuild the images")
     parser.add_argument("-k", dest="k", help="only run tests matching this pytest expression")
+    parser.add_argument("--only", metavar="TOOL", help="only run one tool's tests, e.g. z3")
+    parser.add_argument(
+        "--update-expected",
+        action="store_true",
+        help="write the tools' answers to expected/ instead of comparing (review the diff!)",
+    )
     return parser.parse_args(argv)
+
+
+def pytest_args(args: argparse.Namespace) -> list:
+    selected = []
+    if args.only:
+        selected.append(f"tests/tools/test_{args.only.replace('-', '_')}.py")
+    if args.k:
+        selected += ["-k", args.k]
+    if args.update_expected:
+        selected.append("--update-expected")
+    return selected
 
 
 def main(argv: Optional[list] = None) -> int:
@@ -50,7 +67,7 @@ def main(argv: Optional[list] = None) -> int:
             print("The test stack did not start (or a service never became healthy).")
             save_logs()
             return 1
-        result = run_pytest(["-k", args.k] if args.k else [])
+        result = run_pytest(pytest_args(args))
         if result != 0:
             save_logs()
         return result

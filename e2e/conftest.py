@@ -5,6 +5,15 @@ import pytest
 import requests
 
 from api import API_URL, TIMEOUT_S, stack_is_up
+from expect import check_expected
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--update-expected",
+        action="store_true",
+        help="write the tools' answers to expected/ instead of comparing with them",
+    )
 
 
 def pytest_collection_modifyitems(config, items):
@@ -39,3 +48,14 @@ def user_factory() -> Callable[[str], requests.Session]:
     yield log_in
     for s in sessions:
         s.close()
+
+
+@pytest.fixture
+def expected(request) -> Callable[[str, str, object], None]:
+    """Compare a normalised answer with expected/<tool>/<case>.json (or write it)."""
+    update = request.config.getoption("--update-expected")
+
+    def check(tool: str, case: str, actual) -> None:
+        check_expected(tool, case, actual, update=update)
+
+    return check
