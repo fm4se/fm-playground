@@ -91,16 +91,13 @@ def test_limboole_diff_explain(anon, expected):
     expected(TOOL, "tightened__explain", explain(anon, "tightened"))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="existing bug: a syntax error in either formula is reported as 'No diff witnesses "
-    "found', so the Compare view says the formulas don't differ",
-)
 def test_limboole_diff_reports_parse_errors(anon):
     p = saved_pair(anon, "parse_error")
 
     response = run(anon, p, "not-current-but-previous")
 
     assert response.status_code == 400, response.text
-    assert "parse error" in str(response.json().get("detail"))
+    detail = response.json()["detail"]
+    assert detail["code"] == "parse_error"
+    assert detail["script"] == "current"
+    assert "parse error" in detail["message"]

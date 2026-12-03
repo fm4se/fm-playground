@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from limboole_diff import limboole_diff
 from limboole_diff.explainer import DEFAULT_MAX_GENERALIZATIONS, explain_witness
 from limboole_diff.logging_config import init_logging
+from limboole_diff.parser import LimbooleSyntaxError, parse
 from limboole_diff.runner import (
     COVERAGE_BUDGET_S,
     EXPLAIN_TIMEOUT_S,
@@ -126,6 +127,14 @@ async def run_sem_analysis(check: str, p: str, analysis: str, filter: str = ""):
         previous_metadata = get_metadata_by_permalink(check, p)
         left_side_code_id = json.loads(previous_metadata).get("meta", {}).get("leftSideCodeId")
         previous_formula = get_code_by_id(left_side_code_id).get("code")
+        for side, formula in (("previous", previous_formula), ("current", current_formula)):
+            try:
+                parse(formula)
+            except LimbooleSyntaxError as error:
+                raise HTTPException(
+                    status_code=400,
+                    detail={"code": "parse_error", "message": str(error), "script": side},
+                )
 
         if analysis == "not-previous-but-current":
             specId, witness = limboole_diff.store_witness(

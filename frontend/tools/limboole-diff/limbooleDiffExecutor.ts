@@ -107,6 +107,9 @@ export const executeLimbooleDiffTool = async () => {
             jotaiStore.set(limbooleDiffWitnessAtom, {
                 error: 'No witnesses found',
             });
+        } else if (err.response?.status === 400) {
+            // e.g. a formula that doesn't parse: the message names the formula
+            jotaiStore.set(limbooleDiffWitnessAtom, { error: limbooleErrorMessage(err) });
         } else {
             jotaiStore.set(limbooleDiffWitnessAtom, {
                 error: `${err.message}. If the problem persists, open an <a href="${fmpConfig.issues}" target="_blank">issue</a>`,
