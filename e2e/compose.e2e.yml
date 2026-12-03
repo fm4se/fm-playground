@@ -24,12 +24,11 @@ services:
       <<: *health
       test: ["CMD", "redis-cli", "ping"]
 
-  backend-init:
+  backend:
     build:
       context: ../backend
     image: fmp-e2e-backend
-    entrypoint: ["python", "-c", "import app"]
-    environment: &backend-env
+    environment:
       SQLALCHEMY_DATABASE_URI: postgresql://fmp:fmp@postgres/fmp
       FLASK_ENV: development
       APP_SECRET_KEY: e2e-not-secret
@@ -41,18 +40,11 @@ services:
       GOOGLE_CLIENT_SECRET: e2e-dummy
       GITHUB_CLIENT_ID: e2e-dummy
       GITHUB_CLIENT_SECRET: e2e-dummy
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  backend:
-    image: fmp-e2e-backend
-    environment: *backend-env
     ports:
       - "127.0.0.1:8000:8000"  # this machine only
     depends_on:
-      backend-init:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
     networks:
       default:
         aliases: [fmp-backend]
