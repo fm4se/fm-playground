@@ -53,12 +53,16 @@ class DiffControllerTest {
     assertTrue(blankResp.has("error"));
   }
 
+  // Left is the previous model, right the current one. 
+  // MODEL_STRICTER only forbids r, so previous has instances that current lacks (some r), 
+  // and current has none that previous lacks.
+
   @Test
   void findsSemanticDifferenceAndSupportsNextWitness() {
     DiffRequest req = new DiffRequest();
     req.setLeftCode(MODEL_BASE);
     req.setRightCode(MODEL_STRICTER);
-    req.setAnalysis("not-previous-but-current");
+    req.setAnalysis("not-current-but-previous");
     req.setScope(3);
 
     JSONObject resp = new JSONObject(diffController.runDiffFromRequest(req));
@@ -71,6 +75,32 @@ class DiffControllerTest {
     // Next witness (with quoted JSON body as sent by POST endpoint)
     JSONObject nextResp = new JSONObject(diffController.getNextWitnessPost("\"" + specId + "\""));
     assertNotNull(nextResp);
+  }
+
+  @Test
+  void noInstancesOfStricterCurrentAreMissingFromPrevious() {
+    DiffRequest req = new DiffRequest();
+    req.setLeftCode(MODEL_BASE);
+    req.setRightCode(MODEL_STRICTER);
+    req.setAnalysis("not-previous-but-current");
+    req.setScope(3);
+
+    JSONObject resp = new JSONObject(diffController.runDiffFromRequest(req));
+    assertTrue(resp.has("error"), "Expected no difference, got: " + resp);
+    assertTrue(resp.getString("error").contains("No semantic differences"));
+  }
+
+  @Test
+  void findsInstancesOfRelaxedCurrentMissingFromPrevious() {
+    DiffRequest req = new DiffRequest();
+    req.setLeftCode(MODEL_STRICTER);
+    req.setRightCode(MODEL_BASE);
+    req.setAnalysis("not-previous-but-current");
+    req.setScope(3);
+
+    JSONObject resp = new JSONObject(diffController.runDiffFromRequest(req));
+    assertFalse(resp.has("error"), "Unexpected error: " + resp);
+    assertTrue(resp.optBoolean("satisfiable"));
   }
 
   @Test

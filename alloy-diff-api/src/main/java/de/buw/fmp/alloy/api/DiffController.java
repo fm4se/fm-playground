@@ -157,11 +157,13 @@ public class DiffController {
       if ("common-witness".equals(analysisStr) || "CommonInst".equals(analysisStr)) {
         analysisEnum = Analysis.CommonInst;
       } else if ("not-current-but-previous".equals(analysisStr)) {
-        analysisEnum = Analysis.SemDiff;
-        swap = false;
-      } else if ("not-previous-but-current".equals(analysisStr)) {
+        // ModuleDiff.diff(a, b, SemDiff) finds instances of b that are not instances of a,
+        // so instances of previous (left) missing from current (right) need the sides swapped.
         analysisEnum = Analysis.SemDiff;
         swap = true;
+      } else if ("not-previous-but-current".equals(analysisStr)) {
+        analysisEnum = Analysis.SemDiff;
+        swap = false;
       } else if ("semantic-relation".equals(analysisStr) || "Equivalence".equals(analysisStr)) {
         analysisEnum = Analysis.Equivalence;
       }
