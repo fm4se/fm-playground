@@ -290,7 +290,9 @@ class AlloyLspTelemetryCollector {
      * Builds line-shift-invariant keys for a list of diagnostics so editing lines
      * above an existing diagnostic does not falsely mark it as resolved.
      */
-    private buildDiagnosticKeys(diagnostics: vscode.Diagnostic[]): Map<string, { diag: vscode.Diagnostic; category: DiagnosticCategory; isError: boolean }> {
+    private buildDiagnosticKeys(
+        diagnostics: vscode.Diagnostic[]
+    ): Map<string, { diag: vscode.Diagnostic; category: DiagnosticCategory; isError: boolean }> {
         const occurrenceCounts = new Map<string, number>();
         const keyed = new Map<string, { diag: vscode.Diagnostic; category: DiagnosticCategory; isError: boolean }>();
 
@@ -438,9 +440,7 @@ class AlloyLspTelemetryCollector {
                 resolvedPreExecWarnings: this.resolvedPreExecWarnings,
                 resolvedByCategory: { ...this.resolvedByCategory },
                 meanTimeToResolveMs:
-                    this.resolvedTimedCount > 0
-                        ? Math.round(this.totalResolveTimeMs / this.resolvedTimedCount)
-                        : null,
+                    this.resolvedTimedCount > 0 ? Math.round(this.totalResolveTimeMs / this.resolvedTimedCount) : null,
                 activeAtExecution: this.computeActiveDiagnosticsSnapshot(),
             },
         };
@@ -520,7 +520,7 @@ class AlloyLspTelemetryCollector {
             provideCompletionItem: async (document, position, context, token, next) => {
                 this.ensureCommandsRegistered();
                 const res = await next(document, position, context, token);
-                const items = Array.isArray(res) ? res : res?.items ?? [];
+                const items = Array.isArray(res) ? res : (res?.items ?? []);
                 this.recordCompletionResult(items);
 
                 for (const item of items) {
@@ -556,7 +556,13 @@ class AlloyLspTelemetryCollector {
                 this.recordCodeActionsResult(actions.length);
 
                 for (const action of actions) {
-                    if (action && typeof action === 'object' && 'title' in action && 'edit' in action && !action.command) {
+                    if (
+                        action &&
+                        typeof action === 'object' &&
+                        'title' in action &&
+                        'edit' in action &&
+                        !action.command
+                    ) {
                         action.command = {
                             command: CMD_CODE_ACTION_APPLIED,
                             title: '',

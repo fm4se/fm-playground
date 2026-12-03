@@ -7,9 +7,9 @@ import { createNuSMVServices } from './nusmv-module.js';
 const connection = createConnection(ProposedFeatures.all);
 const { shared } = createNuSMVServices({
     connection,
-    ...NodeFileSystem
+    ...NodeFileSystem,
 });
 
 startLanguageServer(shared, {
-    CompletionProvider: DocumentState.ComputedScopes
+    CompletionProvider: DocumentState.ComputedScopes,
 });

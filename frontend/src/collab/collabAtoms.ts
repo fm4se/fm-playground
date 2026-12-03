@@ -17,16 +17,16 @@ export interface CollabUser {
     } | null;
 }
 
-// The current collaboration session code (e.g., "X7KM"), null when not in a session 
+// The current collaboration session code (e.g., "X7KM"), null when not in a session
 export const collabSessionIdAtom = atom<string | null>(null);
 
-// Whether we are currently connected to the collab WebSocket server 
+// Whether we are currently connected to the collab WebSocket server
 export const collabConnectedAtom = atom<boolean>(false);
 
-// List of remote users in the current session (excludes local user) 
+// List of remote users in the current session (excludes local user)
 export const collabUsersAtom = atom<CollabUser[]>([]);
 
-// Whether a collab session is being created or joined (loading state) 
+// Whether a collab session is being created or joined (loading state)
 export const collabLoadingAtom = atom<boolean>(false);
 
 // Error message from collab operations

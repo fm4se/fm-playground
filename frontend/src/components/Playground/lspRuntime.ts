@@ -27,11 +27,27 @@ function registerFontZoomKeybindings(): void {
     fontZoomKeybindingsRegistered = true;
     monacoEditor.addKeybindingRules([
         { keybinding: KeyMod.CtrlCmd | KeyCode.Equal, command: 'editor.action.fontZoomIn', when: 'editorTextFocus' },
-        { keybinding: KeyMod.CtrlCmd | KeyCode.NumpadAdd, command: 'editor.action.fontZoomIn', when: 'editorTextFocus' },
+        {
+            keybinding: KeyMod.CtrlCmd | KeyCode.NumpadAdd,
+            command: 'editor.action.fontZoomIn',
+            when: 'editorTextFocus',
+        },
         { keybinding: KeyMod.CtrlCmd | KeyCode.Minus, command: 'editor.action.fontZoomOut', when: 'editorTextFocus' },
-        { keybinding: KeyMod.CtrlCmd | KeyCode.NumpadSubtract, command: 'editor.action.fontZoomOut', when: 'editorTextFocus' },
-        { keybinding: KeyMod.CtrlCmd | KeyCode.Digit0, command: 'editor.action.fontZoomReset', when: 'editorTextFocus' },
-        { keybinding: KeyMod.CtrlCmd | KeyCode.Numpad0, command: 'editor.action.fontZoomReset', when: 'editorTextFocus' },
+        {
+            keybinding: KeyMod.CtrlCmd | KeyCode.NumpadSubtract,
+            command: 'editor.action.fontZoomOut',
+            when: 'editorTextFocus',
+        },
+        {
+            keybinding: KeyMod.CtrlCmd | KeyCode.Digit0,
+            command: 'editor.action.fontZoomReset',
+            when: 'editorTextFocus',
+        },
+        {
+            keybinding: KeyMod.CtrlCmd | KeyCode.Numpad0,
+            command: 'editor.action.fontZoomReset',
+            when: 'editorTextFocus',
+        },
     ]);
 }
 
@@ -102,7 +118,8 @@ function withCurrentTheme(config: MonacoVscodeApiConfig): MonacoVscodeApiConfig 
 /** Extension id -> promise that resolves once the extension is registered and ready. */
 const extensions = new Map<string, Promise<void>>();
 
-const extensionId = (ext: { config: { publisher?: string; name: string } }) => `${ext.config.publisher}.${ext.config.name}`;
+const extensionId = (ext: { config: { publisher?: string; name: string } }) =>
+    `${ext.config.publisher}.${ext.config.name}`;
 
 /**
  * Starts the VS Code API on first use; afterwards registers any language extensions from

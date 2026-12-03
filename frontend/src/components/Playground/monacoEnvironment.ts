@@ -53,8 +53,8 @@ function releaseCdnMonacoEnvironment(): void {
 }
 
 /**
- * For components rendering a @monaco-editor/react editor: 
- * returns the  beforeMount handler and releases the environment on unmount. 
+ * For components rendering a @monaco-editor/react editor:
+ * returns the  beforeMount handler and releases the environment on unmount.
  * Only releases what it activated, since the component can unmount while the CDN copy is still loading.
  */
 export function useCdnMonacoEnvironment(): () => void {

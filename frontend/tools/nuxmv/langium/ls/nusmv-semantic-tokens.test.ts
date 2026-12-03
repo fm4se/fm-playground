@@ -42,22 +42,25 @@ test('highlights references for variables, defines, enum members, parameters, an
 });
 
 function assertHasToken(
-    tokens: Array<{ text: string, tokenType: SemanticTokenTypes }>,
+    tokens: Array<{ text: string; tokenType: SemanticTokenTypes }>,
     text: string,
     tokenType: SemanticTokenTypes
 ): void {
     assert.ok(
-        tokens.some(token => token.text === text && token.tokenType === tokenType),
+        tokens.some((token) => token.text === text && token.tokenType === tokenType),
         `Expected semantic token ${tokenType} for '${text}'.`
     );
 }
 
 function assertTokenCount(
-    tokens: Array<{ text: string, tokenType: SemanticTokenTypes }>,
+    tokens: Array<{ text: string; tokenType: SemanticTokenTypes }>,
     text: string,
     tokenType: SemanticTokenTypes,
     minimumCount: number
 ): void {
-    const count = tokens.filter(token => token.text === text && token.tokenType === tokenType).length;
-    assert.ok(count >= minimumCount, `Expected at least ${minimumCount} '${text}' tokens of type ${tokenType}, got ${count}.`);
+    const count = tokens.filter((token) => token.text === text && token.tokenType === tokenType).length;
+    assert.ok(
+        count >= minimumCount,
+        `Expected at least ${minimumCount} '${text}' tokens of type ${tokenType}, got ${count}.`
+    );
 }

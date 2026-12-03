@@ -170,7 +170,11 @@ const SmtDiffOutput = () => {
                 <Button variant='light' onClick={handlePreviousWitness} disabled={currentWitnessIndex === 0}>
                     Previous
                 </Button>
-                <Button variant='primary' onClick={handleNextWitness} disabled={isNextWitnessExecuting || isLastWitness}>
+                <Button
+                    variant='primary'
+                    onClick={handleNextWitness}
+                    disabled={isNextWitnessExecuting || isLastWitness}
+                >
                     {isNextWitnessExecuting ? 'Computing...' : 'Next'}
                 </Button>
                 {canExplain && (

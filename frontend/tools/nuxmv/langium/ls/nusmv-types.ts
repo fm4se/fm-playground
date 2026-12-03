@@ -61,7 +61,7 @@ import {
     VarBodyAssign,
     VariablePath,
     WordLiteral,
-    WordType
+    WordType,
 } from './generated/ast.js';
 import { collectModuleSymbols, NuSMVSymbol } from './nusmv-symbols.js';
 
@@ -109,7 +109,7 @@ export function inferDeclaredType(type: Type | undefined): SemanticType {
         return INTEGER_TYPE;
     }
     if (isEnumType(type)) {
-        return { kind: 'enum', values: new Set(type.values.map(value => value.name)) };
+        return { kind: 'enum', values: new Set(type.values.map((value) => value.name)) };
     }
     if (isWordType(type) || isSignedWordType(type) || isUnsignedWordType(type)) {
         return WORD_TYPE;
@@ -127,17 +127,23 @@ export function resolveSymbol(path: VariablePath): NuSMVSymbol | undefined {
     return resolvePathState(path, new Set()).symbol;
 }
 
-export function resolvePathSymbol(path: VariablePath, segmentCount: number = path.segments.length): NuSMVSymbol | undefined {
+export function resolvePathSymbol(
+    path: VariablePath,
+    segmentCount: number = path.segments.length
+): NuSMVSymbol | undefined {
     return resolvePathState(path, new Set(), segmentCount).symbol;
 }
 
-export function resolveContextualEnumLiteral(path: VariablePath, seenDefines: Set<string> = new Set()): EnumValue | undefined {
+export function resolveContextualEnumLiteral(
+    path: VariablePath,
+    seenDefines: Set<string> = new Set()
+): EnumValue | undefined {
     if (path.segments.length > 0) {
         return undefined;
     }
     const literal = normalizePathHead(path.head);
     for (const enumType of collectExpectedEnumDeclarations(path, seenDefines)) {
-        const value = enumType.values.find(candidate => candidate.name === literal);
+        const value = enumType.values.find((candidate) => candidate.name === literal);
         if (value) {
             return value;
         }
@@ -145,7 +151,10 @@ export function resolveContextualEnumLiteral(path: VariablePath, seenDefines: Se
     return undefined;
 }
 
-export function resolvePathTargetModule(path: VariablePath, segmentCount: number = path.segments.length): Module | undefined {
+export function resolvePathTargetModule(
+    path: VariablePath,
+    segmentCount: number = path.segments.length
+): Module | undefined {
     const state = resolvePathState(path, new Set(), segmentCount);
     return state.astType ? moduleFromType(state.astType) : undefined;
 }
@@ -159,7 +168,18 @@ export function isContextualEnumLiteral(path: VariablePath, seenDefines: Set<str
 }
 
 export function inferExpressionType(
-    expression: Expression | CaseExpression | GroupedExpression | NextCallExpression | SetExpression | UntilCtlExpression | FunctionCallExpression | ReferenceExpression | LiteralExpression | IntervalLiteral | WordLiteral,
+    expression:
+        | Expression
+        | CaseExpression
+        | GroupedExpression
+        | NextCallExpression
+        | SetExpression
+        | UntilCtlExpression
+        | FunctionCallExpression
+        | ReferenceExpression
+        | LiteralExpression
+        | IntervalLiteral
+        | WordLiteral,
     seenDefines: Set<string> = new Set()
 ): SemanticType {
     if (isBinaryExpression(expression)) {
@@ -334,9 +354,7 @@ function inferSetExpressionType(expression: SetExpression, seenDefines: Set<stri
 
 function inferReferenceType(expression: ReferenceExpression, seenDefines: Set<string>): SemanticType {
     const type = inferVariablePathType(expression.path, seenDefines);
-    return type.kind === 'unknown'
-        ? inferContextualEnumLiteralType(expression.path, seenDefines) ?? type
-        : type;
+    return type.kind === 'unknown' ? (inferContextualEnumLiteralType(expression.path, seenDefines) ?? type) : type;
 }
 
 function inferLiteralType(expression: LiteralExpression): SemanticType {
@@ -356,7 +374,7 @@ function inferSymbolType(symbol: NuSMVSymbol, seenDefines: Set<string>): Semanti
     if (isEnumValue(symbol)) {
         return {
             kind: 'enum',
-            values: new Set(symbol.$container.values.map(value => value.name))
+            values: new Set(symbol.$container.values.map((value) => value.name)),
         };
     }
     if (isDefineBody(symbol)) {
@@ -373,16 +391,24 @@ function inferSymbolType(symbol: NuSMVSymbol, seenDefines: Set<string>): Semanti
     return UNKNOWN_TYPE;
 }
 
-function resolvePathState(path: VariablePath, seenDefines: Set<string>, segmentCount: number = path.segments.length): PathState {
+function resolvePathState(
+    path: VariablePath,
+    seenDefines: Set<string>,
+    segmentCount: number = path.segments.length
+): PathState {
     const module = findContainingModule(path);
     if (!module) {
         return { semantic: UNKNOWN_TYPE };
     }
 
     const headName = normalizePathHead(path.head);
-    let current = headName === 'running'
-        ? { semantic: BOOLEAN_TYPE }
-        : symbolToState(collectModuleSymbols(module).find(symbol => symbol.name === headName), seenDefines);
+    let current =
+        headName === 'running'
+            ? { semantic: BOOLEAN_TYPE }
+            : symbolToState(
+                  collectModuleSymbols(module).find((symbol) => symbol.name === headName),
+                  seenDefines
+              );
     for (const segment of path.segments.slice(0, segmentCount)) {
         current = resolveSegmentState(current, segment, seenDefines);
         if (!current.symbol && current.semantic.kind === 'unknown' && !current.astType) {
@@ -402,12 +428,15 @@ function inferContextualEnumLiteralType(path: VariablePath, seenDefines: Set<str
     }
     const literal = normalizePathHead(path.head);
     const expectedTypes = collectExpectedEnumTypes(path, seenDefines);
-    return expectedTypes.find(type => type.values?.has(literal));
+    return expectedTypes.find((type) => type.values?.has(literal));
 }
 
-function collectExpectedEnumTypes(path: VariablePath, seenDefines: Set<string>): Array<Extract<SemanticType, { kind: 'enum' }>> {
+function collectExpectedEnumTypes(
+    path: VariablePath,
+    seenDefines: Set<string>
+): Array<Extract<SemanticType, { kind: 'enum' }>> {
     return collectExpectedEnumDeclarations(path, seenDefines)
-        .map(type => inferDeclaredType(type))
+        .map((type) => inferDeclaredType(type))
         .filter((type): type is Extract<SemanticType, { kind: 'enum' }> => type.kind === 'enum');
 }
 
@@ -567,7 +596,11 @@ function isDescendantOf(node: object, ancestor: object): boolean {
     return false;
 }
 
-function resolveSegmentState(current: PathState, segment: VariablePath['segments'][number], seenDefines: Set<string>): PathState {
+function resolveSegmentState(
+    current: PathState,
+    segment: VariablePath['segments'][number],
+    seenDefines: Set<string>
+): PathState {
     switch (segment.$type) {
         case 'DotSegment':
             if (!current.astType) {
@@ -580,7 +613,12 @@ function resolveSegmentState(current: PathState, segment: VariablePath['segments
             }
             return { semantic: UNKNOWN_TYPE };
         case 'SliceSegment':
-            if (current.astType && (isWordType(current.astType) || isSignedWordType(current.astType) || isUnsignedWordType(current.astType))) {
+            if (
+                current.astType &&
+                (isWordType(current.astType) ||
+                    isSignedWordType(current.astType) ||
+                    isUnsignedWordType(current.astType))
+            ) {
                 return { symbol: current.symbol, astType: current.astType, semantic: WORD_TYPE };
             }
             return { semantic: UNKNOWN_TYPE };
@@ -594,7 +632,7 @@ function resolveTypeMember(type: Type | undefined, member: string): NuSMVSymbol 
     if (!targetModule) {
         return undefined;
     }
-    return collectModuleSymbols(targetModule).find(symbol => symbol.name === member);
+    return collectModuleSymbols(targetModule).find((symbol) => symbol.name === member);
 }
 
 function moduleFromType(type: Type | undefined): Module | undefined {
@@ -616,8 +654,8 @@ function symbolToState(symbol: NuSMVSymbol | undefined, seenDefines: Set<string>
             symbol,
             semantic: {
                 kind: 'enum',
-                values: new Set(symbol.$container.values.map(value => value.name))
-            }
+                values: new Set(symbol.$container.values.map((value) => value.name)),
+            },
         };
     }
     if (isDefineBody(symbol)) {
@@ -636,11 +674,14 @@ function typeToState(type: Type | undefined, symbol?: NuSMVSymbol): PathState {
     return {
         symbol,
         astType: type,
-        semantic: inferDeclaredType(type)
+        semantic: inferDeclaredType(type),
     };
 }
 
-function enumCompatible(left: Extract<SemanticType, { kind: 'enum' }>, right: Extract<SemanticType, { kind: 'enum' }>): boolean {
+function enumCompatible(
+    left: Extract<SemanticType, { kind: 'enum' }>,
+    right: Extract<SemanticType, { kind: 'enum' }>
+): boolean {
     if (!left.values || !right.values) {
         return true;
     }
@@ -666,7 +707,7 @@ function inferCollectionResult(left: SemanticType, right: SemanticType): Semanti
 }
 
 type PathState = {
-    symbol?: NuSMVSymbol
-    astType?: Type
-    semantic: SemanticType
+    symbol?: NuSMVSymbol;
+    astType?: Type;
+    semantic: SemanticType;
 };

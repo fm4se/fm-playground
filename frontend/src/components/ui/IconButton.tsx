@@ -18,9 +18,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
             type={type}
             aria-label={label}
             className={['fmp-icon-btn', className].filter(Boolean).join(' ')}
-            {...(tooltipId
-                ? { 'data-tooltip-id': tooltipId, 'data-tooltip-content': label }
-                : { title: label })}
+            {...(tooltipId ? { 'data-tooltip-id': tooltipId, 'data-tooltip-content': label } : { title: label })}
             {...rest}
         >
             {children}

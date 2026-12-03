@@ -63,13 +63,13 @@ function getManager(): CollabManager {
 export interface UseCollaborationReturn {
     // Current session code (null if not in a session)
     sessionId: string | null;
-    // Whether connected to the collab server 
+    // Whether connected to the collab server
     connected: boolean;
     // Remote users in the session
     users: CollabUser[];
-    //Loading state 
+    //Loading state
     loading: boolean;
-    // Error message 
+    // Error message
     error: string | null;
     // Create a new session - returns the generated code
     createSession: (userName?: string) => string;
@@ -98,31 +98,34 @@ export function useCollaboration(): UseCollaborationReturn {
     useEffect(() => {
         getManager();
         return () => {
-            // We don't destroy the singleton manager on unmount because 
+            // We don't destroy the singleton manager on unmount because
             // the toolbar and bridge might mount/unmount independently.
             // The manager is cleaned up explicitly on leaveSession.
         };
     }, []);
 
     // Create a new collaboration session
-    const createSession = useCallback((userName?: string): string => {
-        const manager = getManager();
-        setLoading(true);
-        setError(null);
+    const createSession = useCallback(
+        (userName?: string): string => {
+            const manager = getManager();
+            setLoading(true);
+            setError(null);
 
-        // Get current editor content to seed the room
-        const currentContent = jotaiStore.get(editorValueAtom) || '';
+            // Get current editor content to seed the room
+            const currentContent = jotaiStore.get(editorValueAtom) || '';
 
-        // Clean up any existing binding
-        if (globalBinding) {
-            globalBinding.destroy();
-            globalBinding = null;
-        }
+            // Clean up any existing binding
+            if (globalBinding) {
+                globalBinding.destroy();
+                globalBinding = null;
+            }
 
-        const code = manager.createSession(currentContent, userName);
-        setSessionId(code);
-        return code;
-    }, [setSessionId, setLoading, setError]);
+            const code = manager.createSession(currentContent, userName);
+            setSessionId(code);
+            return code;
+        },
+        [setSessionId, setLoading, setError]
+    );
 
     // Join an existing session by code
     const joinSession = useCallback(
@@ -187,13 +190,7 @@ export function useCollaboration(): UseCollaborationReturn {
             }
 
             // Create new binding
-            globalBinding = new MonacoCollabBinding(
-                ytext,
-                editor,
-                model,
-                manager.getAwareness(),
-                monacoModule
-            );
+            globalBinding = new MonacoCollabBinding(ytext, editor, model, manager.getAwareness(), monacoModule);
         },
         []
     );

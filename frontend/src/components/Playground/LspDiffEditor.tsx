@@ -20,12 +20,20 @@ import { reportLspFailure } from '@/monitoring';
 import { createDynamicLspConfig } from '@/../tools/common/dynamicLspWrapperConfig';
 import type { LspConfig } from '@/../tools/common/lspTypes';
 import CodeDiffEditor, { type DiffCodeEditorProps } from './DiffEditor';
-import { ensureVscodeApi, LSP_START_TIMEOUT_MS, setEditorDarkTheme, terminateLanguageServerWorker, withTimeout } from './lspRuntime';
+import {
+    ensureVscodeApi,
+    LSP_START_TIMEOUT_MS,
+    setEditorDarkTheme,
+    terminateLanguageServerWorker,
+    withTimeout,
+} from './lspRuntime';
 import { attachFontZoomShortcuts } from './editorShortcuts';
 import '@/assets/style/Playground.css';
 
 type DiffEditorInstance = NonNullable<ReturnType<EditorApp['getDiffEditor']>>;
-type DecorationsCollection = ReturnType<ReturnType<DiffEditorInstance['getModifiedEditor']>['createDecorationsCollection']>;
+type DecorationsCollection = ReturnType<
+    ReturnType<DiffEditorInstance['getModifiedEditor']>['createDecorationsCollection']
+>;
 type Disposable = { dispose(): void };
 
 /** Only the modified side is a language server document; see `restrictToModifiedSide`. */
@@ -44,7 +52,9 @@ function restrictToModifiedSide(config: LanguageClientConfig): LanguageClientCon
         clientOptions: {
             ...config.clientOptions,
             documentSelector: selector.map((entry) =>
-                typeof entry === 'string' ? { language: entry, pattern: MODIFIED_PATTERN } : { ...entry, pattern: MODIFIED_PATTERN }
+                typeof entry === 'string'
+                    ? { language: entry, pattern: MODIFIED_PATTERN }
+                    : { ...entry, pattern: MODIFIED_PATTERN }
             ) as NonNullable<LanguageClientConfig['clientOptions']>['documentSelector'],
         },
     };
@@ -75,7 +85,12 @@ const LspDiffEditorInner: React.FC<LspDiffEditorProps> = ({ languageFeatures, ..
     const sideBySide = !isMobile && !props.isAnalyzeMode;
 
     // Values read once at start-up; later changes are applied by the sync effects below.
-    const initialRef = useRef({ original: props.originalValue ?? '', modified: modifiedText, sideBySide, readOnly: props.readOnly ?? false });
+    const initialRef = useRef({
+        original: props.originalValue ?? '',
+        modified: modifiedText,
+        sideBySide,
+        readOnly: props.readOnly ?? false,
+    });
 
     useEffect(() => {
         let cancelled = false;
@@ -179,7 +194,10 @@ const LspDiffEditorInner: React.FC<LspDiffEditorProps> = ({ languageFeatures, ..
                 if (cancelled) return teardown();
             } catch (error) {
                 if (cancelled) return teardown();
-                console.error('Language server failed to start in the diff view; continuing without syntax checking:', error);
+                console.error(
+                    'Language server failed to start in the diff view; continuing without syntax checking:',
+                    error
+                );
                 reportLspFailure(error, language.short, 'diff');
                 const failedClient = languageClient;
                 languageClient = null;

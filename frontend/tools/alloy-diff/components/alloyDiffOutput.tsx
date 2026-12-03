@@ -66,7 +66,9 @@ const AlloyDiffOutput = () => {
             }
 
             if (alloyDiffWitness.specId) {
-                const sid = Array.isArray(alloyDiffWitness.specId) ? alloyDiffWitness.specId[0] : alloyDiffWitness.specId;
+                const sid = Array.isArray(alloyDiffWitness.specId)
+                    ? alloyDiffWitness.specId[0]
+                    : alloyDiffWitness.specId;
                 setSpecId(sid);
                 setHasWitness(true);
                 setWitnessMessage(alloyDiffWitness.semanticRelationMessage || '');
@@ -306,7 +308,7 @@ const AlloyDiffOutput = () => {
                             state={instanceIndexToShow}
                             evaluatorOutput={evaluatorOutput}
                             setEvaluatorOutput={setEvaluatorOutput}
-                            apiPrefix="/diff-alloy"
+                            apiPrefix='/diff-alloy'
                         />
                     )}
 
@@ -347,53 +349,65 @@ const AlloyDiffOutput = () => {
                         </MDBTabsPane>
                     </MDBTabsContent>
 
-                    {portalTarget ? createPortal(
-                        <div
-                            style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                marginTop: '15px',
-                                paddingRight: '8px'
-                            }}
-                        >
-                            {showNavigation && (
-                                <div style={{ display: 'flex', gap: '8px' }}>
-                                    <Button
-                                        variant='light'
-                                        onClick={handlePreviousWitness}
-                                        disabled={currentWitnessIndex === 0}
-                                    >
-                                        Previous Witness
-                                    </Button>
-                                    <Button
-                                        variant='primary'
-                                        onClick={handleNextWitness}
-                                        disabled={isNextWitnessExecuting || isLastWitness}
-                                    >
-                                        {isNextWitnessExecuting ? 'Computing...' : 'Next Witness'}
-                                    </Button>
-                                </div>
-                            )}
+                    {portalTarget ? (
+                        createPortal(
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginTop: '15px',
+                                    paddingRight: '8px',
+                                }}
+                            >
+                                {showNavigation && (
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        <Button
+                                            variant='light'
+                                            onClick={handlePreviousWitness}
+                                            disabled={currentWitnessIndex === 0}
+                                        >
+                                            Previous Witness
+                                        </Button>
+                                        <Button
+                                            variant='primary'
+                                            onClick={handleNextWitness}
+                                            disabled={isNextWitnessExecuting || isLastWitness}
+                                        >
+                                            {isNextWitnessExecuting ? 'Computing...' : 'Next Witness'}
+                                        </Button>
+                                    </div>
+                                )}
 
-                            {isTemporal && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
-                                        <FaArrowLeft />
-                                    </IconButton>
-                                    <span className='fmp-trace-state'>State {instanceIndexToShow}</span>
-                                    <IconButton label='Next state' onClick={handleForwardTrace}>
-                                        <FaArrowRight />
-                                    </IconButton>
-                                    {alloyTraceLoop && (
-                                        <span style={{ fontSize: '0.85em', color: 'var(--secondary-text-color)', marginLeft: '8px' }}>
-                                            ({alloyTraceLoop})
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-                        </div>,
-                        portalTarget
+                                {isTemporal && (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <IconButton
+                                            label='Previous state'
+                                            onClick={handleBackwardTrace}
+                                            disabled={alloyTraceIndex === 0}
+                                        >
+                                            <FaArrowLeft />
+                                        </IconButton>
+                                        <span className='fmp-trace-state'>State {instanceIndexToShow}</span>
+                                        <IconButton label='Next state' onClick={handleForwardTrace}>
+                                            <FaArrowRight />
+                                        </IconButton>
+                                        {alloyTraceLoop && (
+                                            <span
+                                                style={{
+                                                    fontSize: '0.85em',
+                                                    color: 'var(--secondary-text-color)',
+                                                    marginLeft: '8px',
+                                                }}
+                                            >
+                                                ({alloyTraceLoop})
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>,
+                            portalTarget
+                        )
                     ) : (
                         <div
                             style={{
@@ -424,7 +438,11 @@ const AlloyDiffOutput = () => {
 
                             {isTemporal && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
+                                    <IconButton
+                                        label='Previous state'
+                                        onClick={handleBackwardTrace}
+                                        disabled={alloyTraceIndex === 0}
+                                    >
                                         <FaArrowLeft />
                                     </IconButton>
                                     <span className='fmp-trace-state'>State {instanceIndexToShow}</span>
@@ -432,7 +450,13 @@ const AlloyDiffOutput = () => {
                                         <FaArrowRight />
                                     </IconButton>
                                     {alloyTraceLoop && (
-                                        <span style={{ fontSize: '0.85em', color: 'var(--secondary-text-color)', marginLeft: '8px' }}>
+                                        <span
+                                            style={{
+                                                fontSize: '0.85em',
+                                                color: 'var(--secondary-text-color)',
+                                                marginLeft: '8px',
+                                            }}
+                                        >
                                             ({alloyTraceLoop})
                                         </span>
                                     )}

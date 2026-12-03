@@ -75,7 +75,10 @@ export const SmtRedundancySummary: React.FC = () => {
             </div>
             {!isCollapsed &&
                 rows.map((row, i) => (
-                    <div key={i} style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}>
+                    <div
+                        key={i}
+                        style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}
+                    >
                         {row}
                     </div>
                 ))}
@@ -93,9 +96,7 @@ export const SmtRedundancySummary: React.FC = () => {
         return collapsibleBox(
             `Explanation: Line ${summary.targetLine} is made redundant by ${summary.entailing.length} entailing assertion(s) (highlighted in green).`,
             { light: '#e7f5ff', dark: '#182b3c', border: '#339af0', titleLight: '#1c7ed6', titleDark: '#74c0fc' },
-            summary.entailing.map(
-                (a) => `Entailing (${lineLabel(a.startLine, a.endLine)}): ${a.sourceText}`
-            ),
+            summary.entailing.map((a) => `Entailing (${lineLabel(a.startLine, a.endLine)}): ${a.sourceText}`),
             // The output panel is hidden during explanations, so take its height
             outputPreviewHeight
         );

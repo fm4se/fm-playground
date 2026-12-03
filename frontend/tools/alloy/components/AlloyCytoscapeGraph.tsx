@@ -364,7 +364,7 @@ const AlloyCytoscapeGraph: React.FC<AlloyCytoscapeGraphProps> = ({ alloyVizGraph
     // Function to run the layout
     const runLayout = useCallback(() => {
         if (!cyRef.current) return;
-        
+
         // Give Cytoscape a tick to render nodes and compute their bounding boxes.
         // Layouts like Dagre will squash nodes to (0,0) if they don't have dimensions yet.
         setTimeout(() => {
@@ -402,7 +402,7 @@ const AlloyCytoscapeGraph: React.FC<AlloyCytoscapeGraphProps> = ({ alloyVizGraph
             if (isInitialMount.current || graphChanged) {
                 const width = cyRef.current.width();
                 const height = cyRef.current.height();
-                
+
                 if (width === 0 || height === 0) {
                     // Container is hidden, defer layout
                     needsLayoutRef.current = true;

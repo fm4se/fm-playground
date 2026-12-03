@@ -322,10 +322,7 @@ const AlloyOutput = () => {
 
                     <MDBTabsContent>
                         <MDBTabsPane open={activeTab === 'graph'}>
-                            <AlloyCytoscapeGraph
-                                alloyVizGraph={alloyVizGraph}
-                                height={paneHeight}
-                            />
+                            <AlloyCytoscapeGraph alloyVizGraph={alloyVizGraph} height={paneHeight} />
                         </MDBTabsPane>
                         <MDBTabsPane open={activeTab === 'tabular'}>
                             <pre
@@ -417,7 +414,11 @@ const AlloyOutput = () => {
                                     alignItems: 'center',
                                 }}
                             >
-                                <IconButton label='Previous state' onClick={handleBackwardTrace} disabled={alloyTraceIndex === 0}>
+                                <IconButton
+                                    label='Previous state'
+                                    onClick={handleBackwardTrace}
+                                    disabled={alloyTraceIndex === 0}
+                                >
                                     <FaArrowLeft />
                                 </IconButton>
                                 <span className='fmp-trace-state'>State {alloyTraceIndex}</span>

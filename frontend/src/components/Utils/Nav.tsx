@@ -14,25 +14,13 @@ import {
     MdOutlineAccountCircle,
     MdOutlineMenu,
 } from 'react-icons/md';
-import {
-    ActionMenu,
-    ActionMenuDivider,
-    ActionMenuItem,
-    Button,
-    buttonClassName,
-    IconButton,
-} from '@/components/ui';
+import { ActionMenu, ActionMenuDivider, ActionMenuItem, Button, buttonClassName, IconButton } from '@/components/ui';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import AuthContext from '@/contexts/AuthContext';
 import DrawerComponent from '@/components/Utils/DrawerComponent';
 import CustomSnackbar from '@/components/Utils/Modals/CustomSnackbar';
 import ConfirmModal from '@/components/Utils/Modals/ConfirmModal';
-import {
-    downloadUserData,
-    deleteProfile,
-    getMetadataByPermalink,
-    getCodeById,
-} from '@/api/playgroundApi';
+import { downloadUserData, deleteProfile, getMetadataByPermalink, getCodeById } from '@/api/playgroundApi';
 import axiosAuth from '@/api/axiosAuth';
 import SessionExpiredModal from '@/components/Utils/Modals//SessionExpiredModal';
 import {
@@ -292,7 +280,11 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
 
     const accountItems = (
         <>
-            <ActionMenuItem icon={<MdDownload />} label='Download your data' onClick={fromMenu(handleUserDataDownload)} />
+            <ActionMenuItem
+                icon={<MdDownload />}
+                label='Download your data'
+                onClick={fromMenu(handleUserDataDownload)}
+            />
             <ActionMenuItem icon={<MdDeleteOutline />} label='Delete profile' onClick={fromMenu(openModal)} />
         </>
     );
@@ -330,14 +322,27 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkTheme, setIsDarkTheme }) => {
                             >
                                 <MdOutlineMenu />
                             </IconButton>
-                            <ActionMenu title='Menu' anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenus}>
+                            <ActionMenu
+                                title='Menu'
+                                anchorEl={menuAnchor}
+                                open={Boolean(menuAnchor)}
+                                onClose={closeMenus}
+                            >
                                 {isLoggedIn ? (
                                     <>
-                                        <ActionMenuItem icon={<MdLogout />} label='Logout' onClick={fromMenu(handleLogout)} />
+                                        <ActionMenuItem
+                                            icon={<MdLogout />}
+                                            label='Logout'
+                                            onClick={fromMenu(handleLogout)}
+                                        />
                                         {accountItems}
                                     </>
                                 ) : (
-                                    <ActionMenuItem icon={<MdLogin />} label='Login' onClick={fromMenu(() => window.location.assign('/login'))} />
+                                    <ActionMenuItem
+                                        icon={<MdLogin />}
+                                        label='Login'
+                                        onClick={fromMenu(() => window.location.assign('/login'))}
+                                    />
                                 )}
                                 <ActionMenuDivider />
                                 <ActionMenuItem

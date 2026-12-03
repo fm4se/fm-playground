@@ -1,5 +1,15 @@
 import * as vscode from 'vscode';
-import { jotaiStore, editorValueAtom, lineToHighlightAtom, permalinkAtom, minimalSetRangesAtom, targetAssertionRangeAtom, cursorLineAtom, cursorColumnAtom, selectionRangeAtom } from '@/atoms';
+import {
+    jotaiStore,
+    editorValueAtom,
+    lineToHighlightAtom,
+    permalinkAtom,
+    minimalSetRangesAtom,
+    targetAssertionRangeAtom,
+    cursorLineAtom,
+    cursorColumnAtom,
+    selectionRangeAtom,
+} from '@/atoms';
 import { alloyRedundancyResultsAtom, alloyExplainResultsAtom, AlloyRedundantConstraint } from './redundancyAtoms';
 import { logToDb } from '@/api/playgroundApi';
 import { executeAlloyExplainRedundancy } from '../../alloyExecutor';
@@ -22,7 +32,6 @@ function isVscodeApiReady(): boolean {
         return false;
     }
 }
-
 
 export let isAlloyCodeLensEdit = false;
 
@@ -60,7 +69,9 @@ function handleCommentOutConstraint(constraint: AlloyRedundantConstraint) {
     const updatedCode = lines.join('\n');
     isAlloyCodeLensEdit = true;
     jotaiStore.set(editorValueAtom, updatedCode);
-    setTimeout(() => { isAlloyCodeLensEdit = false; }, 100);
+    setTimeout(() => {
+        isAlloyCodeLensEdit = false;
+    }, 100);
 
     const currentResults = jotaiStore.get(alloyRedundancyResultsAtom);
     if (currentResults && currentResults.redundantConstraints) {
@@ -118,7 +129,9 @@ function handleRemoveConstraint(constraint: AlloyRedundantConstraint) {
     const updatedCode = lines.join('\n');
     isAlloyCodeLensEdit = true;
     jotaiStore.set(editorValueAtom, updatedCode);
-    setTimeout(() => { isAlloyCodeLensEdit = false; }, 100);
+    setTimeout(() => {
+        isAlloyCodeLensEdit = false;
+    }, 100);
 
     const currentResults = jotaiStore.get(alloyRedundancyResultsAtom);
     if (currentResults && currentResults.redundantConstraints) {
@@ -206,15 +219,24 @@ function getActiveLensesConstraints(): AlloyRedundantConstraint[] {
 
 export function setupAlloyRedundancyCodeLens(monacoModule: any) {
     if (!monacoCommandsRegistered && monacoModule?.editor?.registerCommand) {
-        monacoModule.editor.registerCommand('alloy.redundancy.commentOut', (_accessor: any, constraint: AlloyRedundantConstraint) => {
-            handleCommentOutConstraint(constraint);
-        });
-        monacoModule.editor.registerCommand('alloy.redundancy.remove', (_accessor: any, constraint: AlloyRedundantConstraint) => {
-            handleRemoveConstraint(constraint);
-        });
-        monacoModule.editor.registerCommand('alloy.redundancy.explain', (_accessor: any, constraint: AlloyRedundantConstraint) => {
-            handleExplainConstraint(constraint);
-        });
+        monacoModule.editor.registerCommand(
+            'alloy.redundancy.commentOut',
+            (_accessor: any, constraint: AlloyRedundantConstraint) => {
+                handleCommentOutConstraint(constraint);
+            }
+        );
+        monacoModule.editor.registerCommand(
+            'alloy.redundancy.remove',
+            (_accessor: any, constraint: AlloyRedundantConstraint) => {
+                handleRemoveConstraint(constraint);
+            }
+        );
+        monacoModule.editor.registerCommand(
+            'alloy.redundancy.explain',
+            (_accessor: any, constraint: AlloyRedundantConstraint) => {
+                handleExplainConstraint(constraint);
+            }
+        );
         monacoCommandsRegistered = true;
     }
 
@@ -222,9 +244,12 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
     if (!vscodeCommandsRegistered && isVscodeApiReady()) {
         try {
             if (vscode?.commands?.registerCommand) {
-                vscode.commands.registerCommand('alloy.redundancy.commentOut', (constraint: AlloyRedundantConstraint) => {
-                    handleCommentOutConstraint(constraint);
-                });
+                vscode.commands.registerCommand(
+                    'alloy.redundancy.commentOut',
+                    (constraint: AlloyRedundantConstraint) => {
+                        handleCommentOutConstraint(constraint);
+                    }
+                );
                 vscode.commands.registerCommand('alloy.redundancy.remove', (constraint: AlloyRedundantConstraint) => {
                     handleRemoveConstraint(constraint);
                 });
@@ -249,7 +274,7 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
             provideCodeLenses: (_model: any, _token: any) => {
                 const constraints = getActiveLensesConstraints();
                 if (constraints.length === 0) {
-                    return { lenses: [], dispose: () => { } };
+                    return { lenses: [], dispose: () => {} };
                 }
 
                 const lenses: any[] = [];
@@ -293,7 +318,7 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
                     }
                 }
 
-                return { lenses, dispose: () => { } };
+                return { lenses, dispose: () => {} };
             },
             resolveCodeLens: (_model: any, codeLens: any, _token: any) => codeLens,
         };
@@ -326,21 +351,27 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
                         const lineIdx = Math.max(0, c.position.startLine - 1);
                         const range = new vscode.Range(lineIdx, 0, lineIdx, 0);
                         if (c.constraintIndex !== -999) {
-                            lenses.push(new vscode.CodeLens(range, {
-                                command: 'alloy.redundancy.commentOut',
-                                title: 'Comment out',
-                                arguments: [c],
-                            }));
-                            lenses.push(new vscode.CodeLens(range, {
-                                command: 'alloy.redundancy.remove',
-                                title: 'Remove',
-                                arguments: [c],
-                            }));
-                            lenses.push(new vscode.CodeLens(range, {
-                                command: 'alloy.redundancy.explain',
-                                title: 'Explain Redundancy',
-                                arguments: [c],
-                            }));
+                            lenses.push(
+                                new vscode.CodeLens(range, {
+                                    command: 'alloy.redundancy.commentOut',
+                                    title: 'Comment out',
+                                    arguments: [c],
+                                })
+                            );
+                            lenses.push(
+                                new vscode.CodeLens(range, {
+                                    command: 'alloy.redundancy.remove',
+                                    title: 'Remove',
+                                    arguments: [c],
+                                })
+                            );
+                            lenses.push(
+                                new vscode.CodeLens(range, {
+                                    command: 'alloy.redundancy.explain',
+                                    title: 'Explain Redundancy',
+                                    arguments: [c],
+                                })
+                            );
                         }
                     }
                 }

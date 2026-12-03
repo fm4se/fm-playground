@@ -10,7 +10,7 @@ import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { Awareness } from 'y-protocols/awareness';
 
-// Random color palette for collaborator cursors 
+// Random color palette for collaborator cursors
 const COLLAB_COLORS = [
     '#FF6B6B', // coral red
     '#4ECDC4', // teal
@@ -24,7 +24,7 @@ const COLLAB_COLORS = [
     '#85C1E9', // light blue
 ];
 
-// Generate a random 4-6 character alphanumeric code 
+// Generate a random 4-6 character alphanumeric code
 export function generateSessionCode(): string {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I/O/0/1 to avoid confusion
     const length = 4 + Math.floor(Math.random() * 3); // 4, 5, or 6
@@ -52,7 +52,7 @@ function generateAnonName(): string {
 export interface CollabManagerOptions {
     // WebSocket server URL (e.g., ws://localhost:4444)
     wsUrl: string;
-    // Callback when connection status changes 
+    // Callback when connection status changes
     onConnectionChange?: (connected: boolean) => void;
     // Callback when awareness (remote users) changes
     onAwarenessChange?: (users: AwarenessUser[]) => void;
@@ -168,7 +168,7 @@ export class CollabManager {
         this.connectToRoom(this.sessionCode);
     }
 
-    // Connect to a room on the WebSocket server 
+    // Connect to a room on the WebSocket server
     private connectToRoom(roomName: string): void {
         if (!this.ydoc) return;
 
@@ -229,12 +229,7 @@ export class CollabManager {
     }
 
     // Update local selection in awareness
-    updateSelection(
-        startLineNumber: number,
-        startColumn: number,
-        endLineNumber: number,
-        endColumn: number
-    ): void {
+    updateSelection(startLineNumber: number, startColumn: number, endLineNumber: number, endColumn: number): void {
         // Only set selection if it's a real selection (not just a cursor)
         if (startLineNumber === endLineNumber && startColumn === endColumn) {
             this.awareness?.setLocalStateField('selection', null);

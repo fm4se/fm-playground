@@ -69,21 +69,21 @@ export async function saveCode(
     metadata: Record<string, any> | null
 ) {
     let url = `${API_URL}/save`;
-    
+
     // Check if user is using the collab feature
     const collabSessionId = jotaiStore.get(collabSessionIdAtom);
     const isCollab = !!collabSessionId;
-    
+
     const md: Record<string, any> = {
         ...metadata,
         'fmp-version': FMP_VERSION,
         isCollab,
     };
-    
+
     if (isCollab) {
         md.roomCode = collabSessionId;
     }
-    
+
     let meta = JSON.stringify(md);
     const response = await axiosAuth.post(url, { code, check, parent, meta });
     if (response.status === 200) {

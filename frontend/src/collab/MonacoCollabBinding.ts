@@ -11,7 +11,6 @@ function indexToPosition(model: monacoEditor.editor.ITextModel, index: number): 
     return model.getPositionAt(index);
 }
 
-
 export class MonacoCollabBinding {
     private ytext: Y.Text;
     private model: monacoEditor.editor.ITextModel;
@@ -86,7 +85,7 @@ export class MonacoCollabBinding {
                             position.column
                         );
                         edits.push({ range, text: insertText, forceMoveMarkers: true });
-                        // index does NOT advance for inserts because Monaco edits are 
+                        // index does NOT advance for inserts because Monaco edits are
                         // applied simultaneously based on the *old* model state.
                     } else if (delta.delete != null) {
                         const startPos = indexToPosition(this.model, index);
@@ -121,8 +120,7 @@ export class MonacoCollabBinding {
             try {
                 this.ytext.doc?.transact(() => {
                     // Process changes in reverse order to maintain correct indices
-                    const sortedChanges = [...event.changes]
-                        .sort((a, b) => b.rangeOffset - a.rangeOffset);
+                    const sortedChanges = [...event.changes].sort((a, b) => b.rangeOffset - a.rangeOffset);
 
                     for (const change of sortedChanges) {
                         if (change.rangeLength > 0) {
@@ -153,10 +151,7 @@ export class MonacoCollabBinding {
             this.selectionDisposable = this.editor.onDidChangeCursorSelection((e) => {
                 if (this.destroyed) return;
                 const sel = e.selection;
-                if (
-                    sel.startLineNumber === sel.endLineNumber &&
-                    sel.startColumn === sel.endColumn
-                ) {
+                if (sel.startLineNumber === sel.endLineNumber && sel.startColumn === sel.endColumn) {
                     this.awareness?.setLocalStateField('selection', null);
                 } else {
                     this.awareness?.setLocalStateField('selection', {
@@ -180,7 +175,7 @@ export class MonacoCollabBinding {
         }
     }
 
-    // Render remote cursor and selection decorations 
+    // Render remote cursor and selection decorations
     private renderRemoteCursors(): void {
         if (!this.awareness || this.destroyed) return;
 

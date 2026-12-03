@@ -23,16 +23,8 @@ interface CollabToolbarProps {
 }
 
 const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }) => {
-    const {
-        sessionId,
-        connected,
-        users,
-        loading,
-        error,
-        createSession,
-        joinSession,
-        leaveSession,
-    } = useCollaboration();
+    const { sessionId, connected, users, loading, error, createSession, joinSession, leaveSession } =
+        useCollaboration();
 
     const [joinModalOpen, setJoinModalOpen] = useAtom(collabJoinModalOpenAtom);
     const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -136,12 +128,16 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
         <>
             {/* Join Modal */}
             {joinModalOpen && (
-                <div className='collab-modal-overlay' onClick={() => { setJoinModalOpen(false); setJoinCode(''); }}>
+                <div
+                    className='collab-modal-overlay'
+                    onClick={() => {
+                        setJoinModalOpen(false);
+                        setJoinCode('');
+                    }}
+                >
                     <div className='collab-modal' onClick={(e) => e.stopPropagation()}>
                         <div className='collab-modal-title'>Join Collaboration</div>
-                        <div className='collab-modal-subtitle'>
-                            Enter your name and the session code
-                        </div>
+                        <div className='collab-modal-subtitle'>Enter your name and the session code</div>
                         <div className='collab-modal-inputs'>
                             <input
                                 ref={nameInputRef}
@@ -159,7 +155,14 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
                                 type='text'
                                 placeholder='SESSION CODE'
                                 value={joinCode}
-                                onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+                                onChange={(e) =>
+                                    setJoinCode(
+                                        e.target.value
+                                            .toUpperCase()
+                                            .replace(/[^A-Z0-9]/g, '')
+                                            .slice(0, 6)
+                                    )
+                                }
                                 onKeyDown={(e) => handleKeyDown(e, 'join')}
                                 maxLength={6}
                                 autoComplete='off'
@@ -170,7 +173,10 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
                         <div className='collab-modal-actions'>
                             <button
                                 className='collab-modal-cancel'
-                                onClick={() => { setJoinModalOpen(false); setJoinCode(''); }}
+                                onClick={() => {
+                                    setJoinModalOpen(false);
+                                    setJoinCode('');
+                                }}
                             >
                                 Cancel
                             </button>
@@ -191,9 +197,7 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
                 <div className='collab-modal-overlay' onClick={() => setCreateModalOpen(false)}>
                     <div className='collab-modal' onClick={(e) => e.stopPropagation()}>
                         <div className='collab-modal-title'>Start Collaboration</div>
-                        <div className='collab-modal-subtitle'>
-                            Enter your name to start a session
-                        </div>
+                        <div className='collab-modal-subtitle'>Enter your name to start a session</div>
                         <input
                             ref={createNameInputRef}
                             className='collab-modal-input name-input'
@@ -205,10 +209,7 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
                             maxLength={20}
                         />
                         <div className='collab-modal-actions'>
-                            <button
-                                className='collab-modal-cancel'
-                                onClick={() => setCreateModalOpen(false)}
-                            >
+                            <button className='collab-modal-cancel' onClick={() => setCreateModalOpen(false)}>
                                 Cancel
                             </button>
                             <button
@@ -228,9 +229,7 @@ const CollabToolbar: React.FC<CollabToolbarProps> = ({ onSessionChange, onDone }
                 <div className='collab-modal-overlay' onClick={() => setShowCreatedModal(false)}>
                     <div className='collab-modal' onClick={(e) => e.stopPropagation()}>
                         <div className='collab-modal-title'>Session Created!</div>
-                        <div className='collab-modal-subtitle'>
-                            Share this code with your collaborator
-                        </div>
+                        <div className='collab-modal-subtitle'>Share this code with your collaborator</div>
                         <div
                             className='collab-created-code'
                             onClick={() => handleCopyCode(createdCode)}

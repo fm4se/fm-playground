@@ -75,7 +75,10 @@ export const AlloyCmdOptions = () => {
             : alloyCmdOption;
 
     const getCurrentCommandOption = () => {
-        if (alloySelectedCmd === -1 && (alloyCliOption.value === 'check-redundancy' || alloyCliOption.value === 'explain-redundancy')) {
+        if (
+            alloySelectedCmd === -1 &&
+            (alloyCliOption.value === 'check-redundancy' || alloyCliOption.value === 'explain-redundancy')
+        ) {
             return { value: -1, label: 'Global (All Commands)' };
         }
         if (alloySelectedCmd >= 0 && alloySelectedCmd < alloyCmdOption.length) {

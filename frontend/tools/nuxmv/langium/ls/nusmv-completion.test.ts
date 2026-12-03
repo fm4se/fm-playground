@@ -29,10 +29,10 @@ test('completes local symbols and builtins in expressions', async () => {
             INIT <|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
             assertSubset(labels, ['flag', 'color', 'arg', 'alias', 'limit', 'red', 'green', 'TRUE', 'FALSE', 'self']);
-        }
+        },
     });
 });
 
@@ -57,11 +57,11 @@ test('completes members after dotted process access', async () => {
             INIT proc.<|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
             assertSubset(labels, ['arg', 'inner', 'alias']);
             assertNotIncludes(labels, ['proc', 'siblingProc', 'outer', 'other', 'child', 'sibling', 'TRUE']);
-        }
+        },
     });
 });
 
@@ -78,10 +78,14 @@ test('does not invent members for non-module paths', async () => {
             INIT flag.<|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
-            assert.equal(labels.length, 0, `Expected no completions for non-module dotted path. Got: ${labels.join(', ')}`);
-        }
+            assert.equal(
+                labels.length,
+                0,
+                `Expected no completions for non-module dotted path. Got: ${labels.join(', ')}`
+            );
+        },
     });
 });
 
@@ -96,11 +100,11 @@ test('limits process-type completions to module names', async () => {
                 proc : process <|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
             assertSubset(labels, ['child', 'helper', 'main']);
             assert.ok(!labels.includes('flag'));
-        }
+        },
     });
 });
 
@@ -114,10 +118,10 @@ test('includes enum values in assignment completions', async () => {
                 color := <|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
             assertSubset(labels, ['red', 'green']);
-        }
+        },
     });
 });
 
@@ -128,25 +132,31 @@ test('preserves grammar keyword completions', async () => {
             <|>
         `,
         index: 0,
-        assert: completions => {
+        assert: (completions) => {
             const labels = completionLabels(completions.items);
             assertSubset(labels, ['VAR', 'ASSIGN', 'DEFINE']);
-        }
+        },
     });
 });
 
 function completionLabels(items: { label: string | { label: string } }[]): string[] {
-    return items.map(item => typeof item.label === 'string' ? item.label : item.label.label);
+    return items.map((item) => (typeof item.label === 'string' ? item.label : item.label.label));
 }
 
 function assertSubset(actual: string[], expected: string[]): void {
     for (const label of expected) {
-        assert.ok(actual.includes(label), `Expected completion item '${label}' to be present. Got: ${actual.join(', ')}`);
+        assert.ok(
+            actual.includes(label),
+            `Expected completion item '${label}' to be present. Got: ${actual.join(', ')}`
+        );
     }
 }
 
 function assertNotIncludes(actual: string[], unexpected: string[]): void {
     for (const label of unexpected) {
-        assert.ok(!actual.includes(label), `Expected completion item '${label}' to be absent. Got: ${actual.join(', ')}`);
+        assert.ok(
+            !actual.includes(label),
+            `Expected completion item '${label}' to be absent. Got: ${actual.join(', ')}`
+        );
     }
 }

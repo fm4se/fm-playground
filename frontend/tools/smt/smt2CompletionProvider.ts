@@ -2,7 +2,7 @@ import * as monaco from 'monaco-editor';
 
 function createDependencyProposals(range: monaco.Range): monaco.languages.CompletionItem[] {
     // returning a static list of proposals, not even looking at the prefix (filtering is done by the Monaco editor),
-    // FIXME: probably we should remove this as we have the LSP server now. 
+    // FIXME: probably we should remove this as we have the LSP server now.
     return [
         {
             label: 'declare-const',

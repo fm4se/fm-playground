@@ -126,7 +126,10 @@ const ResizableSplitter: React.FC<ResizableSplitterProps> = ({
 
     return (
         <div ref={containerRef} className='resizable-splitter-container desktop-layout'>
-            <div className='resizable-panel left-panel' style={{ width: `calc(${leftWidth}% - ${resizerWidth / 2}px)` }}>
+            <div
+                className='resizable-panel left-panel'
+                style={{ width: `calc(${leftWidth}% - ${resizerWidth / 2}px)` }}
+            >
                 {leftChild}
             </div>
 
@@ -151,7 +154,10 @@ const ResizableSplitter: React.FC<ResizableSplitterProps> = ({
                 <div className='resizer-handle' />
             </div>
 
-            <div className='resizable-panel right-panel' style={{ width: `calc(${rightWidth}% - ${resizerWidth / 2}px)` }}>
+            <div
+                className='resizable-panel right-panel'
+                style={{ width: `calc(${rightWidth}% - ${resizerWidth / 2}px)` }}
+            >
                 {rightChild}
             </div>
         </div>

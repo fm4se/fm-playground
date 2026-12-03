@@ -34,9 +34,9 @@ export const executeNuxmvTool = async () => {
     const metadata = { ls: enableLsp };
 
     const response = await saveCodeAndRefreshHistory(
-        editorValue, 
-        language.short, 
-        permalink.permalink || null, 
+        editorValue,
+        language.short,
+        permalink.permalink || null,
         metadata
     );
     if (response) {

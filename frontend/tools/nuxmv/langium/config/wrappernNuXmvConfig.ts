@@ -54,8 +54,8 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
                             languages: [
                                 {
                                     id: 'nusmv',
-                                    extensions: ['.smv', ".xmv"],
-                                    aliases: ["NuSMV","nuXmv"],
+                                    extensions: ['.smv', '.xmv'],
+                                    aliases: ['NuSMV', 'nuXmv'],
                                     configuration: `./nuxmv-configuration.json`,
                                 },
                             ],

@@ -57,7 +57,7 @@ export const executeAlloyDiffTool = async () => {
         leftSideCodeId: diffComparisonHistoryId,
         diff_option: alloyDiffOption,
         cmdIndex1_prev: cmd1,
-        cmdIndex2_curr: cmd2
+        cmdIndex2_curr: cmd2,
     };
 
     const response = await saveCodeAndRefreshHistory(
@@ -80,8 +80,18 @@ export const executeAlloyDiffTool = async () => {
 
     try {
         if (alloyDiffOption === 'semantic-relation') {
-            const resF1NotF2 = await getAlloyDiffWitness(response.data, 'not-previous-but-current', cmd1.value, cmd2.value).catch(e => ({ error: e.message || 'error' }));
-            const resNotF1ButF2 = await getAlloyDiffWitness(response.data, 'not-current-but-previous', cmd1.value, cmd2.value).catch(e => ({ error: e.message || 'error' }));
+            const resF1NotF2 = await getAlloyDiffWitness(
+                response.data,
+                'not-previous-but-current',
+                cmd1.value,
+                cmd2.value
+            ).catch((e) => ({ error: e.message || 'error' }));
+            const resNotF1ButF2 = await getAlloyDiffWitness(
+                response.data,
+                'not-current-but-previous',
+                cmd1.value,
+                cmd2.value
+            ).catch((e) => ({ error: e.message || 'error' }));
 
             const isF1NotF2Unsat = !!resF1NotF2.error;
             const isNotF1ButF2Unsat = !!resNotF1ButF2.error;
@@ -90,16 +100,20 @@ export const executeAlloyDiffTool = async () => {
             let finalRes: any = {};
 
             if (isF1NotF2Unsat && isNotF1ButF2Unsat) {
-                semanticRelationMessage = "<details><summary>Current ≡ Previous</summary>All instances that satisfy the current model also satisfy the previous model, and vice versa.</details>";
+                semanticRelationMessage =
+                    '<details><summary>Current ≡ Previous</summary>All instances that satisfy the current model also satisfy the previous model, and vice versa.</details>';
                 finalRes = { error: semanticRelationMessage };
             } else if (!isF1NotF2Unsat && isNotF1ButF2Unsat) {
-                semanticRelationMessage = "<details><summary>Previous ⊨ Current</summary>All instances that satisfy the previous model also satisfy the current model. Some instances that satisfy the current model do not satisfy the previous model.</details>";
+                semanticRelationMessage =
+                    '<details><summary>Previous ⊨ Current</summary>All instances that satisfy the previous model also satisfy the current model. Some instances that satisfy the current model do not satisfy the previous model.</details>';
                 finalRes = { ...resF1NotF2, semanticRelationMessage };
             } else if (isF1NotF2Unsat && !isNotF1ButF2Unsat) {
-                semanticRelationMessage = "<details><summary>Current ⊨ Previous</summary>All instances that satisfy the current model also satisfy the previous model. Some instances that satisfy the previous model do not satisfy the current model.</details>";
+                semanticRelationMessage =
+                    '<details><summary>Current ⊨ Previous</summary>All instances that satisfy the current model also satisfy the previous model. Some instances that satisfy the previous model do not satisfy the current model.</details>';
                 finalRes = { ...resNotF1ButF2, semanticRelationMessage };
             } else {
-                semanticRelationMessage = "<details><summary>The models are incomparable</summary>There exist instances that satisfy the current model but not the previous model, and vice versa.</details>";
+                semanticRelationMessage =
+                    '<details><summary>The models are incomparable</summary>There exist instances that satisfy the current model but not the previous model, and vice versa.</details>';
                 finalRes = { ...resF1NotF2, semanticRelationMessage };
             }
 
@@ -108,11 +122,14 @@ export const executeAlloyDiffTool = async () => {
             const res = await getAlloyDiffWitness(response.data, alloyDiffOption, cmd1.value, cmd2.value);
             let semanticRelationMessage = '';
             if (alloyDiffOption === 'common-witness') {
-                semanticRelationMessage = "<details><summary>Instances that satisfy both the previous and the current model.</summary></details>";
+                semanticRelationMessage =
+                    '<details><summary>Instances that satisfy both the previous and the current model.</summary></details>';
             } else if (alloyDiffOption === 'not-previous-but-current') {
-                semanticRelationMessage = "<details><summary>Instances that satisfy the current model but not the previous model.</summary></details>";
+                semanticRelationMessage =
+                    '<details><summary>Instances that satisfy the current model but not the previous model.</summary></details>';
             } else if (alloyDiffOption === 'not-current-but-previous') {
-                semanticRelationMessage = "<details><summary>Instances that satisfy the previous model but not the current model.</summary></details>";
+                semanticRelationMessage =
+                    '<details><summary>Instances that satisfy the previous model but not the current model.</summary></details>';
             }
             jotaiStore.set(alloyDiffWitnessAtom, { ...res, semanticRelationMessage });
         }
@@ -121,18 +138,21 @@ export const executeAlloyDiffTool = async () => {
             let semanticRelationMessage = '';
             let errorMsg = 'No witnesses found';
             if (alloyDiffOption === 'common-witness') {
-                semanticRelationMessage = "<details><summary>No Common Witness</summary>No instance satisfies both the previous and the current model.</details>";
+                semanticRelationMessage =
+                    '<details><summary>No Common Witness</summary>No instance satisfies both the previous and the current model.</details>';
                 errorMsg = semanticRelationMessage;
             } else if (alloyDiffOption === 'not-previous-but-current') {
-                semanticRelationMessage = "<details><summary>Current ⊨ Previous</summary>All instances that satisfy the current model also satisfy the previous model. No instance satisfies the current model but not the previous model.</details>";
+                semanticRelationMessage =
+                    '<details><summary>Current ⊨ Previous</summary>All instances that satisfy the current model also satisfy the previous model. No instance satisfies the current model but not the previous model.</details>';
                 errorMsg = semanticRelationMessage;
             } else if (alloyDiffOption === 'not-current-but-previous') {
-                semanticRelationMessage = "<details><summary>Previous ⊨ Current</summary>All instances that satisfy the previous model also satisfy the current model. No instance satisfies the previous model but not the current model.</details>";
+                semanticRelationMessage =
+                    '<details><summary>Previous ⊨ Current</summary>All instances that satisfy the previous model also satisfy the current model. No instance satisfies the previous model but not the current model.</details>';
                 errorMsg = semanticRelationMessage;
             }
             jotaiStore.set(alloyDiffWitnessAtom, {
                 error: errorMsg,
-                semanticRelationMessage
+                semanticRelationMessage,
             });
         } else {
             jotaiStore.set(alloyDiffWitnessAtom, {

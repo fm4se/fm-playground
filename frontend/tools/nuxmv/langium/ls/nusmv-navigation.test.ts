@@ -19,7 +19,7 @@ test('goes to local variable definitions', async () => {
                 <|pc|> : {idle, busy};
             ASSIGN
                 next(p<|>c) := busy;
-        `
+        `,
     });
 });
 
@@ -32,7 +32,7 @@ test('goes to define definitions', async () => {
             DEFINE
                 <|nFlag|> := flag;
             INIT nFl<|>ag
-        `
+        `,
     });
 });
 
@@ -47,7 +47,7 @@ test('goes to process variable definitions from path heads', async () => {
             VAR
                 <|p1|> : process proc;
             INIT p<|>1.pc = wait
-        `
+        `,
     });
 });
 
@@ -62,7 +62,7 @@ test('goes to dotted process member definitions', async () => {
             VAR
                 p1 : process proc;
             INIT p1.p<|>c = wait
-        `
+        `,
     });
 });
 
@@ -78,7 +78,7 @@ test('goes to contextual enum literal definitions', async () => {
                 p1 : process proc;
             DEFINE
                 inBarrier := p1.pc = b<|>c1;
-        `
+        `,
     });
 });
 
@@ -94,7 +94,7 @@ test('goes to reusable enum literal definitions', async () => {
                 p1 : process proc;
             DEFINE
                 n6 := p1.pc = n<|>2;
-        `
+        `,
     });
 
     await clearDocuments(shared);
@@ -110,7 +110,7 @@ test('goes to reusable enum literal definitions', async () => {
                 p1 : process proc;
             DEFINE
                 n6 := p1.pc = n<|>5;
-        `
+        `,
     });
 });
 
@@ -124,7 +124,7 @@ test('goes to same-file module definitions from process types', async () => {
             MODULE main
             VAR
                 p1 : process pr<|>oc;
-        `
+        `,
     });
 });
 
@@ -140,12 +140,14 @@ test('declaration mirrors definition', async () => {
                 p1 : process proc;
             INIT p1.p<|>c = wait
         `,
-        assertDeclaration: true
+        assertDeclaration: true,
     });
 });
 
 test('keeps same-named module navigation isolated between open documents', async () => {
-    const firstDocument = await parseDocument(NuSMV, `
+    const firstDocument = await parseDocument(
+        NuSMV,
+        `
         MODULE proc
         VAR
             pc : {wrong};
@@ -153,7 +155,9 @@ test('keeps same-named module navigation isolated between open documents', async
         MODULE main
         VAR
             p1 : process proc;
-    `, { documentUri: 'file:///first.smv' });
+    `,
+        { documentUri: 'file:///first.smv' }
+    );
 
     const markedSecond = replaceIndices({
         text: `
@@ -164,36 +168,36 @@ test('keeps same-named module navigation isolated between open documents', async
             MODULE main
             VAR
                 p1 : process pr<|>oc;
-        `
+        `,
     });
     const secondDocument = await parseDocument(NuSMV, markedSecond.output, { documentUri: 'file:///second.smv' });
-    const links = await NuSMV.lsp.DefinitionProvider?.getDefinition(
-        secondDocument,
-        textDocumentPositionParams(secondDocument, markedSecond.indices[0])
-    ) ?? [];
+    const links =
+        (await NuSMV.lsp.DefinitionProvider?.getDefinition(
+            secondDocument,
+            textDocumentPositionParams(secondDocument, markedSecond.indices[0])
+        )) ?? [];
 
     assertTargetSelection(secondDocument, links, markedSecond.ranges[0]);
     assert.equal(firstDocument.diagnostics?.length ?? 0, 0);
 });
 
-async function expectDefinition(options: { text: string, assertDeclaration?: boolean }): Promise<void> {
+async function expectDefinition(options: { text: string; assertDeclaration?: boolean }): Promise<void> {
     const marked = replaceIndices({ text: options.text });
     const document = await parseDocument(NuSMV, marked.output);
-    const definitionLinks = await NuSMV.lsp.DefinitionProvider?.getDefinition(
-        document,
-        textDocumentPositionParams(document, marked.indices[0])
-    ) ?? [];
+    const definitionLinks =
+        (await NuSMV.lsp.DefinitionProvider?.getDefinition(
+            document,
+            textDocumentPositionParams(document, marked.indices[0])
+        )) ?? [];
     assertTargetSelection(document, definitionLinks, marked.ranges[0]);
 
     if (options.assertDeclaration) {
-        const declarationLinks = await NuSMV.lsp.DeclarationProvider?.getDeclaration(
-            document,
-            textDocumentPositionParams(document, marked.indices[0])
-        ) ?? [];
-        assert.deepEqual(
-            declarationLinks.map(linkToComparableLocation),
-            definitionLinks.map(linkToComparableLocation)
-        );
+        const declarationLinks =
+            (await NuSMV.lsp.DeclarationProvider?.getDeclaration(
+                document,
+                textDocumentPositionParams(document, marked.indices[0])
+            )) ?? [];
+        assert.deepEqual(declarationLinks.map(linkToComparableLocation), definitionLinks.map(linkToComparableLocation));
     }
 }
 
@@ -201,13 +205,13 @@ function assertTargetSelection(document, links: LocationLink[], expectedRange: [
     assert.equal(links.length, 1, `Expected one navigation result, got ${links.length}.`);
     assert.deepEqual(links[0].targetSelectionRange, {
         start: document.textDocument.positionAt(expectedRange[0]),
-        end: document.textDocument.positionAt(expectedRange[1])
+        end: document.textDocument.positionAt(expectedRange[1]),
     });
 }
 
 function linkToComparableLocation(link: LocationLink): Pick<LocationLink, 'targetUri' | 'targetSelectionRange'> {
     return {
         targetUri: link.targetUri,
-        targetSelectionRange: link.targetSelectionRange
+        targetSelectionRange: link.targetSelectionRange,
     };
 }

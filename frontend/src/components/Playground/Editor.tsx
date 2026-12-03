@@ -16,7 +16,12 @@ import {
     jotaiStore,
 } from '@/atoms';
 import { fmpConfig, languageConfigMap } from '@/ToolMaps';
-import { alloyRedundancyResultsAtom, alloyExplainResultsAtom, triggerAlloyCodeLensUpdate, isAlloyCodeLensEdit } from '@/../tools/alloy/features';
+import {
+    alloyRedundancyResultsAtom,
+    alloyExplainResultsAtom,
+    triggerAlloyCodeLensUpdate,
+    isAlloyCodeLensEdit,
+} from '@/../tools/alloy/features';
 import { isSmtCodeLensEdit, clearSmtRedundancyLenses } from '@/../tools/smt/features';
 import '@/assets/style/Playground.css';
 import { useCdnMonacoEnvironment } from './monacoEnvironment';
@@ -244,7 +249,10 @@ const CodeEditor: React.FC<BasicCodeEditorProps> = (props: BasicCodeEditorProps)
             onRunShortcutRef.current?.();
         });
         const keyDisposable = editor.onKeyDown((e) => {
-            if ((e.ctrlKey || e.metaKey) && (e.keyCode === monaco.KeyCode.KeyS || e.browserEvent?.key === 's' || e.browserEvent?.key === 'S')) {
+            if (
+                (e.ctrlKey || e.metaKey) &&
+                (e.keyCode === monaco.KeyCode.KeyS || e.browserEvent?.key === 's' || e.browserEvent?.key === 'S')
+            ) {
                 e.preventDefault();
                 e.stopPropagation();
                 onRunShortcutRef.current?.();
@@ -314,4 +322,3 @@ const CodeEditor: React.FC<BasicCodeEditorProps> = (props: BasicCodeEditorProps)
 };
 
 export default CodeEditor;
-

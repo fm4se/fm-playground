@@ -19,7 +19,7 @@ import {
     TransConstraint,
     UnaryExpression,
     VarBodyAssign,
-    VariablePath
+    VariablePath,
 } from './generated/ast.js';
 import { NuSMVServices } from './nusmv-module.js';
 import { collectSymbolNames, findContainingModule } from './nusmv-symbols.js';
@@ -32,7 +32,7 @@ import {
     isBooleanLike,
     isIntegerLike,
     resolvePathTargetModule,
-    resolveSymbol
+    resolveSymbol,
 } from './nusmv-types.js';
 
 export class NuSMVValidator {
@@ -77,13 +77,19 @@ export class NuSMVValidator {
         if (!firstIsRunning) {
             const firstType = inferExpressionType(node.first);
             if (!isBooleanLike(firstType)) {
-                accept('error', `Constraint expression must be boolean, found ${describeType(firstType)}.`, { node, property: 'first' });
+                accept('error', `Constraint expression must be boolean, found ${describeType(firstType)}.`, {
+                    node,
+                    property: 'first',
+                });
             }
         }
         if (!secondIsRunning) {
             const secondType = inferExpressionType(node.second);
             if (!isBooleanLike(secondType)) {
-                accept('error', `Constraint expression must be boolean, found ${describeType(secondType)}.`, { node, property: 'second' });
+                accept('error', `Constraint expression must be boolean, found ${describeType(secondType)}.`, {
+                    node,
+                    property: 'second',
+                });
             }
         }
     }
@@ -91,7 +97,10 @@ export class NuSMVValidator {
     checkCaseBranch(branch: CaseBranch, accept: ValidationAcceptor): void {
         const conditionType = inferExpressionType(branch.condition);
         if (!isBooleanLike(conditionType)) {
-            accept('error', `Case condition must be boolean, found ${describeType(conditionType)}.`, { node: branch, property: 'condition' });
+            accept('error', `Case condition must be boolean, found ${describeType(conditionType)}.`, {
+                node: branch,
+                property: 'condition',
+            });
         }
     }
 
@@ -139,7 +148,7 @@ export class NuSMVValidator {
                 if (right.kind !== 'set' && right.kind !== 'unknown') {
                     accept('error', `Right-hand side of 'in' must be a set, found ${describeType(right)}.`, {
                         node: expression,
-                        property: 'operator'
+                        property: 'operator',
                     });
                 }
                 return;
@@ -166,19 +175,27 @@ export class NuSMVValidator {
             case 'Y':
             case 'Z':
                 if (!isBooleanLike(operandType)) {
-                    accept('error', `Operator '${expression.operator}' requires a boolean operand, found ${describeType(operandType)}.`, {
-                        node: expression,
-                        property: 'operator'
-                    });
+                    accept(
+                        'error',
+                        `Operator '${expression.operator}' requires a boolean operand, found ${describeType(operandType)}.`,
+                        {
+                            node: expression,
+                            property: 'operator',
+                        }
+                    );
                 }
                 return;
             case '+':
             case '-':
                 if (!isIntegerLike(operandType)) {
-                    accept('error', `Operator '${expression.operator}' requires an integer operand, found ${describeType(operandType)}.`, {
-                        node: expression,
-                        property: 'operator'
-                    });
+                    accept(
+                        'error',
+                        `Operator '${expression.operator}' requires an integer operand, found ${describeType(operandType)}.`,
+                        {
+                            node: expression,
+                            property: 'operator',
+                        }
+                    );
                 }
                 return;
             default:
@@ -198,21 +215,38 @@ export class NuSMVValidator {
         this.checkAssignmentLike(body.var, body.assignment, 'assignment', accept);
     }
 
-    checkBooleanConstraint(node: InitConstraint | InvarConstraint | TransConstraint | FairnessExpression | JusticeExpression, accept: ValidationAcceptor): void {
+    checkBooleanConstraint(
+        node: InitConstraint | InvarConstraint | TransConstraint | FairnessExpression | JusticeExpression,
+        accept: ValidationAcceptor
+    ): void {
         const type = inferExpressionType(node.expression);
         if (!isBooleanLike(type)) {
-            accept('error', `Constraint expression must be boolean, found ${describeType(type)}.`, { node, property: 'expression' });
+            accept('error', `Constraint expression must be boolean, found ${describeType(type)}.`, {
+                node,
+                property: 'expression',
+            });
         }
     }
 
-    checkSpecification(node: CtlSpecification | InvarSpecification | LtlSpecification | PslSpecification, accept: ValidationAcceptor): void {
+    checkSpecification(
+        node: CtlSpecification | InvarSpecification | LtlSpecification | PslSpecification,
+        accept: ValidationAcceptor
+    ): void {
         const type = inferExpressionType(node.expression);
         if (!isBooleanLike(type)) {
-            accept('error', `Specification expression must be boolean, found ${describeType(type)}.`, { node, property: 'expression' });
+            accept('error', `Specification expression must be boolean, found ${describeType(type)}.`, {
+                node,
+                property: 'expression',
+            });
         }
     }
 
-    private checkAssignmentLike(path: VariablePath, expression: Expression, label: string, accept: ValidationAcceptor): void {
+    private checkAssignmentLike(
+        path: VariablePath,
+        expression: Expression,
+        label: string,
+        accept: ValidationAcceptor
+    ): void {
         if (!path || !expression) {
             return;
         }
@@ -223,27 +257,49 @@ export class NuSMVValidator {
         const targetType = inferDeclaredType(symbol.type);
         const valueType = inferExpressionType(expression);
         if (!isAssignable(targetType, valueType)) {
-            accept('error', `Invalid ${label}: cannot assign ${describeType(valueType)} to ${describeType(targetType)}.`, {
-                node: expression
-            });
+            accept(
+                'error',
+                `Invalid ${label}: cannot assign ${describeType(valueType)} to ${describeType(targetType)}.`,
+                {
+                    node: expression,
+                }
+            );
         }
     }
 
-    private requireBooleanOperands(expression: BinaryExpression, left: ReturnType<typeof inferExpressionType>, right: ReturnType<typeof inferExpressionType>, accept: ValidationAcceptor): void {
+    private requireBooleanOperands(
+        expression: BinaryExpression,
+        left: ReturnType<typeof inferExpressionType>,
+        right: ReturnType<typeof inferExpressionType>,
+        accept: ValidationAcceptor
+    ): void {
         if (!isBooleanLike(left) || !isBooleanLike(right)) {
-            accept('error', `Operator '${expression.operator}' requires boolean operands, found ${describeType(left)} and ${describeType(right)}.`, {
-                node: expression,
-                property: 'operator'
-            });
+            accept(
+                'error',
+                `Operator '${expression.operator}' requires boolean operands, found ${describeType(left)} and ${describeType(right)}.`,
+                {
+                    node: expression,
+                    property: 'operator',
+                }
+            );
         }
     }
 
-    private requireIntegerOperands(expression: BinaryExpression, left: ReturnType<typeof inferExpressionType>, right: ReturnType<typeof inferExpressionType>, accept: ValidationAcceptor): void {
+    private requireIntegerOperands(
+        expression: BinaryExpression,
+        left: ReturnType<typeof inferExpressionType>,
+        right: ReturnType<typeof inferExpressionType>,
+        accept: ValidationAcceptor
+    ): void {
         if (!isIntegerLike(left) || !isIntegerLike(right)) {
-            accept('error', `Operator '${expression.operator}' requires integer operands, found ${describeType(left)} and ${describeType(right)}.`, {
-                node: expression,
-                property: 'operator'
-            });
+            accept(
+                'error',
+                `Operator '${expression.operator}' requires integer operands, found ${describeType(left)} and ${describeType(right)}.`,
+                {
+                    node: expression,
+                    property: 'operator',
+                }
+            );
         }
     }
 }
@@ -268,7 +324,7 @@ export function registerValidationChecks(services: NuSMVServices): void {
         CtlSpecification: validator.checkSpecification,
         InvarSpecification: validator.checkSpecification,
         LtlSpecification: validator.checkSpecification,
-        PslSpecification: validator.checkSpecification
+        PslSpecification: validator.checkSpecification,
     };
     registry.register(checks, validator);
 }
@@ -278,11 +334,13 @@ function normalizePathHead(head: string): string {
 }
 
 function isRunningReference(node: unknown): node is { path: { head: string } } {
-    return typeof node === 'object'
-        && node !== null
-        && '$type' in node
-        && (node as { $type?: string }).$type === 'ReferenceExpression'
-        && 'path' in node
-        && typeof (node as { path?: { head?: string } }).path?.head === 'string'
-        && (node as { path: { head: string } }).path.head === 'running';
+    return (
+        typeof node === 'object' &&
+        node !== null &&
+        '$type' in node &&
+        (node as { $type?: string }).$type === 'ReferenceExpression' &&
+        'path' in node &&
+        typeof (node as { path?: { head?: string } }).path?.head === 'string' &&
+        (node as { path: { head: string } }).path.head === 'running'
+    );
 }

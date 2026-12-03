@@ -515,9 +515,7 @@ const HistoryDrawer: React.FC<DrawerComponentProps> = ({
                                 fontSize: '0.75rem',
                             }}
                         >
-                            <span
-                                style={{ opacity: 0.7, minWidth: 'fit-content', color: 'var(--primary-text-color)' }}
-                            >
+                            <span style={{ opacity: 0.7, minWidth: 'fit-content', color: 'var(--primary-text-color)' }}>
                                 Search in:
                             </span>
                             <Chip

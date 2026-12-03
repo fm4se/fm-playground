@@ -8,7 +8,7 @@ import {
     isModule,
     Module,
     NuSmvModel,
-    VarBody
+    VarBody,
 } from './generated/ast.js';
 
 export type NuSMVSymbol = Module | VarBody | FormalParameter | DefineBody | ConstantSymbol | EnumValue;
@@ -49,17 +49,18 @@ export function collectVisibleModuleSymbols(module: Module): Exclude<NuSMVSymbol
 }
 
 export function collectSymbolNames(module: Module): string[] {
-    return [...new Set(collectModuleSymbols(module).map(symbol => symbol.name))];
+    return [...new Set(collectModuleSymbols(module).map((symbol) => symbol.name))];
 }
 
 export function collectDeclaredModules(node: object): Module[] {
-    const root = AstUtils.getContainerOfType(node as never, (item): item is NuSmvModel => (item as NuSmvModel | undefined)?.$type === 'NuSmvModel')
-        ?? ((node as NuSmvModel | undefined)?.$type === 'NuSmvModel' ? node as NuSmvModel : undefined);
+    const root =
+        AstUtils.getContainerOfType(
+            node as never,
+            (item): item is NuSmvModel => (item as NuSmvModel | undefined)?.$type === 'NuSmvModel'
+        ) ?? ((node as NuSmvModel | undefined)?.$type === 'NuSmvModel' ? (node as NuSmvModel) : undefined);
     return root?.modules.filter(hasSymbolName) ?? [];
 }
 
 function collectEnumValues(variable: VarBody): EnumValue[] {
-    return isEnumType(variable.type)
-        ? variable.type.values.filter(hasSymbolName)
-        : [];
+    return isEnumType(variable.type) ? variable.type.values.filter(hasSymbolName) : [];
 }

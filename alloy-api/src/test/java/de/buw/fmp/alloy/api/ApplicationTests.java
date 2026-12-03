@@ -90,7 +90,8 @@ class ApplicationTests {
       e.printStackTrace();
     }
     long duration = System.currentTimeMillis() - start;
-    assertTrue(duration < 5000, "Expected short model to finish in under 5s, took " + duration + "ms");
+    assertTrue(
+        duration < 5000, "Expected short model to finish in under 5s, took " + duration + "ms");
     assertFalse(result.contains("error"));
     assertTrue(result.contains("specId"));
   }

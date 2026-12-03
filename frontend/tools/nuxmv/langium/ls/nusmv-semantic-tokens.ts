@@ -30,19 +30,18 @@ import {
     SyncProcessType,
     UnaryExpression,
     UntilCtlExpression,
-    VariablePath
+    VariablePath,
 } from './generated/ast.js';
 import type { NuSMVSymbol } from './nusmv-symbols.js';
 import { resolveContextualEnumLiteral, resolvePathSymbol } from './nusmv-types.js';
 
 export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
-
     protected override highlightElement(node: AstNode, acceptor: SemanticTokenAcceptor): void {
         if (isFormalParameter(node)) {
             acceptor({
                 node,
                 property: 'name',
-                type: SemanticTokenTypes.parameter
+                type: SemanticTokenTypes.parameter,
             });
             return;
         }
@@ -75,7 +74,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
                 node,
                 property: 'function',
                 type: SemanticTokenTypes.function,
-                modifier: SemanticTokenModifiers.defaultLibrary
+                modifier: SemanticTokenModifiers.defaultLibrary,
             });
             return;
         }
@@ -96,7 +95,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             property: 'module',
-            type: SemanticTokenTypes.type
+            type: SemanticTokenTypes.type,
         });
     }
 
@@ -106,7 +105,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
             acceptor({
                 node,
                 property: 'head',
-                type: semanticTypeForSymbol(symbol)
+                type: semanticTypeForSymbol(symbol),
             });
             return;
         }
@@ -116,7 +115,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
             acceptor({
                 node,
                 property: 'head',
-                type: SemanticTokenTypes.enumMember
+                type: SemanticTokenTypes.enumMember,
             });
         }
     }
@@ -137,29 +136,25 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             property: 'symbol',
-            type: semanticTypeForSymbol(symbol)
+            type: semanticTypeForSymbol(symbol),
         });
     }
 
     private highlightUnaryOperator(node: UnaryExpression, acceptor: SemanticTokenAcceptor): void {
-        const type = isTemporalKeyword(node.operator)
-            ? SemanticTokenTypes.keyword
-            : SemanticTokenTypes.operator;
+        const type = isTemporalKeyword(node.operator) ? SemanticTokenTypes.keyword : SemanticTokenTypes.operator;
         acceptor({
             node,
             property: 'operator',
-            type
+            type,
         });
     }
 
     private highlightBinaryOperator(node: BinaryExpression, acceptor: SemanticTokenAcceptor): void {
-        const type = isKeywordBinaryOperator(node.operator)
-            ? SemanticTokenTypes.keyword
-            : SemanticTokenTypes.operator;
+        const type = isKeywordBinaryOperator(node.operator) ? SemanticTokenTypes.keyword : SemanticTokenTypes.operator;
         acceptor({
             node,
             property: 'operator',
-            type
+            type,
         });
     }
 
@@ -167,7 +162,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             property: 'quantifier',
-            type: SemanticTokenTypes.keyword
+            type: SemanticTokenTypes.keyword,
         });
     }
 
@@ -175,7 +170,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             keyword: isInitBody(node) ? 'init' : 'next',
-            type: SemanticTokenTypes.keyword
+            type: SemanticTokenTypes.keyword,
         });
     }
 
@@ -183,12 +178,12 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             keyword: 'case',
-            type: SemanticTokenTypes.keyword
+            type: SemanticTokenTypes.keyword,
         });
         acceptor({
             node,
             keyword: 'esac',
-            type: SemanticTokenTypes.keyword
+            type: SemanticTokenTypes.keyword,
         });
     }
 
@@ -196,7 +191,7 @@ export class NuSMVSemanticTokenProvider extends AbstractSemanticTokenProvider {
         acceptor({
             node,
             keyword,
-            type: SemanticTokenTypes.keyword
+            type: SemanticTokenTypes.keyword,
         });
     }
 }

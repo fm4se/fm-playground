@@ -54,24 +54,20 @@ export const additonalOutputAreaUiMap: Record<string, React.FC<any>> = {
 };
 
 /**
- * Executors are imported on the first Run instead of at startup: 
- * several of them depend on the VS Code/Monaco API, which would otherwise be pulled into the initial bundle. 
- * The returned promise rejects only if the executor's chunk fails to load; 
+ * Executors are imported on the first Run instead of at startup:
+ * several of them depend on the VS Code/Monaco API, which would otherwise be pulled into the initial bundle.
+ * The returned promise rejects only if the executor's chunk fails to load;
  * the executor itself is started without being awaited.
  */
-const lazyExecutor =
-    (load: () => Promise<() => unknown>) =>
-    async (): Promise<void> => {
-        const execute = await load();
-        execute();
-    };
+const lazyExecutor = (load: () => Promise<() => unknown>) => async (): Promise<void> => {
+    const execute = await load();
+    execute();
+};
 
 /** Wraps an already-loaded executor so it fits the same signature as `lazyExecutor`. */
-const eagerExecutor =
-    (execute: () => unknown) =>
-    async (): Promise<void> => {
-        execute();
-    };
+const eagerExecutor = (execute: () => unknown) => async (): Promise<void> => {
+    execute();
+};
 
 export const toolExecutionMap: Record<string, () => Promise<void>> = {
     SAT: lazyExecutor(() => import('@/../tools/limboole/limbooleExecutor').then((m) => m.executeLimboole)),

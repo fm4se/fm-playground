@@ -33,7 +33,10 @@ export function parseSpecLink(input: string, currentCheck: string): { check: str
 }
 
 /** Loads a saved spec by its permalink. */
-export async function loadSpecByPermalink(check: string, permalink: string): Promise<{ code: string; historyId: number }> {
+export async function loadSpecByPermalink(
+    check: string,
+    permalink: string
+): Promise<{ code: string; historyId: number }> {
     const res = await getCodeByParmalink(check, permalink);
     if (!res || typeof res.code !== 'string') throw new Error('Specification not found.');
     return { code: res.code, historyId: res.data_id };

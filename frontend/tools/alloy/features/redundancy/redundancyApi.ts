@@ -39,5 +39,4 @@ export async function explainAlloyRedundancyApi(code: string, cursorPos: number)
     }
 }
 
-
 // TODO: Do we need check endpoint?

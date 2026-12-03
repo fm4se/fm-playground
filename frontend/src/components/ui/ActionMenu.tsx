@@ -67,7 +67,14 @@ interface ActionMenuItemProps {
 }
 
 /** One action in an ActionMenu. Renders a link when `href` is given. */
-export const ActionMenuItem: React.FC<ActionMenuItemProps> = ({ icon, label, description, onClick, href, disabled }) => {
+export const ActionMenuItem: React.FC<ActionMenuItemProps> = ({
+    icon,
+    label,
+    description,
+    onClick,
+    href,
+    disabled,
+}) => {
     const text = description ? (
         <span className='fmp-menu-item__text'>
             <span>{label}</span>

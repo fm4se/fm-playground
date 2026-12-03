@@ -5,7 +5,13 @@ import { EditorApp } from 'monaco-languageclient/editorApp';
 import { createDynamicLspConfig } from '@/../tools/common/dynamicLspWrapperConfig';
 import type { LspConfig } from '@/../tools/common/lspTypes';
 import { reportLspFailure } from '@/monitoring';
-import { ensureVscodeApi, LSP_START_TIMEOUT_MS, setEditorDarkTheme, terminateLanguageServerWorker, withTimeout } from './lspRuntime';
+import {
+    ensureVscodeApi,
+    LSP_START_TIMEOUT_MS,
+    setEditorDarkTheme,
+    terminateLanguageServerWorker,
+    withTimeout,
+} from './lspRuntime';
 import { attachFontZoomShortcuts } from './editorShortcuts';
 import '../../assets/style/Playground.css';
 import '@codingame/monaco-vscode-theme-defaults-default-extension';
@@ -24,7 +30,12 @@ import {
     jotaiStore,
 } from '@/atoms';
 import Editor from './Editor'; // Fallback editor
-import { alloyRedundancyResultsAtom, alloyExplainResultsAtom, triggerAlloyCodeLensUpdate, isAlloyCodeLensEdit } from '@/../tools/alloy/features';
+import {
+    alloyRedundancyResultsAtom,
+    alloyExplainResultsAtom,
+    triggerAlloyCodeLensUpdate,
+    isAlloyCodeLensEdit,
+} from '@/../tools/alloy/features';
 import { isSmtCodeLensEdit, clearSmtRedundancyLenses } from '@/../tools/smt/features';
 
 type LspEditorProps = {
@@ -262,7 +273,12 @@ const LspEditor: React.FC<LspEditorProps> = (props) => {
                     onRunShortcutRef.current?.();
                 });
                 const keyDisposable = editorRef.current!.onKeyDown((e: any) => {
-                    if ((e.ctrlKey || e.metaKey) && (e.keyCode === monaco.KeyCode.KeyS || e.browserEvent?.key === 's' || e.browserEvent?.key === 'S')) {
+                    if (
+                        (e.ctrlKey || e.metaKey) &&
+                        (e.keyCode === monaco.KeyCode.KeyS ||
+                            e.browserEvent?.key === 's' ||
+                            e.browserEvent?.key === 'S')
+                    ) {
                         e.preventDefault();
                         e.stopPropagation();
                         onRunShortcutRef.current?.();
@@ -331,7 +347,8 @@ const LspEditor: React.FC<LspEditorProps> = (props) => {
                     // Unreachable (e.g. Dafny proxy down): keep the editor, skip the client.
                     // Switching syntax checking off and on tries again.
                     terminateLanguageServerWorker(lspConfig.languageClientConfig);
-                    if (languageFeaturesRef.current) reportLspFailure(lspConfig.languageServerError, props.language.short);
+                    if (languageFeaturesRef.current)
+                        reportLspFailure(lspConfig.languageServerError, props.language.short);
                 } else {
                     pendingClientConfigRef.current = lspConfig.languageClientConfig;
                     if (session === sessionRef.current) syncLanguageClient();
@@ -503,7 +520,13 @@ const LspEditor: React.FC<LspEditorProps> = (props) => {
                 id='monaco-editor-root'
                 style={{ height: props.height, display: lspFailed ? 'none' : undefined }}
             />
-            {lspFailed && <Editor height={props.height} editorTheme={props.editorTheme || 'vs-dark'} onRunShortcut={props.onRunShortcut} />}
+            {lspFailed && (
+                <Editor
+                    height={props.height}
+                    editorTheme={props.editorTheme || 'vs-dark'}
+                    onRunShortcut={props.onRunShortcut}
+                />
+            )}
         </div>
     );
 };

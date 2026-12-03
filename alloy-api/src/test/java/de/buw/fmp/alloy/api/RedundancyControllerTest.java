@@ -129,14 +129,20 @@ public class RedundancyControllerTest {
     assertTrue(json.has("error"));
   }
 
-  /**
-   * Helper method to load example models from experiment resources.
-   */
+  /** Helper method to load example models from experiment resources. */
   private String loadExperimentModel(String filename) {
-    Path path1 = Paths.get("..", "org.alloytools.alloy.application", "src", "test", "resources",
-        "experiment", filename);
-    Path path2 = Paths.get("org.alloytools.alloy.application", "src", "test", "resources",
-        "experiment", filename);
+    Path path1 =
+        Paths.get(
+            "..",
+            "org.alloytools.alloy.application",
+            "src",
+            "test",
+            "resources",
+            "experiment",
+            filename);
+    Path path2 =
+        Paths.get(
+            "org.alloytools.alloy.application", "src", "test", "resources", "experiment", filename);
     if (Files.exists(path1)) {
       try {
         return Files.readString(path1);
@@ -151,28 +157,29 @@ public class RedundancyControllerTest {
     }
     // Fallback embedded models
     if ("task1.als".equals(filename)) {
-      return """
-          abstract sig Person {
-            teaches : set Module
-          }
+      return
+      """
+      abstract sig Person {
+        teaches : set Module
+      }
 
-          sig Professor extends Person {}
+      sig Professor extends Person {}
 
-          sig Module {
-            teacher : Person
-          }
+      sig Module {
+        teacher : Person
+      }
 
-          fact teachersOfModules {
-            // teachers teach their modules
-            teacher = ~teaches
-          }
+      fact teachersOfModules {
+        // teachers teach their modules
+        teacher = ~teaches
+      }
 
-          fact moduleTeacherTeachesModule {
-            all m : Module | m in m.teacher.teaches
-          }
+      fact moduleTeacherTeachesModule {
+        all m : Module | m in m.teacher.teaches
+      }
 
-          run {some teaches} for 2
-          """;
+      run {some teaches} for 2
+      """;
     }
     return "";
   }

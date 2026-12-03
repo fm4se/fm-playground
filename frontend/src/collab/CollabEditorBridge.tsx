@@ -11,7 +11,7 @@ import { MonacoCollabBinding } from './MonacoCollabBinding';
 interface CollabEditorBridgeProps {
     // Function to get the current active Monaco editor instance
     getEditor: () => monacoEditor.editor.IStandaloneCodeEditor | null;
-    // Function to get the monaco module 
+    // Function to get the monaco module
     getMonaco: () => typeof monacoEditor;
     // Key to trigger re-bind when the editor instance changes
     editorInstanceKey: number;

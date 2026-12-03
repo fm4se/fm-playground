@@ -2,26 +2,26 @@ import { useEffect, useState } from 'react';
 import Select, { SingleValue } from 'react-select';
 import { useSelectStyles } from '@/components/ui/selectStyles';
 import { useAtom, useAtomValue } from 'jotai';
-import { 
-    alloyDiffOptionsAtom, 
+import {
+    alloyDiffOptionsAtom,
     alloyDiffCmd1Atom,
     alloyDiffCmd2Atom,
     diffComparisonCodeAtom,
-    editorValueAtom
+    editorValueAtom,
 } from '@/atoms';
 import '@/../tools/alloy/components/AlloyCmdOptions.css';
 
 const AlloyDiffOptions = () => {
     const [alloyDiffOption, setAlloyDiffOption] = useAtom(alloyDiffOptionsAtom);
-    
+
     const [cmd1, setCmd1] = useAtom(alloyDiffCmd1Atom);
     const [cmd2, setCmd2] = useAtom(alloyDiffCmd2Atom);
-    
+
     const diffComparisonCode = useAtomValue(diffComparisonCodeAtom);
     const editorValue = useAtomValue(editorValueAtom);
-    
-    const [cmd1Options, setCmd1Options] = useState<{value: number; label: string}[]>([]);
-    const [cmd2Options, setCmd2Options] = useState<{value: number; label: string}[]>([]);
+
+    const [cmd1Options, setCmd1Options] = useState<{ value: number; label: string }[]>([]);
+    const [cmd2Options, setCmd2Options] = useState<{ value: number; label: string }[]>([]);
 
     const options = [
         { value: 'common-witness', label: 'Common Witness' },
@@ -35,9 +35,9 @@ const AlloyDiffOptions = () => {
         const opts = [];
         // Matches an optional label, then run or check, then the rest
         const cmdRegex = /^(?:(\w+):\s*)?(run|check)\b(.*)/;
-        
+
         opts.push({ value: -1, label: 'Global (All Commands)' });
-        
+
         let cmdIndex = 0;
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
@@ -94,23 +94,23 @@ const AlloyDiffOptions = () => {
                     <p className='alloy-dropdown-label'>Analysis:</p>
                     <div className='alloy-dropdown-select'>
                         <Select
-                        className='basic-single react-select-container'
-                        classNamePrefix='select'
-                        value={options.find(o => o.value === alloyDiffOption) || options[0]}
-                        defaultValue={options[0] || null}
-                        isDisabled={false}
-                        isLoading={false}
-                        isClearable={false}
-                        isRtl={false}
-                        isSearchable={true}
-                        options={options}
-                        onChange={handleOptionChange}
-                        menuPortalTarget={document.body}
-                        styles={selectStyles}
-                    />
+                            className='basic-single react-select-container'
+                            classNamePrefix='select'
+                            value={options.find((o) => o.value === alloyDiffOption) || options[0]}
+                            defaultValue={options[0] || null}
+                            isDisabled={false}
+                            isLoading={false}
+                            isClearable={false}
+                            isRtl={false}
+                            isSearchable={true}
+                            options={options}
+                            onChange={handleOptionChange}
+                            menuPortalTarget={document.body}
+                            styles={selectStyles}
+                        />
+                    </div>
                 </div>
-                </div>
-                
+
                 <div className='alloy-dropdown-item command-dropdown'>
                     <p className='alloy-dropdown-label'>Command 1 (Prev):</p>
                     <div className='alloy-dropdown-select'>

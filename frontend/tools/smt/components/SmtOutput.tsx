@@ -237,9 +237,7 @@ const SmtOutput = () => {
                             </div>
                         </div>
                     )}
-                    {modelMessage && isLastModel && (
-                        <div className='fmp-result-note'>{modelMessage}</div>
-                    )}
+                    {modelMessage && isLastModel && <div className='fmp-result-note'>{modelMessage}</div>}
                 </div>
             ) : (
                 <div

@@ -12,7 +12,7 @@ import {
     isModule,
     isSyncProcessType,
     isVarBody,
-    isVariablePath
+    isVariablePath,
 } from './generated/ast.js';
 import type { DotSegment, VariablePath } from './generated/ast.js';
 import { NuSMVServices } from './nusmv-module.js';
@@ -20,7 +20,6 @@ import type { NuSMVSymbol } from './nusmv-symbols.js';
 import { resolveContextualEnumLiteral, resolvePathSymbol } from './nusmv-types.js';
 
 export class NuSMVDefinitionProvider extends DefaultDefinitionProvider {
-
     constructor(services: NuSMVServices) {
         super(services);
     }
@@ -56,7 +55,10 @@ export class NuSMVDefinitionProvider extends DefaultDefinitionProvider {
             return declaration;
         }
 
-        const moduleType = this.findSelfOrContainer(sourceAstNode, node => isAsyncProcessType(node) || isSyncProcessType(node));
+        const moduleType = this.findSelfOrContainer(
+            sourceAstNode,
+            (node) => isAsyncProcessType(node) || isSyncProcessType(node)
+        );
         if (moduleType && this.isSourceForProperty(source, moduleType, 'module')) {
             return moduleType.module?.ref;
         }
@@ -92,9 +94,7 @@ export class NuSMVDefinitionProvider extends DefaultDefinitionProvider {
     private resolveDotSegmentSymbol(segment: DotSegment): NuSMVSymbol | undefined {
         const path = segment.$container as VariablePath;
         const segmentIndex = path.segments.indexOf(segment);
-        return segmentIndex >= 0
-            ? resolvePathSymbol(path, segmentIndex + 1)
-            : undefined;
+        return segmentIndex >= 0 ? resolvePathSymbol(path, segmentIndex + 1) : undefined;
     }
 
     private resolveDeclarationName(source: LeafCstNode, sourceAstNode: AstNode): NuSMVSymbol | undefined {
@@ -113,23 +113,27 @@ export class NuSMVDefinitionProvider extends DefaultDefinitionProvider {
         return !!propertyNode && (propertyNode === source || CstUtils.isChildNode(source, propertyNode));
     }
 
-    private findSelfOrContainer<T extends AstNode>(node: AstNode, predicate: (candidate: AstNode) => candidate is T): T | undefined {
+    private findSelfOrContainer<T extends AstNode>(
+        node: AstNode,
+        predicate: (candidate: AstNode) => candidate is T
+    ): T | undefined {
         return predicate(node) ? node : AstUtils.getContainerOfType(node, predicate);
     }
 }
 
 export class NuSMVDeclarationProvider extends NuSMVDefinitionProvider implements DeclarationProvider {
-
     getDeclaration(document, params: DeclarationParams, cancelToken?: CancellationToken) {
         return this.getDefinition(document, params as DefinitionParams, cancelToken);
     }
 }
 
 function isNamedSymbol(node: AstNode): node is NuSMVSymbol {
-    return isModule(node)
-        || isVarBody(node)
-        || isFormalParameter(node)
-        || isDefineBody(node)
-        || isConstantSymbol(node)
-        || isEnumValue(node);
+    return (
+        isModule(node) ||
+        isVarBody(node) ||
+        isFormalParameter(node) ||
+        isDefineBody(node) ||
+        isConstantSymbol(node) ||
+        isEnumValue(node)
+    );
 }

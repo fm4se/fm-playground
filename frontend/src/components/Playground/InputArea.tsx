@@ -28,7 +28,7 @@ import { runShortcutLabel } from '@/utils/platform';
 import { useFitPanelToWindow } from '@/hooks/useFitPanelToWindow';
 import { ActionMenu, ActionMenuDivider, ActionMenuItem, Button, IconButton, PanelHeader } from '@/components/ui';
 
-// The editors pull in Monaco and the VS Code API (several MB), 
+// The editors pull in Monaco and the VS Code API (several MB),
 // So we arte loading it after the rest of the page has rendered.
 const LspEditor = React.lazy(() => import('./LspEditor'));
 const Editor = React.lazy(() => import('./Editor'));
@@ -41,13 +41,8 @@ const EditorPlaceholder: React.FC<{ height: string }> = ({ height }) => (
 
 // Collaborative editing - lazy-loaded and gated behind env var
 const COLLAB_ENABLED = import.meta.env.VITE_COLLAB_ENABLED === 'true';
-const CollabToolbar = COLLAB_ENABLED
-    ? React.lazy(() => import('@/collab/CollabToolbar'))
-    : null;
-const CollabEditorBridge = COLLAB_ENABLED
-    ? React.lazy(() => import('@/collab/CollabEditorBridge'))
-    : null;
-
+const CollabToolbar = COLLAB_ENABLED ? React.lazy(() => import('@/collab/CollabToolbar')) : null;
+const CollabEditorBridge = COLLAB_ENABLED ? React.lazy(() => import('@/collab/CollabEditorBridge')) : null;
 
 interface InputAreaProps {
     editorTheme: string;
@@ -274,35 +269,34 @@ const InputArea: React.FC<InputAreaProps> = ({
                 onConfirm={handleReset}
             />
             <div ref={editorSlotRef}>
-            {lspMountedRef.current && (
-                <div style={{ display: shouldShowLsp ? undefined : 'none' }}>
+                {lspMountedRef.current && (
+                    <div style={{ display: shouldShowLsp ? undefined : 'none' }}>
+                        <Suspense fallback={<EditorPlaceholder height={panelHeight} />}>
+                            <LspEditor
+                                height={editorHeight}
+                                editorTheme={editorTheme}
+                                setEditorValue={setEditorValue}
+                                editorValue={editorValue}
+                                language={lastLspLanguageRef.current!}
+                                languageFeatures={enableLsp}
+                                lineToHighlight={lineToHighlight}
+                                setLineToHighlight={setLineToHighlight}
+                                onEditorReady={handleBasicEditorReady}
+                                onRunShortcut={handleRunShortcut}
+                            />
+                        </Suspense>
+                    </div>
+                )}
+                {!shouldShowLsp && (
                     <Suspense fallback={<EditorPlaceholder height={panelHeight} />}>
-                        <LspEditor
+                        <Editor
                             height={editorHeight}
                             editorTheme={editorTheme}
-                            setEditorValue={setEditorValue}
-                            editorValue={editorValue}
-                            language={lastLspLanguageRef.current!}
-                            languageFeatures={enableLsp}
-                            lineToHighlight={lineToHighlight}
-                            setLineToHighlight={setLineToHighlight}
                             onEditorReady={handleBasicEditorReady}
                             onRunShortcut={handleRunShortcut}
                         />
                     </Suspense>
-                </div>
-            )}
-            {!shouldShowLsp && (
-                <Suspense fallback={<EditorPlaceholder height={panelHeight} />}>
-                    <Editor
-                        height={editorHeight}
-                        editorTheme={editorTheme}
-                        onEditorReady={handleBasicEditorReady}
-                        onRunShortcut={handleRunShortcut}
-                    />
-                </Suspense>
-            )}
-
+                )}
             </div>
 
             {CollabEditorBridge && (
@@ -316,30 +310,30 @@ const InputArea: React.FC<InputAreaProps> = ({
             )}
 
             <div ref={belowEditorRef}>
-            {AdditionalUi && (
-                <div className='additional-input-ui'>
-                    <AdditionalUi />
-                </div>
-            )}
-            {!hideRunButton && (
-                <Button
-                    variant='primary'
-                    block
-                    className='fmp-run-button'
-                    onClick={onRunButtonClick}
-                    disabled={isExecuting}
-                    aria-keyshortcuts='Control+S Meta+S'
-                >
-                    {isExecuting ? (
-                        'Running...'
-                    ) : (
-                        <>
-                            Run
-                            <kbd className='fmp-kbd'>{runShortcutLabel}</kbd>
-                        </>
-                    )}
-                </Button>
-            )}
+                {AdditionalUi && (
+                    <div className='additional-input-ui'>
+                        <AdditionalUi />
+                    </div>
+                )}
+                {!hideRunButton && (
+                    <Button
+                        variant='primary'
+                        block
+                        className='fmp-run-button'
+                        onClick={onRunButtonClick}
+                        disabled={isExecuting}
+                        aria-keyshortcuts='Control+S Meta+S'
+                    >
+                        {isExecuting ? (
+                            'Running...'
+                        ) : (
+                            <>
+                                Run
+                                <kbd className='fmp-kbd'>{runShortcutLabel}</kbd>
+                            </>
+                        )}
+                    </Button>
+                )}
             </div>
         </section>
     );

@@ -50,12 +50,7 @@ function ensureSmtLspExitBeacon() {
         const language = jotaiStore.get(languageAtom);
         const permalink = jotaiStore.get(permalinkAtom);
 
-        if (
-            enableLsp &&
-            language?.short === 'SMT' &&
-            permalink?.permalink &&
-            smtLspTelemetry.hasUnflushedActivity()
-        ) {
+        if (enableLsp && language?.short === 'SMT' && permalink?.permalink && smtLspTelemetry.hasUnflushedActivity()) {
             beaconToDb(permalink.permalink, {
                 analysis: 'smt-lsp-exit-flush',
                 lsp: smtLspTelemetry.flushEpisodeStats(),

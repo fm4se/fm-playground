@@ -264,9 +264,7 @@ function handleRemoveAssertion(assertion: SmtRedundantAssertion) {
         .get(smtRedundantAssertionsAtom)
         .filter((a) => !overlaps(a, s, e))
         .map((a) =>
-            a.startLine > e
-                ? { ...a, startLine: a.startLine - removedCount, endLine: a.endLine - removedCount }
-                : a
+            a.startLine > e ? { ...a, startLine: a.startLine - removedCount, endLine: a.endLine - removedCount } : a
         );
     applyCodeLensEdit(lines.join('\n'), remaining);
     logAction('remove-redundant-assertion', assertion);
@@ -380,7 +378,9 @@ export function setupSmtRedundancyCodeLens(monacoModule: any) {
                     const lineIdx = Math.max(0, a.startLine - 1);
                     const range = new vscode.Range(lineIdx, 0, lineIdx, 0);
                     for (const lens of lensesFor(a)) {
-                        lenses.push(new vscode.CodeLens(range, { command: lens.id, title: lens.title, arguments: [a] }));
+                        lenses.push(
+                            new vscode.CodeLens(range, { command: lens.id, title: lens.title, arguments: [a] })
+                        );
                     }
                 }
                 return lenses;

@@ -97,7 +97,12 @@ async function getAlloyInstance(permalink: Permalink, cmd: number) {
     }
 }
 
-async function performAlloyRedundancyCheck(editorValue: string, cmd: number, permalinkStr?: string, isDefault: boolean = false) {
+async function performAlloyRedundancyCheck(
+    editorValue: string,
+    cmd: number,
+    permalinkStr?: string,
+    isDefault: boolean = false
+) {
     const res = await checkAlloyRedundancyApi(editorValue, cmd);
     jotaiStore.set(alloyRedundancyResultsAtom, { ...res, isDefault });
 
@@ -142,11 +147,7 @@ async function executeAlloyCheckRedundancy() {
     jotaiStore.set(targetAssertionRangeAtom, null);
 
     const cmdIndex = alloySelectedCmd < 0 ? 0 : alloySelectedCmd;
-    const metadata = buildAlloyExecutionMetadata(
-        enableLsp,
-        cmdIndex,
-        alloyCliOption?.value || 'check-redundancy'
-    );
+    const metadata = buildAlloyExecutionMetadata(enableLsp, cmdIndex, alloyCliOption?.value || 'check-redundancy');
     const response = await saveCodeAndRefreshHistory(
         editorValue,
         language.short,
@@ -307,11 +308,7 @@ async function executeAlloyNormal() {
     triggerAlloyCodeLensUpdate();
 
     const cmdIndex = alloySelectedCmd < 0 ? 0 : alloySelectedCmd;
-    const metadata = buildAlloyExecutionMetadata(
-        enableLsp,
-        cmdIndex,
-        alloyCliOption?.value || 'execute-alloy'
-    );
+    const metadata = buildAlloyExecutionMetadata(enableLsp, cmdIndex, alloyCliOption?.value || 'execute-alloy');
     const response = await saveCodeAndRefreshHistory(
         editorValue,
         language.short,

@@ -1,8 +1,6 @@
 package de.buw.fmp.alloy.api;
 
-/**
- * Request Data Transfer Object (DTO) for redundancy checking API endpoints.
- */
+/** Request Data Transfer Object (DTO) for redundancy checking API endpoints. */
 public class RedundancyRequest {
   private String code;
   private int cmdId = -1; // -1 means global (all commands)

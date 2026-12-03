@@ -63,7 +63,9 @@ test('rejects enum literals that are not valid for the compared enum type', asyn
             bad := p1.pc = definitelyNotAState;
     `);
 
-    assert.ok(result.diagnostics.some(diagnostic => diagnostic.message.includes("Unknown symbol 'definitelyNotAState'")));
+    assert.ok(
+        result.diagnostics.some((diagnostic) => diagnostic.message.includes("Unknown symbol 'definitelyNotAState'"))
+    );
     await result.dispose();
 });
 
@@ -182,5 +184,9 @@ async function assertCleanWhenOpenedAfter(firstFile: string, secondFile: string)
 }
 
 function assertNoDiagnostics(diagnostics: { message: string }[], label?: string): void {
-    assert.deepEqual(diagnostics.map(diagnostic => diagnostic.message), [], label);
+    assert.deepEqual(
+        diagnostics.map((diagnostic) => diagnostic.message),
+        [],
+        label
+    );
 }

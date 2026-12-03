@@ -5,19 +5,14 @@ import {
     DefaultScopeProvider,
     LangiumDocument,
     LocalSymbols,
-    MultiMap
+    MultiMap,
 } from 'langium';
 import type { ReferenceInfo } from 'langium';
-import {
-    isAsyncProcessType,
-    isSyncProcessType,
-    NuSmvModel
-} from './generated/ast.js';
+import { isAsyncProcessType, isSyncProcessType, NuSmvModel } from './generated/ast.js';
 import { NuSMVServices } from './nusmv-module.js';
 import { collectDeclaredModules, collectModuleSymbols } from './nusmv-symbols.js';
 
 export class NuSMVScopeComputation extends DefaultScopeComputation {
-
     constructor(services: NuSMVServices) {
         super(services);
     }
@@ -35,7 +30,6 @@ export class NuSMVScopeComputation extends DefaultScopeComputation {
 }
 
 export class NuSMVScopeProvider extends DefaultScopeProvider {
-
     override getScope(context: ReferenceInfo) {
         if (
             context.property === 'module' &&

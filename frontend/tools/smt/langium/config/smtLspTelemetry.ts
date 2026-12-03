@@ -484,9 +484,7 @@ class SmtLspTelemetryCollector {
                 resolvedPreExecHints: this.resolvedPreExecHints,
                 resolvedByCategory: { ...this.resolvedByCategory },
                 meanTimeToResolveMs:
-                    this.resolvedTimedCount > 0
-                        ? Math.round(this.totalResolveTimeMs / this.resolvedTimedCount)
-                        : null,
+                    this.resolvedTimedCount > 0 ? Math.round(this.totalResolveTimeMs / this.resolvedTimedCount) : null,
                 activeAtExecution: this.computeActiveDiagnosticsSnapshot(),
             },
         };
@@ -566,7 +564,7 @@ class SmtLspTelemetryCollector {
             provideCompletionItem: async (document, position, context, token, next) => {
                 this.ensureCommandsRegistered();
                 const res = await next(document, position, context, token);
-                const items = Array.isArray(res) ? res : res?.items ?? [];
+                const items = Array.isArray(res) ? res : (res?.items ?? []);
                 this.recordCompletionResult(items);
 
                 for (const item of items) {
@@ -602,7 +600,13 @@ class SmtLspTelemetryCollector {
                 this.recordCodeActionsResult(actions.length);
 
                 for (const action of actions) {
-                    if (action && typeof action === 'object' && 'title' in action && 'edit' in action && !action.command) {
+                    if (
+                        action &&
+                        typeof action === 'object' &&
+                        'title' in action &&
+                        'edit' in action &&
+                        !action.command
+                    ) {
                         action.command = {
                             command: CMD_SMT_CODE_ACTION_APPLIED,
                             title: '',

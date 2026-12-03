@@ -84,13 +84,19 @@ export const RedundancySummary: React.FC = () => {
                 {!isCollapsed &&
                     (hasEntailing ? (
                         explainResults.entailingSet?.map((c, i) => (
-                            <div key={i} style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}>
-                                Entailing (Line {c.position?.startLine}{c.position?.endLine > c.position?.startLine ? `-${c.position.endLine}` : ''}): {c.sourceText || c.expression}
+                            <div
+                                key={i}
+                                style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}
+                            >
+                                Entailing (Line {c.position?.startLine}
+                                {c.position?.endLine > c.position?.startLine ? `-${c.position.endLine}` : ''}):{' '}
+                                {c.sourceText || c.expression}
                             </div>
                         ))
                     ) : (
                         <div style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}>
-                            {explainResults.message || 'No explanation based on other facts found. Redundancy originates from structural elements.'}
+                            {explainResults.message ||
+                                'No explanation based on other facts found. Redundancy originates from structural elements.'}
                         </div>
                     ))}
             </div>
@@ -152,12 +158,18 @@ export const RedundancySummary: React.FC = () => {
                     userSelect: 'none',
                 }}
             >
-                <span>Found {checkResults.redundantCount} redundant constraint(s) (out of {checkResults.totalConstraints} total constraints).</span>
+                <span>
+                    Found {checkResults.redundantCount} redundant constraint(s) (out of {checkResults.totalConstraints}{' '}
+                    total constraints).
+                </span>
                 <span style={{ fontSize: '0.85em', opacity: 0.75 }}>{isCollapsed ? '▶ Expand' : '▼ Collapse'}</span>
             </div>
             {!isCollapsed &&
                 checkResults.redundantConstraints.map((c) => (
-                    <div key={c.constraintIndex} style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}>
+                    <div
+                        key={c.constraintIndex}
+                        style={{ color: isDark ? '#d4d4d4' : '#495057', marginLeft: '10px', marginTop: '2px' }}
+                    >
                         Line {c.position?.startLine}: {c.sourceText || c.expression}
                     </div>
                 ))}
