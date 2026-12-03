@@ -1,0 +1,172 @@
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 60
+  start_period: 10s
+
+x-backend-url: &backend-url
+  API_URL: http://fmp-backend:8000/
+
+services:
+  postgres:
+    image: postgres:15.4
+    environment:
+      POSTGRES_USER: fmp
+      POSTGRES_PASSWORD: fmp
+      POSTGRES_DB: fmp
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -U fmp"]
+
+  redis:
+    image: redis:alpine
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+
+  backend-init:
+    build:
+      context: ../backend
+    image: fmp-e2e-backend
+    entrypoint: ["python", "-c", "import app"]
+    environment: &backend-env
+      SQLALCHEMY_DATABASE_URI: postgresql://fmp:fmp@postgres/fmp
+      FLASK_ENV: development
+      APP_SECRET_KEY: e2e-not-secret
+      FMP_TEST_LOGIN: "true"
+      FMP_RATE_LIMIT_SAVE: 100/second
+      FMP_RATE_LIMIT_DEFAULT: 100000 per hour
+      FRONTEND_URL: http://127.0.0.1:5173
+      GOOGLE_CLIENT_ID: e2e-dummy
+      GOOGLE_CLIENT_SECRET: e2e-dummy
+      GITHUB_CLIENT_ID: e2e-dummy
+      GITHUB_CLIENT_SECRET: e2e-dummy
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    image: fmp-e2e-backend
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:8000:8000"  # this machine only
+    depends_on:
+      backend-init:
+        condition: service_completed_successfully
+    networks:
+      default:
+        aliases: [fmp-backend]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api', timeout=4)"]
+
+  smt-z3:
+    build:
+      context: ../z3-api
+    image: fmp-e2e-smt-z3
+    environment:
+      <<: *backend-url
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+    healthcheck: &python-health
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
+
+  nuxmv:
+    build:
+      context: ../nuxmv-api
+    image: fmp-e2e-nuxmv
+    environment:
+      <<: *backend-url
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+    healthcheck: *python-health
+
+  spectra:
+    build:
+      context: ../spectra-api
+    image: fmp-e2e-spectra
+    environment:
+      <<: *backend-url
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+    healthcheck: *python-health
+
+  limboole-diff:
+    build:
+      context: ../limboole-diff-api
+    image: fmp-e2e-limboole-diff
+    environment:
+      <<: *backend-url
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+    healthcheck: *python-health
+
+  smt-diff:
+    build:
+      context: ../smt-diff-api
+    image: fmp-e2e-smt-diff
+    environment:
+      <<: *backend-url
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+    healthcheck: *python-health
+
+  dafny-api:
+    build:
+      context: ../dafny-api
+    image: fmp-e2e-dafny-api
+    environment:
+      <<: *backend-url
+      USE_GVISOR: "false"
+      USE_DOCKER_EXEC: "false"
+    healthcheck: *python-health
+
+  dafny-lsp:
+    build:
+      context: ../dafny-lsp-proxy
+    image: fmp-e2e-dafny-lsp
+    environment:
+      <<: *backend-url
+    healthcheck: *python-health
+
+  alloy:
+    build:
+      context: ../alloy-api
+    image: fmp-e2e-alloy
+    environment:
+      <<: *backend-url
+    healthcheck: &java-health
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+
+  alloy-diff:
+    build:
+      context: ../alloy-diff-api
+    image: fmp-e2e-alloy-diff
+    environment:
+      <<: *backend-url
+    healthcheck: *java-health
+
+  collab-server:
+    build:
+      context: ../collab-server
+    image: fmp-e2e-collab-server
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4444/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_FMP_API_URL: http://127.0.0.1:8000/api
+        VITE_FMP_VERSION: e2e
+        VITE_COLLAB_ENABLED: "true"
+        VITE_COLLAB_WS_URL: /collab-ws
+    image: fmp-e2e-frontend
+    ports:
+      - "127.0.0.1:5173:5173"  # this machine only
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]

@@ -44,9 +44,9 @@ repos:
     hooks:
       - id: ruff-check
         args: [--fix]
-        files: ^(backend|dafny-api|dafny-lsp-proxy|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
+        files: ^(backend|dafny-api|dafny-lsp-proxy|e2e|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
       - id: ruff-format
-        files: ^(backend|dafny-api|dafny-lsp-proxy|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
+        files: ^(backend|dafny-api|dafny-lsp-proxy|e2e|limboole-api|limboole-diff-api|nuxmv-api|smt-diff-api|spectra-api|z3-api)/.*\.pyi?$
 
   
 
