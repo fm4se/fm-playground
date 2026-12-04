@@ -8,7 +8,7 @@ pytestmark = pytest.mark.stack
 
 TOOL = "alloy"
 BASE = f"{FRONTEND_URL}/alloy/alloy"
-SLOW = TIMEOUT_S * 4  
+SLOW = TIMEOUT_S * 4
 
 
 def instance_shape(body: dict) -> dict:

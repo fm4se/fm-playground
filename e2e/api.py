@@ -42,6 +42,6 @@ def read_spec(tool: str, filename: str) -> str:
 
 
 def save_pair(s: requests.Session, previous: str, current: str, check: str) -> dict:
-    """Save a comparison the way the Diff view does """
+    """Save a comparison the way the Diff view does"""
     left = save(s, previous, check)
     return save(s, current, f"{check}SemDiff", meta={"leftSideCodeId": left["id"]})

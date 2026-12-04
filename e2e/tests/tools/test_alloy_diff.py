@@ -8,7 +8,7 @@ pytestmark = pytest.mark.stack
 
 TOOL = "alloy-diff"
 BASE = f"{FRONTEND_URL}/diff-alloy/alloy"
-SLOW = TIMEOUT_S * 4 
+SLOW = TIMEOUT_S * 4
 ANALYSES = [
     "not-current-but-previous",
     "not-previous-but-current",
@@ -42,7 +42,6 @@ def run_diff(s: requests.Session, pair: str, analysis: str, cmds=(-1, -1)) -> tu
 
 def spec_id(body: dict) -> str:
     return body["specId"][0] if isinstance(body["specId"], list) else body["specId"]
-
 
 
 def test_alloy_diff_not_current_but_previous_finds_previous_only_instance(anon):

@@ -42,7 +42,6 @@ def health():
     return {"status": "UP"}
 
 
-
 def is_redis_available() -> bool:
     try:
         client.ping()
