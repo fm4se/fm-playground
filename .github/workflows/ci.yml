@@ -709,7 +709,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           args=()
-          targets="alloy alloy-diff backend-init collab-server dafny-api dafny-lsp frontend"
+          targets="alloy alloy-diff backend collab-server dafny-api dafny-lsp frontend"
           targets="$targets limboole-diff nuxmv smt-diff smt-z3 spectra"
           for target in $targets; do
             args+=(--set "$target.cache-from=type=gha,scope=e2e-$target")
