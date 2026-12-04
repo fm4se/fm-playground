@@ -33,7 +33,7 @@
     "jotai": "^2.12.5",
     "langium": "^4.2.0",
     "lodash": "^4.17.21",
-    "mdb-react-ui-kit": "^7.0.0",
+    "mdb-react-ui-kit": "^10.0.0",
     "monaco-languageclient": "^10.7.0",
     "react": "^18.2.0",
     "react-cytoscapejs": "^2.0.0",
