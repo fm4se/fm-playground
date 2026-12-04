@@ -1,0 +1,7 @@
+{
+  "command": "Run FMPlayDefault for 4 but 4 int, 4 seq",
+  "fields": [],
+  "sigs": [
+    "this/A"
+  ]
+}

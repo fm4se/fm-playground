@@ -1,0 +1,10 @@
+{
+  "errors": [],
+  "redundant_lines": [],
+  "shape": {
+    "model_vars": [],
+    "verdicts": [
+      "unsat"
+    ]
+  }
+}

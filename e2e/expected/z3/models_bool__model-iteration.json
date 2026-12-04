@@ -1,0 +1,16 @@
+{
+  "capped": false,
+  "end_detail": "No more models or cache exhausted",
+  "end_status": 404,
+  "first": {
+    "model_vars": [
+      "a",
+      "b",
+      "c"
+    ],
+    "verdicts": []
+  },
+  "first_status": 200,
+  "first_text": null,
+  "more_models": 2
+}

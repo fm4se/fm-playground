@@ -1,0 +1,3 @@
+{
+  "text": "Result: Specification is realizable. Proceeding to synthesis.\ncalculateNewStrategyNewSkip start with node num = 7\nInitial states of environment: 2\ncalculateNewStrategyNewSkip end with node num = 31\nports:\n  in request = {false,true}\n\n  out grant = {false,true}\n\nautomaton:\n// number of states reduced from 4 to 3 by DFA minimization of strategy.\n// removed 0 states without successors before minimization\nstate INI[initial], S0, S1;\n\nINI -> S0 {request:false} / {grant:false};\nINI -> S1 {request:true} / {grant:false};\nS0 -> S0 {request:false} / {grant:false};\nS0 -> S1 {request:true} / {grant:false};\nS1 -> S0 {request:false} / {grant:true};\nS1 -> S1 {request:true} / {grant:true};"
+}

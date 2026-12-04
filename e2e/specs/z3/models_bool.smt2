@@ -1,0 +1,7 @@
+(declare-const a Bool)
+(declare-const b Bool)
+(declare-const c Bool)
+(assert (or a b))
+(assert (not c))
+(check-sat)
+(get-model)

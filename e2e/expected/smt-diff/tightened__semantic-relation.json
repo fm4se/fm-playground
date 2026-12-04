@@ -1,0 +1,4 @@
+{
+  "message": "Current ⊨ Previous \nAll models that satisfy the current script also satisfy the previous script. Some models that satisfy the previous script do not satisfy the current script.",
+  "relation": "tightened"
+}

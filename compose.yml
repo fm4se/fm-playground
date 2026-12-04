@@ -1,7 +1,9 @@
-# Container name is IMPORTANT. 
-# It is used in the vite.config.js file to proxy the requests to the backend and other services.
-# If you change the container name, you need to update the vite.config.js file as well.
-# redisinsight and pgadmin are optional. You can remove them if you don't need them.
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 6
+  start_period: 30s
+
 services:
   frontend:
     build: 
@@ -16,6 +18,9 @@ services:
       - "5173:5173"
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
     restart: unless-stopped
 
   backend:
@@ -31,6 +36,9 @@ services:
         condition: service_healthy
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api', timeout=4)"]
     restart: unless-stopped
 
   # Remove if you use sqlite
@@ -66,6 +74,9 @@ services:
       - redis
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
   
   nuxmv:
     build:
@@ -79,6 +90,9 @@ services:
       - redis
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
   
   alloy:
     build:
@@ -88,6 +102,9 @@ services:
       API_URL: http://fmp-backend:8000/
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
     restart: unless-stopped
   
   alloy-diff:
@@ -98,6 +115,9 @@ services:
       API_URL: http://fmp-backend:8000/
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
     restart: unless-stopped
 
 
@@ -113,6 +133,9 @@ services:
       - redis
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 
   limboole:
     build:
@@ -139,6 +162,9 @@ services:
       - redis
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 
   smt-diff:
     build:
@@ -152,6 +178,9 @@ services:
       - redis
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 
   dafny-api:
     build:
@@ -169,6 +198,9 @@ services:
       - /tmp/dafny-exec:/tmp/dafny-exec
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 
   
   dafny-lsp:
@@ -183,6 +215,9 @@ services:
       API_URL: ${API_URL:-http://fmp-backend:8000/}
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 
   # Optional: Collaborative editing server (set VITE_COLLAB_ENABLED=true in frontend to enable)
   collab-server:
@@ -191,6 +226,9 @@ services:
     container_name: fmp-collab-server
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4444/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
     restart: unless-stopped
       
   redis:
@@ -200,6 +238,9 @@ services:
       - "6379:6379"
     networks:
       - my_network
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
 
   redisinsight:
     image: redis/redisinsight:latest

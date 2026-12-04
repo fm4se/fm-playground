@@ -1,0 +1,19 @@
+{
+  "body": {
+    "minimal_line_ranges": [
+      [
+        5,
+        5,
+        0,
+        17
+      ]
+    ],
+    "target_assertion_range": [
+      3,
+      3,
+      0,
+      17
+    ]
+  },
+  "status": 200
+}

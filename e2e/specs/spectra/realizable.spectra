@@ -1,0 +1,4 @@
+spec Simple
+env boolean request;
+sys boolean grant;
+gar G (request -> next(grant));

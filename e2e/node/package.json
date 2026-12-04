@@ -1,0 +1,11 @@
+{
+  "name": "fmp-e2e-node",
+  "private": true,
+  "description": "Node helpers for the end-to-end suite",
+  "type": "module",
+  "dependencies": {
+    "ws": "^8.18.0",
+    "y-websocket": "^2.1.0",
+    "yjs": "^13.6.31"
+  }
+}

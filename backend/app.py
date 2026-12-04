@@ -6,10 +6,12 @@ from flask_cors import CORS
 from flask_login import LoginManager
 from flask_session import Session
 
-from config import app, db
+from config import app
 from db.models import User
+from db.tables import create_tables
 from routes.authentication import authentication
 from routes.playground import routes
+from routes.test_login import register_test_login
 
 Session(app)
 app.app_context().push()
@@ -22,9 +24,10 @@ else:
     CORS(app, resources={r"/api/*": {"origins": origins}}, supports_credentials=True)
 cache = Cache(app)
 Compress(app)
-db.create_all()
+create_tables()  # safe when several gunicorn workers start at once
 app.register_blueprint(routes)
 app.register_blueprint(authentication)
+register_test_login(app, os.environ)  # only with FMP_TEST_LOGIN=true in development
 login_manager = LoginManager()
 login_manager.init_app(app)
 

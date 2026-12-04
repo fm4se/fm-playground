@@ -1,0 +1,5 @@
+spec Unreal
+env boolean e;
+sys boolean s;
+gar G (s = !e);
+gar G (s = e);

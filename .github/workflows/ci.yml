@@ -676,6 +676,66 @@ jobs:
           cache-to: type=gha,mode=min,scope=${{ matrix.folder }},ignore-error=true
           build-args: ${{ steps.build-args.outputs.args }}
 
+  e2e:
+    name: End-to-end (Docker Compose)
+    needs: changes
+    if: always() && needs.changes.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install "poetry>=2.2,<3"
+
+      # Runs the browser's Limboole and a collaborative-editing client
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/node/package-lock.json
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: crazy-max/ghaction-github-runtime@v4
+
+      - name: Build images
+        working-directory: e2e
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=()
+          targets="alloy alloy-diff backend collab-server dafny-api dafny-lsp frontend"
+          targets="$targets limboole-diff nuxmv smt-diff smt-z3 spectra"
+          for target in $targets; do
+            args+=(--set "$target.cache-from=type=gha,scope=e2e-$target")
+            # Only pushes to main write the cache; pull requests read it. mode=max caches are
+            # large, and per-PR copies would evict main's from the repository's cache quota.
+            if [ "$EVENT_NAME" = "push" ]; then
+              args+=(--set "$target.cache-to=type=gha,mode=max,scope=e2e-$target,ignore-error=true")
+            fi
+          done
+          # The build contexts are outside e2e/, which bake only reads when allowed.
+          docker buildx bake --allow=fs.read=.. -f compose.e2e.yml --load "${args[@]}"
+
+      - name: Run the end-to-end suite
+        working-directory: e2e
+        run: |
+          npm ci --prefix node
+          poetry install --no-root
+          poetry run python run.py --no-build
+
+      - name: Upload service logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-logs
+          path: e2e/logs/
+
   ci-gate:
     name: CI Gate
     runs-on: ubuntu-latest

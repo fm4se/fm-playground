@@ -30,6 +30,11 @@ app.add_middleware(
 )
 
 
+@app.get("/health")
+def health():
+    return {"status": "UP"}
+
+
 def log_to_db(p: str, result: str):
     try:
         url = f"{API_URL}api/analysis/log"

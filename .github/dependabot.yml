@@ -5,6 +5,7 @@ updates:
     directories:
       - /frontend
       - /collab-server
+      - /e2e/node
     schedule:
       interval: monthly
     cooldown:
@@ -65,6 +66,7 @@ updates:
       - /spectra-api
       - /z3-api
       - /docs
+      - /e2e
     schedule:
       interval: monthly
     cooldown:

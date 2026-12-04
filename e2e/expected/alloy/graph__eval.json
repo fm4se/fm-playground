@@ -1,0 +1,18 @@
+{
+  "#Node >= 0": {
+    "result": "true",
+    "status": 200
+  },
+  "Node in Node": {
+    "result": "true",
+    "status": 200
+  },
+  "Node.edges in Node": {
+    "result": "true",
+    "status": 200
+  },
+  "nosuchname": {
+    "error": "Syntax error at line 1 column 1:\nThe name \"nosuchname\" cannot be found.",
+    "status": 400
+  }
+}

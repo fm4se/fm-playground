@@ -1,0 +1,5 @@
+{
+  "capped": true,
+  "end": null,
+  "instances": 10
+}

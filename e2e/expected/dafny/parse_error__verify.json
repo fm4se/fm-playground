@@ -1,0 +1,3 @@
+{
+  "text": "<tmp>(1,10): Error: closeparen expected\n  |\n1 | method M( {\n  |           ^\n\n1 parse errors detected in <tmp>"
+}

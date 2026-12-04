@@ -157,11 +157,13 @@ public class DiffController {
       if ("common-witness".equals(analysisStr) || "CommonInst".equals(analysisStr)) {
         analysisEnum = Analysis.CommonInst;
       } else if ("not-current-but-previous".equals(analysisStr)) {
-        analysisEnum = Analysis.SemDiff;
-        swap = false;
-      } else if ("not-previous-but-current".equals(analysisStr)) {
+        // ModuleDiff.diff(a, b, SemDiff) finds instances of b that are not instances of a,
+        // so instances of previous (left) missing from current (right) need the sides swapped.
         analysisEnum = Analysis.SemDiff;
         swap = true;
+      } else if ("not-previous-but-current".equals(analysisStr)) {
+        analysisEnum = Analysis.SemDiff;
+        swap = false;
       } else if ("semantic-relation".equals(analysisStr) || "Equivalence".equals(analysisStr)) {
         analysisEnum = Analysis.Equivalence;
       }
@@ -169,13 +171,16 @@ public class DiffController {
       leftFile = writeToTempFile(leftCode, "alloy_diff_left_");
       rightFile = writeToTempFile(rightCode, "alloy_diff_right_");
 
-      CompModule rightModule = null;
+      // The evaluator parses expressions against the model whose instances are reported: with
+      // the sides swapped (instances of previous missing from current) that is previous.
+      CompModule evalModule = null;
       try {
-        rightModule = CompUtil.parseEverything_fromFile(A4Reporter.NOP, null, rightFile.getAbsolutePath());
+        File reported = swap ? leftFile : rightFile;
+        evalModule = CompUtil.parseEverything_fromFile(A4Reporter.NOP, null, reported.getAbsolutePath());
       } catch (Exception e) {
         // Ignored, we just won't have a module for eval if it fails to parse
       }
-      final CompModule finalModule = rightModule;
+      final CompModule finalModule = evalModule;
 
       synchronized (ModuleDiff.class) {
         A4Options opt = AlloyInstanceController.getOptions();
@@ -204,7 +209,7 @@ public class DiffController {
         specId = Long.toHexString(Double.doubleToLongBits(Math.random()));
       } while (AlloyInstanceController.instances.containsKey(specId));
 
-      AlloyInstanceController.instances.put(specId, new StoredSolution(finalModule, ans));
+      AlloyInstanceController.instances.put(specId, new StoredSolution(finalModule, ans, true));
 
       return solutionToJson(specId, ans, finalAnalysis);
 

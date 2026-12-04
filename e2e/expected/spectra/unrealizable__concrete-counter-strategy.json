@@ -1,0 +1,3 @@
+{
+  "text": "Result: Specification is unrealizable. Proceeding to synthesis of counter-strategy.\nextract strategy - Start\nextract strategy - End\nports:\n  in e = {false,true}\n\n  out s = {false,true}\n\nautomaton:\n// number of states reduced from 2 to 2 by DFA minimization of strategy.\nstate INI[initial], DEAD;\n\nINI -> DEAD {e:false} / {s:false};\nINI -> DEAD {e:false} / {s:true};"
+}
