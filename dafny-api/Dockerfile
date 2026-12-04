@@ -1,4 +1,4 @@
-FROM golang:1.24-bookworm AS goimports
+FROM golang:1.27-bookworm AS goimports
 RUN CGO_ENABLED=0 go install golang.org/x/tools/cmd/goimports@v0.30.0 \
     && rm -rf /usr/local/go/pkg/tool /usr/local/go/test /usr/local/go/src/cmd \
               /usr/local/go/doc /usr/local/go/api /usr/local/go/misc \
