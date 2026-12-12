@@ -30,7 +30,7 @@ const languageConfigMap: Record<string, LanguageConfig | null> = {
     },
     XMV: {
         configCreator: createNuSMVConfig,
-        languageId: 'nusmv',
+        languageId: 'nu-xmv',
     },
     ALS: {
         configCreator: createAlloyConfig,

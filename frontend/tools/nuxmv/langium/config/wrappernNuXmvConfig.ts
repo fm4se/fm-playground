@@ -4,7 +4,7 @@ import getLocalizationServiceOverride from '@codingame/monaco-vscode-localizatio
 import { createDefaultLocaleConfiguration } from 'monaco-languageclient/vscodeApiLocales';
 import { BrowserMessageReader, BrowserMessageWriter } from 'vscode-languageclient/browser.js';
 import nuXmvLanguageConfig from './language-configuration.json?raw';
-import responseNuXmvTm from '../syntaxes/nusmv.tmLanguage.json?raw';
+import responseNuXmvTm from '@se-buw/nu-xmv-language/syntaxes/nu-xmv.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlNuXmv from '../worker/nusmv-server-port?worker&url';
 import type { LspConfig } from '@/../tools/common/lspTypes';
@@ -44,16 +44,16 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
             extensions: [
                 {
                     config: {
-                        name: 'NuSMV',
-                        publisher: 'LiamWalsh98',
-                        version: '0.10.0',
+                        name: 'nuxmv-example',
+                        publisher: 'soaibuzzaman',
+                        version: '1.0.0',
                         engines: {
                             vscode: '*',
                         },
                         contributes: {
                             languages: [
                                 {
-                                    id: 'nusmv',
+                                    id: 'nu-xmv',
                                     extensions: ['.smv', '.xmv'],
                                     aliases: ['NuSMV', 'nuXmv'],
                                     configuration: `./nuxmv-configuration.json`,
@@ -61,8 +61,8 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
                             ],
                             grammars: [
                                 {
-                                    language: 'nusmv',
-                                    scopeName: 'source.nusmv',
+                                    language: 'nu-xmv',
+                                    scopeName: 'source.nuxmv',
                                     path: `./nuxmv-grammar.json`,
                                 },
                             ],
@@ -104,7 +104,7 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
             useDiffEditor: false,
         },
         languageClientConfig: {
-            languageId: 'nusmv',
+            languageId: 'nu-xmv',
             connection: {
                 options: {
                     $type: 'WorkerDirect',
@@ -114,7 +114,7 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
                 messageTransports: { reader, writer },
             },
             clientOptions: {
-                documentSelector: ['nusmv'],
+                documentSelector: ['nu-xmv'],
             },
         },
     };
