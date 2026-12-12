@@ -94,6 +94,8 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
                     independentColorPoolPerBracketType: true,
                 },
                 glyphMargin: false,
+                // The package's per-property "Check" lens has no backend support (nuxmv-api runs the whole file).
+                codeLens: false,
             },
             codeResources: {
                 modified: {
