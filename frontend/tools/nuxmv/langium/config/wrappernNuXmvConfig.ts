@@ -7,8 +7,9 @@ import nuXmvLanguageConfig from './language-configuration.json?raw';
 import responseNuXmvTm from '@se-buw/nu-xmv-language/syntaxes/nu-xmv.tmLanguage.json?raw';
 import { configureMonacoWorkers } from '../utils';
 import workerPortUrlNuXmv from '../worker/nusmv-server-port?worker&url';
-import type { LspConfig } from '@/../tools/common/lspTypes';
+import type { LspConfig, LspConfigOptions } from '@/../tools/common/lspTypes';
 import { monitorWorker } from '@/monitoring';
+import { nuxmvLspTelemetry } from './nuxmvLspTelemetry';
 
 const loadLangiumWorkerPort = () => {
     return monitorWorker(
@@ -19,7 +20,11 @@ const loadLangiumWorkerPort = () => {
     );
 };
 
-export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
+export const createLangiumNuXmvConfig = async (options: LspConfigOptions = {}): Promise<LspConfig> => {
+    const telemetry = options.telemetry ?? true;
+    if (telemetry && (options.startNewTelemetryEpisode ?? true)) {
+        nuxmvLspTelemetry.resetEpisodeCounters();
+    }
     const extensionFilesOrContents = new Map<string, string | URL>();
     extensionFilesOrContents.set(`/nuxmv-configuration.json`, nuXmvLanguageConfig);
     extensionFilesOrContents.set(`/nuxmv-grammar.json`, responseNuXmvTm);
@@ -117,6 +122,7 @@ export const createLangiumNuXmvConfig = async (): Promise<LspConfig> => {
             },
             clientOptions: {
                 documentSelector: ['nu-xmv'],
+                middleware: telemetry ? nuxmvLspTelemetry.createMiddleware() : undefined,
             },
         },
     };

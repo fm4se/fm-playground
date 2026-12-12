@@ -13,6 +13,45 @@ import {
 } from '@/atoms';
 import { Permalink } from '@/types';
 import axios from 'axios';
+import { beaconToDb } from '@/api/playgroundApi';
+import { nuxmvLspTelemetry } from './langium/config/nuxmvLspTelemetry';
+
+let exitBeaconRegistered = false;
+
+function ensureNuxmvLspExitBeacon() {
+    if (exitBeaconRegistered || typeof window === 'undefined') return;
+    exitBeaconRegistered = true;
+
+    window.addEventListener('pagehide', () => {
+        const enableLsp = jotaiStore.get(enableLspAtom);
+        const language = jotaiStore.get(languageAtom);
+        const permalink = jotaiStore.get(permalinkAtom);
+
+        if (
+            enableLsp &&
+            language?.short === 'XMV' &&
+            permalink?.permalink &&
+            nuxmvLspTelemetry.hasUnflushedActivity()
+        ) {
+            beaconToDb(permalink.permalink, {
+                analysis: 'nuxmv-lsp-exit-flush',
+                lsp: nuxmvLspTelemetry.flushEpisodeStats(),
+            });
+        }
+    });
+}
+
+function buildNuxmvExecutionMetadata(enableLsp: boolean) {
+    ensureNuxmvLspExitBeacon();
+    const lspStats = enableLsp ? nuxmvLspTelemetry.flushEpisodeStats() : null;
+    if (!enableLsp) {
+        nuxmvLspTelemetry.resetEpisodeCounters();
+    }
+    return {
+        ls: enableLsp,
+        ...(lspStats ? { lsp: lspStats } : {}),
+    };
+}
 
 async function executeNuxmv(permalink: Permalink) {
     let url = `/nuxmv/xmv/run/?check=${permalink.check}&p=${permalink.permalink}`;
@@ -31,7 +70,7 @@ export const executeNuxmvTool = async () => {
 
     const enableLsp = jotaiStore.get(enableLspAtom);
 
-    const metadata = { ls: enableLsp };
+    const metadata = buildNuxmvExecutionMetadata(enableLsp);
 
     const response = await saveCodeAndRefreshHistory(
         editorValue,
