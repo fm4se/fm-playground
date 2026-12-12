@@ -1,5 +1,12 @@
 # Change Log
 
+## v2.25.0[2026-12-12]
+
+- Add nuxmv language support from [@se-buw/nu-xmv-language](https://www.npmjs.com/package/@se-buw/nu-xmv-language)
+- Remove vscode-nusmv based support
+- Add telemetry for nuxmv
+- Fix double registration of redundancy code lens
+
 ## v2.24.0[2026-12-03]
 
 - Refreshed the UI with the same layout
