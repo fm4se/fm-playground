@@ -24,9 +24,6 @@ const SMT_LANGUAGE_IDS = ['smt', 'smt2'];
 let codeLensProviderDisposables: any[] = [];
 let codeLensEmitter: any = null;
 
-let vscodeEmitterRef: any = null;
-let vscodeDisposables: any[] = [];
-
 let monacoCommandsRegistered = false;
 let vscodeCommandsRegistered = false;
 
@@ -43,9 +40,6 @@ export let isSmtCodeLensEdit = false;
 export function triggerSmtCodeLensUpdate() {
     if (codeLensEmitter) {
         codeLensEmitter.fire();
-    }
-    if (vscodeEmitterRef) {
-        vscodeEmitterRef.fire();
     }
 }
 
@@ -327,7 +321,8 @@ export function setupSmtRedundancyCodeLens(monacoModule: any) {
         }
     }
 
-    // --- Native Monaco CodeLens Provider ---
+    // One provider, on the editor's own monaco (CDN or monaco-vscode-api). A second one through
+    // vscode.languages would land in the same registry in LSP mode and show every lens twice.
     if (monacoModule?.languages?.registerCodeLensProvider) {
         if (!codeLensEmitter) {
             codeLensEmitter = new monacoModule.Emitter();
@@ -361,40 +356,5 @@ export function setupSmtRedundancyCodeLens(monacoModule: any) {
         codeLensProviderDisposables = SMT_LANGUAGE_IDS.map((id) =>
             monacoModule.languages.registerCodeLensProvider(id, monacoProvider)
         );
-    }
-
-    // --- VSCode CodeLens Provider (LSP & Monaco-VSCode API Wrapper Mode) ---
-    if (isVscodeApiReady() && vscode?.languages?.registerCodeLensProvider) {
-        if (!vscodeEmitterRef) {
-            vscodeEmitterRef = new vscode.EventEmitter<void>();
-        }
-
-        const vscodeProvider = {
-            onDidChangeCodeLenses: vscodeEmitterRef.event,
-            provideCodeLenses: (_doc: any, _token: any) => {
-                const lenses: any[] = [];
-                for (const a of jotaiStore.get(smtRedundantAssertionsAtom)) {
-                    // VSCode Range is 0-indexed
-                    const lineIdx = Math.max(0, a.startLine - 1);
-                    const range = new vscode.Range(lineIdx, 0, lineIdx, 0);
-                    for (const lens of lensesFor(a)) {
-                        lenses.push(
-                            new vscode.CodeLens(range, { command: lens.id, title: lens.title, arguments: [a] })
-                        );
-                    }
-                }
-                return lenses;
-            },
-            resolveCodeLens: (_codeLens: any, _token: any) => _codeLens,
-        };
-
-        vscodeDisposables.forEach((d) => d?.dispose());
-        try {
-            vscodeDisposables = SMT_LANGUAGE_IDS.map((id) =>
-                vscode.languages.registerCodeLensProvider({ language: id }, vscodeProvider)
-            );
-        } catch (e) {
-            // Ignore if provider registration fails
-        }
     }
 }

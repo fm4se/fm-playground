@@ -18,10 +18,6 @@ let codeLensProviderDisposableAls: any = null;
 let codeLensProviderDisposableAlloy: any = null;
 let codeLensEmitter: any = null;
 
-let vscodeEmitterRef: any = null;
-let vscodeDisposableAls: any = null;
-let vscodeDisposableAlloy: any = null;
-
 let monacoCommandsRegistered = false;
 let vscodeCommandsRegistered = false;
 
@@ -38,9 +34,6 @@ export let isAlloyCodeLensEdit = false;
 export function triggerAlloyCodeLensUpdate() {
     if (codeLensEmitter) {
         codeLensEmitter.fire();
-    }
-    if (vscodeEmitterRef) {
-        vscodeEmitterRef.fire();
     }
 }
 
@@ -263,7 +256,8 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
         }
     }
 
-    // --- Native Monaco CodeLens Provider ---
+    // One provider, on the editor's own monaco (CDN or monaco-vscode-api). A second one through
+    // vscode.languages would land in the same registry in LSP mode and show every lens twice.
     if (monacoModule?.languages?.registerCodeLensProvider) {
         if (!codeLensEmitter) {
             codeLensEmitter = new monacoModule.Emitter();
@@ -328,67 +322,5 @@ export function setupAlloyRedundancyCodeLens(monacoModule: any) {
 
         codeLensProviderDisposableAls = monacoModule.languages.registerCodeLensProvider('als', monacoProvider);
         codeLensProviderDisposableAlloy = monacoModule.languages.registerCodeLensProvider('alloy', monacoProvider);
-    }
-
-    // --- VSCode CodeLens Provider (LSP & Monaco-VSCode API Wrapper Mode) ---
-    if (isVscodeApiReady() && vscode?.languages?.registerCodeLensProvider) {
-        if (!vscodeEmitterRef) {
-            vscodeEmitterRef = new vscode.EventEmitter<void>();
-        }
-
-        const vscodeProvider = {
-            onDidChangeCodeLenses: vscodeEmitterRef.event,
-            provideCodeLenses: (_doc: any, _token: any) => {
-                const constraints = getActiveLensesConstraints();
-                if (constraints.length === 0) {
-                    return [];
-                }
-
-                const lenses: any[] = [];
-                for (const c of constraints) {
-                    if (c?.position?.startLine) {
-                        // VSCode Range is 0-indexed
-                        const lineIdx = Math.max(0, c.position.startLine - 1);
-                        const range = new vscode.Range(lineIdx, 0, lineIdx, 0);
-                        if (c.constraintIndex !== -999) {
-                            lenses.push(
-                                new vscode.CodeLens(range, {
-                                    command: 'alloy.redundancy.commentOut',
-                                    title: 'Comment out',
-                                    arguments: [c],
-                                })
-                            );
-                            lenses.push(
-                                new vscode.CodeLens(range, {
-                                    command: 'alloy.redundancy.remove',
-                                    title: 'Remove',
-                                    arguments: [c],
-                                })
-                            );
-                            lenses.push(
-                                new vscode.CodeLens(range, {
-                                    command: 'alloy.redundancy.explain',
-                                    title: 'Explain Redundancy',
-                                    arguments: [c],
-                                })
-                            );
-                        }
-                    }
-                }
-
-                return lenses;
-            },
-            resolveCodeLens: (_codeLens: any, _token: any) => _codeLens,
-        };
-
-        if (vscodeDisposableAls) vscodeDisposableAls.dispose();
-        if (vscodeDisposableAlloy) vscodeDisposableAlloy.dispose();
-
-        try {
-            vscodeDisposableAls = vscode.languages.registerCodeLensProvider({ language: 'als' }, vscodeProvider);
-            vscodeDisposableAlloy = vscode.languages.registerCodeLensProvider({ language: 'alloy' }, vscodeProvider);
-        } catch (e) {
-            // Ignore if provider registration fails
-        }
     }
 }

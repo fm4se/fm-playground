@@ -28,7 +28,6 @@ import {
     explainAlloyRedundancyApi,
     alloyRedundancyResultsAtom,
     alloyExplainResultsAtom,
-    setupAlloyRedundancyCodeLens,
     triggerAlloyCodeLensUpdate,
 } from './features';
 
@@ -128,7 +127,6 @@ async function performAlloyRedundancyCheck(
         jotaiStore.set(lineToHighlightAtom, []);
     }
 
-    setupAlloyRedundancyCodeLens((window as any).monaco);
     triggerAlloyCodeLensUpdate();
 }
 
@@ -271,7 +269,6 @@ export async function executeAlloyExplainRedundancy() {
             }
         }
 
-        setupAlloyRedundancyCodeLens((window as any).monaco);
         triggerAlloyCodeLensUpdate();
 
         // Fetch standard instance output so UI tabs (viz, table, text, eval) populate identically to execute Alloy!

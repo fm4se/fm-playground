@@ -34,7 +34,6 @@ import {
     smtRedundancySummaryAtom,
     buildSmtRedundantAssertions,
     getAssertionTexts,
-    setupSmtRedundancyCodeLens,
     triggerSmtCodeLensUpdate,
     clearSmtRedundancyLenses,
 } from '@/../tools/smt/features';
@@ -75,7 +74,6 @@ function buildSmtExecutionMetadata(enableLsp: boolean, command: string) {
 // Show CodeLens actions (comment out / remove / explain) above the given assertions
 function showRedundancyLenses(assertions: ReturnType<typeof buildSmtRedundantAssertions>) {
     jotaiStore.set(smtRedundantAssertionsAtom, assertions);
-    setupSmtRedundancyCodeLens((window as any).monaco);
     triggerSmtCodeLensUpdate();
 }
 
